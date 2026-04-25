@@ -4,8 +4,7 @@ This repository collects resources related to accessibility, inclusive design, a
 
 ## Social Model of Disability
 
-- `social-model-of-disability/description.md` — Detailed explanation of the social model of disability and inclusive language guidance.
-- `social-model-of-disability/SKILL.MD` — Claude Skill metadata and usage guidance for applying the social model in content and design.
+- [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) — Claude Skill metadata and usage guidance for applying the social model in content and design.
 
 ## Recommended Research
 
