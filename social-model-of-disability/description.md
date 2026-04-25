@@ -34,7 +34,7 @@ The social model emphasizes that while impairments may exist, disability is crea
 - **Law and Policy**: Influenced laws like the Americans with Disabilities Act (ADA) and UK's Equality Act, requiring reasonable adjustments.
 - **Education**: Promotes inclusive education where all students are valued regardless of abilities.
 - **Technology**: Advocates for accessible design, like universal design principles.
-- **Culture**: Challenges stereotypes in media and promotes disability culturhttps://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview e.
+- **Culture**: Challenges stereotypes in media and promotes disability culture.
 - **Design and Architecture**: Emphasizes universal design to create environments accessible to everyone, such as ramps, wide doorways, tactile paving, and sensory-friendly spaces. This includes the "curb cut effect," where accessibility features (like curb cuts for wheelchairs) benefit the broader population, like parents with strollers or cyclists.
 - **Sports and Activities**: Promotes inclusive sports and recreation, such as the Paralympics, adaptive sports programs, and community activities that accommodate diverse abilities. This fosters participation, challenges stereotypes, and builds community by ensuring everyone can engage in physical and leisure pursuits without exclusion.
 

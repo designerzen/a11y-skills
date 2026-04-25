@@ -1,157 +1,125 @@
 ---
 name: social-model-of-disability
-description: Apply the social model of disability to promote inclusive language, challenge barriers, and empower people with disabilities. Use when discussing accessibility, disability rights, creating inclusive content, or rewriting text to be more empowering.
-license: Complete terms in LICENSE.txt
+description: Apply the social model of disability to promote inclusive language, challenge societal barriers, and empower disabled people. Use when discussing accessibility, disability rights, reviewing or rewriting content for ableist language, or designing inclusive products, services, education, or policy.
 ---
 
 # Social Model of Disability
 
-This skill provides guidance on applying the social model of disability, which views disability as a result of societal barriers rather than individual deficits. It helps AIs use inclusive language, avoid stigmatizing terms, and promote empowerment.
+This skill applies the **social model of disability** — the framework, articulated by Mike Oliver in 1983 and rooted in the 1970s work of the Union of the Physically Impaired Against Segregation (UPIAS) — which holds that **disability is created by societal barriers**, not by a person's impairment. Use it to write, review, and rewrite content so that language, design, and decisions remove barriers and centre disabled people's expertise.
 
-## Key Principles
+For the full background, history, criticisms, and a longer reference list of terms and rewrites, see [description.md](./description.md).
 
-- **Impairment vs. Disability**: Impairment refers to physical, sensory, intellectual, or psychological variations. Disability is the exclusion caused by societal barriers.
-- **Empowerment**: Focus on removing barriers and promoting equality, not "fixing" individuals.
-- **Inclusive Language**: Use person-first or identity-first language that respects autonomy and diversity.
+## Core Distinction
+
+- **Impairment**: a physical, sensory, cognitive, intellectual, neurological, or psychological variation (e.g. cannot climb stairs, processes information differently).
+- **Disability**: the exclusion, restriction, or disadvantage imposed by an inaccessible environment, attitudes, policies, or systems (e.g. a building with only stairs).
+
+The social model contrasts with the **medical model**, which locates the "problem" inside the individual and seeks to cure or fix them. The social model locates the problem in society and seeks to remove barriers.
 
 ## When to Use This Skill
 
-- Writing about disability, accessibility, or inclusion
-- Reviewing content for ableist language
-- Designing inclusive products or services
-- Advocating for disability rights
-- Educating others on the social model
+- Writing or editing any content about disability, accessibility, health, or inclusion
+- Reviewing copy, UI text, documentation, or marketing for ableist language
+- Designing products, services, classrooms, buildings, or policies
+- Drafting job descriptions, HR policies, or accommodation procedures
+- Advocating for disability rights or explaining the social model to others
+
+## Workflow
+
+When asked to apply this skill to a piece of text or a decision:
+
+1. **Read for framing.** Does the text locate the problem in the person (medical model) or in the environment/system (social model)?
+2. **Scan for terms in the Avoid list** below. Flag each instance.
+3. **Rewrite** using the alternatives, keeping the person's agency and the societal barrier visible.
+4. **Check for metaphors** that use disability as a stand-in for weakness or failure (e.g. "blind to", "tone-deaf", "lame", "crazy idea") and replace them.
+5. **Name the barrier and the fix**, not just the impairment. ("The site is unusable with a screen reader" → "The site is missing alt text and ARIA labels; add them so screen-reader users can navigate it.")
+6. **Honour self-identification.** If a person or community uses identity-first language ("Deaf person", "autistic person", "disabled person"), use it. If they use person-first ("person with epilepsy"), use that. When unknown, prefer the convention of the relevant community.
 
 ## Avoid Terms List
 
-The following terms are exclusionary and imply inherent deficiency. Replace them with empowering alternatives:
+Replace these terms with the empowering alternatives. This list is summarised here; the extended list lives in [description.md](./description.md#avoid-terms-list).
 
-- **Handicapped**: Implies disadvantage. Alternative: Disabled person or person with a disability.
-- **Wheelchair-bound**: Suggests confinement. Alternative: Wheelchair user.
-- **Suffers from**: Implies pain/burden. Alternative: Has [condition], e.g., "has cerebral palsy."
-- **Victim of**: Positions as passive. Alternative: Person who experienced [event].
-- **Special needs**: Segregates. Alternative: Support needs or access needs.
-- **Afflicted with**: Suggests curse. Alternative: Lives with [condition].
-- **Invalid**: Implies invalidity. Alternative: Person with a disability.
-- **Confined to**: Suggests restriction. Alternative: Uses [aid].
-- **Normal**: Implies others abnormal. Alternative: Non-disabled or typically abled.
-- **Able-bodied**: Excludes. Alternative: Non-disabled person.
-- **Challenged**: Trivializes. Alternative: Person with a disability.
-- **Differently abled**: Patronizing. Alternative: Disabled person.
-- **Crippled**: Offensive. Alternative: Person with a physical impairment.
-- **Retarded**: Derogatory. Alternative: Person with an intellectual disability.
-- **Deaf and dumb**: Offensive. Alternative: Deaf person.
-- **Mongoloid**: Outdated. Alternative: Person with Down syndrome.
-- **Spastic**: Derogatory. Alternative: Person with cerebral palsy.
-- **Lame**: Offensive. Alternative: Person with a mobility impairment.
-- **Crazy**: Stigmatizing. Alternative: Person with a mental health condition.
-- **Vegetable**: Dehumanizing. Alternative: Person with severe brain injury.
-- **Midget**: Offensive. Alternative: Person of short stature.
-- **Hunchback**: Derogatory. Alternative: Person with kyphosis.
-- **Quadriplegic**: Limiting. Alternative: Person with tetraplegia.
-- **Imbecile**: Outdated. Alternative: Person with profound intellectual disability.
-- **Idiot**: Derogatory. Alternative: Person with intellectual disability.
-- **Moron**: Offensive. Alternative: Person with intellectual disability.
-- **Feeble-minded**: Outdated. Alternative: Person with cognitive impairment.
-- **Insane**: Stigmatizing. Alternative: Person with mental illness.
-- **Mad**: Stigmatizing. Alternative: Person with mental health challenges.
-- **Lunatic**: Offensive. Alternative: Person with mental health condition.
-- **Psycho**: Derogatory. Alternative: Person with mental health condition.
-- **Defective**: Implies broken. Alternative: Person with a congenital condition.
-- **Subnormal**: Implies below. Alternative: Person with developmental disability.
-- **Backward**: Patronizing. Alternative: Person with developmental delay.
-- **Simple**: Diminishing. Alternative: Person with learning disability.
-- **Slow**: For cognitive. Alternative: Person who learns at their own pace.
-- **Incapacitated**: Implies inability. Alternative: Person with a disability.
-- **Housebound**: Suggests isolation. Alternative: Person who uses home-based supports.
-- **Burden**: Devalues contribution. Alternative: Person who requires accommodations.
-- **Special**: Overly sentimental. Alternative: Person with a disability or person with access needs.
-- **Victim**: Reduces agency. Alternative: Person who experienced [event].
-- **Invalid**: Already outdated. Alternative: Person with a disability.
-- **Normal person**: Excludes. Alternative: Non-disabled person.
-- **Able-bodied**: Excludes. Alternative: Non-disabled person.
-- **High-functioning** / **Low-functioning**: Reducing. Alternative: Person with [condition] who uses supports.
+- **Handicapped** → Disabled person / person with a disability
+- **Wheelchair-bound / confined to a wheelchair** → Wheelchair user
+- **Suffers from / afflicted with** → Has [condition] / lives with [condition]
+- **Victim of** → Person who experienced [event]
+- **Special needs** → Support needs / access needs
+- **Invalid** → Person with a disability
+- **Confined to [bed/home]** → Uses [aid] / works from home with adaptations
+- **Normal / normal person** → Non-disabled / typically abled
+- **Able-bodied** → Non-disabled person
+- **Challenged / differently abled** → Disabled person
+- **High-functioning / low-functioning** → Person with [condition] who uses [specific] support
+- **Crippled / lame** → Person with a physical or mobility impairment
+- **Retarded / imbecile / idiot / moron / feeble-minded / subnormal / backward / simple / slow** → Person with an intellectual, cognitive, or learning disability
+- **Deaf and dumb / deaf-mute** → Deaf person / non-speaking Deaf person
+- **Mongoloid** → Person with Down syndrome
+- **Spastic** → Person with cerebral palsy
+- **Crazy / insane / mad / lunatic / psycho** → Person with a mental health condition
+- **Vegetable** → Person with a severe brain injury
+- **Midget / dwarf (as label)** → Person of short stature
+- **Hunchback** → Person with kyphosis
+- **Quadriplegic / paraplegic (as noun)** → Person with tetraplegia / paraplegia
+- **Defective** → Person with a congenital condition
+- **Incapacitated / housebound** → Person who uses [specific] supports
+- **Burden** → Person who requires accommodations / contributor
 
 ## Rewriting Examples
 
-When rewriting content, shift focus from individual deficits to societal barriers and empowerment.
+| Excluding | Empowering |
+|---|---|
+| "He is wheelchair-bound and can't take part in normal activities." | "He uses a wheelchair and takes part fully when barriers are removed." |
+| "She suffers from autism and struggles in social situations." | "She is autistic and thrives in environments designed with sensory needs in mind." |
+| "The handicapped child needs special education." | "The child benefits from inclusive education that meets their access needs." |
+| "Victims of cerebral palsy are often institutionalised." | "People with cerebral palsy live independently when appropriate accommodations are provided." |
+| "He's retarded and can't hold down a job." | "He has an intellectual disability and works in a supported employment programme." |
+| "The blind man can't see the world." | "He is blind and experiences the world through other senses and adaptive tools." |
+| "Mentally ill patients need to be cured." | "People with mental health conditions deserve community support and respect for their goals." |
+| "The disabled are a burden on society." | "Disabled people contribute valuable perspectives, talent, and creativity to society." |
+| "She was born defective." | "She was born with a congenital condition and lives a full life." |
+| "Epileptics can't drive." | "People with epilepsy can drive safely with appropriate medical management." |
+| "Schizophrenics are dangerous." | "People with schizophrenia benefit from inclusion, support, and understanding." |
+| "She's confined to bed by her illness." | "She uses home-based care and adaptive equipment to manage her condition." |
+| "The website is broken for blind users." | "The website is missing alt text and semantic markup; adding them makes it usable with screen readers." |
 
-1. **Excluding**: "He is wheelchair-bound and can't participate in normal activities."  
-   **Empowering**: "He uses a wheelchair and participates fully when barriers are removed."
-
-2. **Excluding**: "She suffers from autism and struggles in social situations."  
-   **Empowering**: "She has autism and thrives in supportive environments."
-
-3. **Excluding**: "The handicapped child needs special education."  
-   **Empowering**: "The child with support needs benefits from inclusive education."
-
-4. **Excluding**: "Victims of cerebral palsy are often institutionalized."  
-   **Empowering**: "People with cerebral palsy live independently with appropriate accommodations."
-
-5. **Excluding**: "He's retarded and can't hold a job."  
-   **Empowering**: "He has an intellectual disability and works in a supported employment program."
-
-6. **Excluding**: "The blind man can't see the world."  
-   **Empowering**: "The person who is blind experiences the world through other senses and uses adaptive tools."
-
-7. **Excluding**: "Mentally ill patients need to be cured."  
-   **Empowering**: "People with mental health conditions deserve access to community support and respect for their goals."
-
-8. **Excluding**: "The disabled are a burden on society."  
-   **Empowering**: "Disabled people contribute valuable perspectives, talent, and creativity to society."
-
-9. **Excluding**: "She was born defective."  
-   **Empowering**: "She was born with a congenital condition and leads a fulfilling life with supports."
-
-10. **Excluding**: "Epileptics can't drive."  
-    **Empowering**: "People with epilepsy can drive safely when they have appropriate medical care and accommodations."
-
-11. **Excluding**: "The dwarf is short and needs help."  
-    **Empowering**: "The person of short stature uses accommodations and participates fully in daily life."
-
-12. **Excluding**: "Schizophrenics are dangerous."  
-    **Empowering**: "People with schizophrenia benefit from inclusion, support, and understanding."
-
-13. **Excluding**: "She's confined to bed due to her illness."  
-    **Empowering**: "She uses home-based care and adaptive equipment to manage her health."
+More worked examples are in [description.md](./description.md#examples-of-excluding-language-and-empowering-rewrites).
 
 ## Dos and Don'ts
 
 ### Dos
-
-- **Do ask people how they identify** and honor their preferred language.
-- **Do describe environments and systems** rather than labeling people.
-- **Do focus on barriers** and solutions, such as accessible design and reasonable accommodations.
-- **Do use clear, specific language** like "person with a disability" or "wheelchair user."
-- **Do center disabled voices** when discussing policy, design, or culture.
-- **Do support inclusion** by naming the changes needed to remove exclusion.
-- **Do use descriptive terms** such as clock times for describing position.
+- **Do ask people how they identify** and honour their preferred language.
+- **Do describe environments and systems**, not the people inside them.
+- **Do focus on barriers and solutions** — accessible design, reasonable adjustments, training.
+- **Do use clear, specific language** ("wheelchair user", "screen-reader user", "Deaf person").
+- **Do centre disabled voices** in policy, design, research, and culture.
+- **Do use descriptive cues** (e.g. clock positions, plain language, captions, alt text).
 
 ### Don'ts
-
-- **Don't use euphemisms** like "differently abled" to avoid the word disability.
-- **Don't say people are "bound," "confined," or "trapped" by assistive devices."
-- **Don't assume inability** based on a diagnosis or appearance.
-- **Don't use disability as a metaphor** for weakness or failure (e.g., "socially blind").
-- **Don't use pity-based language** like "suffers from" or "victim of."
-- **Don't speak for disabled people**; amplify their expertise instead.
+- **Don't use euphemisms** like "differently abled" or "special" to avoid the word *disability*.
+- **Don't say** people are "bound", "confined", "trapped", or "stuck" because of an assistive device — devices enable freedom.
+- **Don't assume inability** based on a diagnosis, label, or appearance.
+- **Don't use disability as a metaphor** for weakness, ignorance, or failure ("blind to the facts", "tone-deaf", "lame excuse", "crazy idea").
+- **Don't use pity-based language** ("suffers from", "victim of", "brave despite").
+- **Don't speak for disabled people** — amplify their expertise instead.
 
 ## Applications in Practice
 
-- **Design and Architecture**: Use universal design principles for accessible spaces (e.g., ramps, curb cuts).
-- **Sports and Activities**: Promote inclusive sports like Paralympics and adaptive recreation.
-- **Law and Policy**: Advocate for reasonable adjustments and anti-discrimination laws.
-- **Education**: Ensure inclusive classrooms and curricula.
-- **Technology**: Develop accessible software and hardware.
-- **Culture**: Challenge stereotypes in media and promote disability culture.
+- **Design and Architecture**: Universal design — ramps, lifts, step-free routes, wide doorways, tactile paving, sensory-friendly spaces. Remember the *curb-cut effect*: access features benefit everyone.
+- **Digital and Technology**: WCAG-compliant interfaces, semantic HTML, captions, transcripts, alt text, keyboard navigation, reduced-motion options.
+- **Education**: Inclusive classrooms, Universal Design for Learning (UDL), reasonable adjustments, accessible materials.
+- **Law and Policy**: Reasonable adjustments under the UK Equality Act 2010 and the US Americans with Disabilities Act (ADA); the UN Convention on the Rights of Persons with Disabilities (CRPD).
+- **Employment**: Flexible working, accessible recruitment, workplace adjustments, neuroinclusive practices.
+- **Sport and Recreation**: Paralympic and adaptive sport, inclusive community programmes.
+- **Culture and Media**: Disabled creators, authentic representation, challenging stereotypes and inspiration tropes.
 
 ## Best Practices
 
-- Always involve disabled people in decisions ("Nothing About Us Without Us").
-- Focus on barriers, not impairments.
-- Use positive, strength-based language.
+- "**Nothing About Us Without Us**" — involve disabled people in every decision that affects them.
+- Focus on **barriers, not impairments**.
+- Use **strength-based, specific language**.
+- Treat accessibility as a **default**, not an add-on.
 - Educate others on the social model to reduce stigma.
 
 ## Related Documents
 
-- [description.md](./description.md) - Explanation with instructions
+- [description.md](./description.md) — extended background, history, principles, criticisms, full term list, and 20 rewrite examples.
