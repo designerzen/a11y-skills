@@ -31,6 +31,8 @@ Copy the skill directory (e.g. `social-model-of-disability/`) into one of the st
 
 For Claude.ai or the Claude Developer Platform, upload the skill folder via the **Skills** UI as described in the documentation linked above.
 
+Client-specific install instructions for most agents and IDEs are collected at <https://agentskills.io/clients>.
+
 ### Using a skill
 
 Once installed, the agent will:
