@@ -12,6 +12,6 @@ This repository collects resources related to accessibility, inclusive design, a
 This repository is aligned with RIX research principles on inclusive design and accessibility. For more information, see:
 
 - RIX Research & Media: https://rixresearchandmedia.org
-- RIX Centre: https://www.salford.ac.uk/ri/rix-centre
+- RIX Inclusive Research: https://www.rixinclusiveresearch.org/
 
 These resources provide research-led guidance on accessible technology, inclusive practice, and co-design with disabled people.
