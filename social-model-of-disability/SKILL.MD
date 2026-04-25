@@ -69,7 +69,7 @@ Replace these terms with the empowering alternatives. This list is summarised he
 | Excluding | Empowering |
 |---|---|
 | "He is wheelchair-bound and can't take part in normal activities." | "He uses a wheelchair and takes part fully when barriers are removed." |
-| "She suffers from autism and struggles in social situations." | "She is autistic and thrives in environments designed with sensory needs in mind." |
+| "She suffers from autism and struggles in social situations." | "She has autism and thrives in environments designed with sensory needs in mind." |
 | "The handicapped child needs special education." | "The child benefits from inclusive education that meets their access needs." |
 | "Victims of cerebral palsy are often institutionalised." | "People with cerebral palsy live independently when appropriate accommodations are provided." |
 | "He's retarded and can't hold down a job." | "He has an intellectual disability and works in a supported employment programme." |
