@@ -67,6 +67,7 @@ The following terms are often exclusionary as they imply deficiency, suffering, 
 - **Lame**: Offensive for mobility issues. Alternative: Person with a mobility impairment.
 - **Crazy**: Stigmatizing for mental health. Alternative: Person with a mental health condition.
 - **Vegetable**: Dehumanizing for severe impairments. Alternative: Person with severe brain injury.
+- **Vegetative**: Dehumanizing. Alternative: Person with mobility impairment.
 - **Midget**: Offensive for dwarfism. Alternative: Person of short stature.
 - **Hunchback**: Derogatory for spinal conditions. Alternative: Person with kyphosis.
 - **Quadriplegic**: Can be limiting; prefer descriptive terms. Alternative: Person with tetraplegia.
@@ -139,7 +140,7 @@ Here are numerous examples of language that excludes or disempowers people with 
 17. **Excluding**: "The paralyzed patient is helpless."  
     **Empowering**: "The person with paralysis uses technology to live independently."
 
-18. **Excluding**: "Down syndrome kids are slow learners."  
+18. **Excluding**: "Down syndrome children are slow learners."  
     **Empowering**: "Children with Down syndrome learn at their own pace with tailored support."
 
 19. **Excluding**: "She's mentally challenged."  
