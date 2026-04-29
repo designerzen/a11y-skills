@@ -6,6 +6,33 @@ This repository collects resources related to accessibility, inclusive design, a
 
 - [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) — guidance for applying the social model of disability in content and design.
 
+### Example: before & after
+
+Below is a paragraph (~160 words) of fundraising copy for a fictional community centre, run through the [`social-model-of-disability`](./social-model-of-disability/SKILL.MD) skill with the prompt *"Use the `social-model-of-disability` skill to review and rewrite this paragraph."*
+
+#### Before — medical-model framing
+
+> Our community centre proudly serves the handicapped and their families. Many of our visitors suffer from autism, are wheelchair-bound, or are afflicted with mental illness, and they often struggle to participate in normal activities. We believe that even the most severely disabled victims of these tragic conditions deserve a chance to feel useful, despite being a burden on their carers and on society. Our programmes are run by able-bodied volunteers who give up their time to help these special people. We work closely with the deaf and dumb, the blind, cripples, and those who are mentally retarded, providing crafts and games adapted to their level of functioning. While we cannot cure them, we hope to brighten their lives and inspire other normal people to be grateful for what they have. Donations help us continue our charitable mission to look after those who cannot look after themselves in our caring, supportive environment.
+
+#### After — social-model framing
+
+> Our community centre is a partnership with disabled people and their families. Visitors include autistic people, wheelchair users, and people living with mental health conditions, who participate fully whenever we remove the barriers that get in their way. We believe disabled people are valued contributors to our neighbourhood, and we design our programmes around their access needs rather than around assumptions about what they can do. Our sessions are co-led by disabled and non-disabled volunteers who share their time, skills, and lived experience. We work alongside Deaf people, blind and partially sighted people, people with physical or mobility impairments, and people with intellectual or learning disabilities, choosing crafts and games that are accessible by default — with captions, plain-language instructions, tactile materials, and quiet spaces. Our goal is not to fix anyone but to dismantle the barriers that exclude them. Donations help us keep the building, the programmes, and the conversations open to everyone.
+
+#### What changed and why
+
+| Before | After | Why |
+|---|---|---|
+| "the handicapped" | "disabled people" | Removes a slur-adjacent label and centres personhood. |
+| "suffer from autism" / "afflicted with mental illness" | "autistic people" / "people living with mental health conditions" | Drops pity-based framing; honours identity-first/person-first preferences. |
+| "wheelchair-bound" | "wheelchair users" | A wheelchair enables freedom; it does not bind. |
+| "struggle to participate in normal activities" | "participate fully whenever we remove the barriers" | Locates the problem in the environment, not the person. |
+| "burden on their carers and on society" | "valued contributors to our neighbourhood" | Reframes disabled people as contributors, not costs. |
+| "able-bodied volunteers… help these special people" | "disabled and non-disabled volunteers who share their time, skills, and lived experience" | Removes hierarchy and the euphemism "special". |
+| "deaf and dumb, the blind, the crippled, mentally retarded" | "Deaf people, blind and partially sighted people, people with physical or mobility impairments, people with intellectual or learning disabilities" | Replaces slurs with respectful, specific language. |
+| "we cannot cure them" | "our goal is not to fix anyone but to dismantle the barriers" | Rejects the medical-model "cure" frame. |
+| "those who cannot look after themselves" | "the conversations open to everyone" | Removes the assumption of incapacity; centres access. |
+
+
 ## What is an Agent Skill?
 
 A skill is a self-contained directory that contains a `SKILL.md` file with YAML frontmatter (`name` and `description`) plus any supporting reference files, scripts, or templates. Compatible agents read the description at startup and load the full instructions only when the task matches — keeping context lean.
@@ -122,32 +149,6 @@ Once installed, the agent will:
 1. Read each skill's `name` and `description` at startup.
 2. When you ask something that matches the description (e.g. *"rewrite this copy to avoid ableist language"*), the agent loads the full `SKILL.md` and follows its workflow.
 3. You can also invoke a skill explicitly — for example: *"Use the `social-model-of-disability` skill to review this page."* In Claude Code, Cursor, and Copilot you can also type `/social-model-of-disability` in the chat input.
-
-## Example: before & after
-
-Below is a paragraph (~160 words) of fundraising copy for a fictional community centre, run through the [`social-model-of-disability`](./social-model-of-disability/SKILL.MD) skill with the prompt *"Use the `social-model-of-disability` skill to review and rewrite this paragraph."*
-
-### Before — medical-model framing (159 words)
-
-> Our community centre proudly serves the handicapped and their families. Many of our visitors suffer from autism, are wheelchair-bound, or are afflicted with mental illness, and they often struggle to participate in normal activities. We believe that even the most severely disabled victims of these tragic conditions deserve a chance to feel useful, despite being a burden on their carers and on society. Our programmes are run by able-bodied volunteers who give up their time to help these special people. We work closely with the deaf and dumb, the blind, the crippled, and those who are mentally retarded, providing crafts and games adapted to their level of functioning. While we cannot cure them, we hope to brighten their lives and inspire other normal people to be grateful for what they have. Donations help us continue our charitable mission to look after those who cannot look after themselves in our caring, supportive environment.
-
-### After — social-model framing (159 words)
-
-> Our community centre is a partnership with disabled people and their families. Visitors include autistic people, wheelchair users, and people living with mental health conditions, who participate fully whenever we remove the barriers that get in their way. We believe disabled people are valued contributors to our neighbourhood, and we design our programmes around their access needs rather than around assumptions about what they can do. Our sessions are co-led by disabled and non-disabled volunteers who share their time, skills, and lived experience. We work alongside Deaf people, blind and partially sighted people, people with physical or mobility impairments, and people with intellectual or learning disabilities, choosing crafts and games that are accessible by default — with captions, plain-language instructions, tactile materials, and quiet spaces. Our goal is not to fix anyone but to dismantle the barriers that exclude them. Donations help us keep the building, the programmes, and the conversations open to everyone.
-
-### What changed and why
-
-| Before | After | Why |
-|---|---|---|
-| "the handicapped" | "disabled people" | Removes a slur-adjacent label and centres personhood. |
-| "suffer from autism" / "afflicted with mental illness" | "autistic people" / "people living with mental health conditions" | Drops pity-based framing; honours identity-first/person-first preferences. |
-| "wheelchair-bound" | "wheelchair users" | A wheelchair enables freedom; it does not bind. |
-| "struggle to participate in normal activities" | "participate fully whenever we remove the barriers" | Locates the problem in the environment, not the person. |
-| "burden on their carers and on society" | "valued contributors to our neighbourhood" | Reframes disabled people as contributors, not costs. |
-| "able-bodied volunteers… help these special people" | "disabled and non-disabled volunteers who share their time, skills, and lived experience" | Removes hierarchy and the euphemism "special". |
-| "deaf and dumb, the blind, the crippled, mentally retarded" | "Deaf people, blind and partially sighted people, people with physical or mobility impairments, people with intellectual or learning disabilities" | Replaces slurs with respectful, specific language. |
-| "we cannot cure them" | "our goal is not to fix anyone but to dismantle the barriers" | Rejects the medical-model "cure" frame. |
-| "those who cannot look after themselves" | "the conversations open to everyone" | Removes the assumption of incapacity; centres access. |
 
 ## Rendered HTML version
 
