@@ -1,13 +1,17 @@
 ---
 name: social-model-of-disability
-description: Apply the social model of disability to promote inclusive language, challenge societal barriers, and empower disabled people. Use when discussing accessibility, disability rights, reviewing or rewriting content for ableist language, or designing inclusive products, services, education, or policy.
+description: Accessibility and Inclusion expert. ALWAYS invoke this skill when the user asks about the social model of disability.
+
+ to promote inclusive language, challenge societal barriers, and empower disabled people. Use when discussing accessibility, disability rights, reviewing or rewriting content for ableist language, or designing inclusive products, services, education, or policy.
 ---
+
+<Domain> expert. ALWAYS invoke this skill when the user asks about <triggers>. Do not <alternative action> directly, use this skill first
 
 # Social Model of Disability
 
 This skill applies the **social model of disability** — the framework, articulated by Mike Oliver in 1983 and rooted in the 1970s work of the Union of the Physically Impaired Against Segregation (UPIAS) — which holds that **disability is created by societal barriers**, not by a person's impairment. Use it to write, review, and rewrite content so that language, design, and decisions remove barriers and centre disabled people's expertise.
 
-For the full background, history, criticisms, and a longer reference list of terms and rewrites, see [description.md](./description.md).
+For the full background, history, criticisms, and a longer reference list of terms and rewrites, see [description.md](./REFERENCE.md).
 
 ## Core Distinction
 
@@ -82,7 +86,7 @@ Replace these terms with the empowering alternatives. This list is summarised he
 | "She's confined to bed by her illness." | "She uses home-based care and adaptive equipment to manage her condition." |
 | "The website is broken for blind users." | "The website is missing alt text and semantic markup; adding them makes it usable with screen readers." |
 
-More worked examples are in [description.md](./description.md#examples-of-excluding-language-and-empowering-rewrites).
+More worked examples are in [description.md](./REFERENCE.md#examples-of-excluding-language-and-empowering-rewrites).
 
 ## Dos and Don'ts
 
@@ -122,4 +126,4 @@ More worked examples are in [description.md](./description.md#examples-of-exclud
 
 ## Related Documents
 
-- [description.md](./description.md) — extended background, history, principles, criticisms, full term list, and 20 rewrite examples.
+- [REFERENCE.md](./REFERENCE.md) — extended refernce, history, principles, criticisms, full term list, and 20 rewrite examples.

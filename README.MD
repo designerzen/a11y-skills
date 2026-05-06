@@ -144,6 +144,11 @@ The Agent Skills standard is supported by many additional tools, including OpenH
 
 ## Using a skill
 
+Install the required skill :
+
+Run the skills.sh installer:
+npx skills@latest add designerzen/a11y-skills
+
 Once installed, the agent will:
 
 1. Read each skill's `name` and `description` at startup.
@@ -169,3 +174,7 @@ This repository is aligned with RIX research principles on inclusive design and 
 - RIX Inclusive Research: <https://www.rixinclusiveresearch.org/>
 
 These resources provide research-led guidance on accessible technology, inclusive practice, and co-design with disabled people.
+
+## License
+
+This repository is licensed under the GNU Affero General Public License v3.0. See [`LICENSE`](./LICENSE) for the full license text.

@@ -66,6 +66,10 @@ Place the `social-model-of-disability/` directory in any of the standard skill l
 
 The assistant will discover the skill via its frontmatter and load `SKILL.MD` when a relevant task arises.
 
+## License
+
+This skill is part of the `a11y-skills` repository and is licensed under the GNU Affero General Public License v3.0. See [`../LICENSE`](../LICENSE) for the full license text.
+
 ## Principles in one line
 
 > **"Nothing About Us Without Us."** Focus on barriers, not impairments; use specific, strength-based language; treat accessibility as a default, not an add-on.
