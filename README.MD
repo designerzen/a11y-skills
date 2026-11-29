@@ -1,185 +1,106 @@
-# Accessibility Skills Repository
+# Accessibility skills for AI assistants
 
-This repository collects resources related to accessibility, inclusive design, and the social model of disability, packaged as portable [Agent Skills](https://agentskills.io).
+Help your AI assistant write more inclusive content and create Easy Read drafts. These two skills provide reusable instructions, examples, and references for everyday writing and design tasks.
 
-## Skills in this repository
+An **Agent Skill** is a folder of instructions that a compatible AI assistant can load when you need it.
 
-- [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) — guidance for applying the social model of disability in content and design.
-- [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) — create or review Easy Read information for people with a learning disability, preserving meaning, aiming for WCAG 2.2 AAA in HTML output, and supporting human review (version 1.2).
+## Choose a skill
 
-### Example: before & after
+### Social model of disability
 
-Below is a paragraph (~160 words) of fundraising copy for a fictional community centre, run through the [`social-model-of-disability`](./social-model-of-disability/SKILL.MD) skill with the prompt *"Use the `social-model-of-disability` skill to review and rewrite this paragraph."*
+Use this skill to review language, content, or design decisions. It helps you identify barriers, suggest practical changes, and respect how people describe themselves.
 
-#### Before — medical-model framing
+- **Useful for:** website copy, job descriptions, service information, and design reviews.
+- **Try asking:** “Use the social-model-of-disability skill to review this page. Explain the barriers and suggest a rewrite.”
+- [Social model guide and examples](./social-model-of-disability/README.md) · [Skill instructions](./social-model-of-disability/SKILL.MD)
 
-> Our community centre proudly serves the handicapped and their families. Many of our visitors suffer from autism, are wheelchair-bound, or are afflicted with mental illness, and they often struggle to participate in normal activities. We believe that even the most severely disabled victims of these tragic conditions deserve a chance to feel useful, despite being a burden on their carers and on society. Our programmes are run by able-bodied volunteers who give up their time to help these special people. We work closely with the deaf and dumb, the blind, cripples, and those who are mentally retarded, providing crafts and games adapted to their level of functioning. While we cannot cure them, we hope to brighten their lives and inspire other normal people to be grateful for what they have. Donations help us continue our charitable mission to look after those who cannot look after themselves in our caring, supportive environment.
+### Make Easy to Read
 
-#### After — social-model framing
+Use this skill to turn complex information into an Easy Read draft for people with a learning disability. Easy Read combines clear words, short sentences, and supporting pictures.
 
-> Our community centre is a partnership with disabled people and their families. Visitors include autistic people, wheelchair users, and people living with mental health conditions, who participate fully whenever we remove the barriers that get in their way. We believe disabled people are valued contributors to our neighbourhood, and we design our programmes around their access needs rather than around assumptions about what they can do. Our sessions are co-led by disabled and non-disabled volunteers who share their time, skills, and lived experience. We work alongside Deaf people, blind and partially sighted people, people with physical or mobility impairments, and people with intellectual or learning disabilities, choosing crafts and games that are accessible by default — with captions, plain-language instructions, tactile materials, and quiet spaces. Our goal is not to fix anyone but to dismantle the barriers that exclude them. Donations help us keep the building, the programmes, and the conversations open to everyone.
+- **Useful for:** letters, policies, appointment information, forms, and step-by-step instructions.
+- **Try asking:** “Use the make-easy-to-read skill to turn this letter into an Easy Read draft. Keep all dates, amounts, conditions, and choices. Flag anything that needs checking.”
+- [Easy Read guide](./make-easy-to-read/README.md) · [Worked examples](./make-easy-to-read/EXAMPLES.md) · [Skill instructions](./make-easy-to-read/SKILL.md)
 
-#### What changed and why
+For everyday requests to make writing clearer, plain language may be enough. Use Easy Read when the intended readers need its words-and-pictures format.
 
-| Before | After | Why |
-|---|---|---|
-| "the handicapped" | "disabled people" | Removes a slur-adjacent label and centres personhood. |
-| "suffer from autism" / "afflicted with mental illness" | "autistic people" / "people living with mental health conditions" | Drops pity-based framing; honours identity-first/person-first preferences. |
-| "wheelchair-bound" | "wheelchair users" | A wheelchair enables freedom; it does not bind. |
-| "struggle to participate in normal activities" | "participate fully whenever we remove the barriers" | Locates the problem in the environment, not the person. |
-| "burden on their carers and on society" | "valued contributors to our neighbourhood" | Reframes disabled people as contributors, not costs. |
-| "able-bodied volunteers… help these special people" | "disabled and non-disabled volunteers who share their time, skills, and lived experience" | Removes hierarchy and the euphemism "special". |
-| "deaf and dumb, the blind, the crippled, mentally retarded" | "Deaf people, blind and partially sighted people, people with physical or mobility impairments, people with intellectual or learning disabilities" | Replaces slurs with respectful, specific language. |
-| "we cannot cure them" | "our goal is not to fix anyone but to dismantle the barriers" | Rejects the medical-model "cure" frame. |
-| "those who cannot look after themselves" | "the conversations open to everyone" | Removes the assumption of incapacity; centres access. |
+## Install
 
+### With the skills installer
 
-## What is an Agent Skill?
+You need [Node.js, which includes npm and npx](https://nodejs.org/en/download). Open a terminal in your project folder and run:
 
-A skill is a self-contained directory that contains a `SKILL.md` file with YAML frontmatter (`name` and `description`) plus any supporting reference files, scripts, or templates. Compatible agents read the description at startup and load the full instructions only when the task matches — keeping context lean.
-
-The format is an [open standard](https://agentskills.io/specification), so the same skill folder works across Claude, Claude Code, Amp, Cursor, GitHub Copilot, OpenAI Codex, and many more.
-
-Learn more:
-
-- Agent Skills standard: <https://agentskills.io>
-- Claude Skills overview: <https://claude.com/skills>
-- Anthropic Agent Skills documentation: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
-
-## Installation
-
-To install a skill from this repository, copy the skill directory (e.g. `social-model-of-disability/`) into the appropriate location for your AI client. The folder name must match the `name` field in the skill's frontmatter.
-
-```bash
-git clone https://github.com/designerzen/a11y-skills.git
-```
-
-Then copy the skill folder you want (for example, `social-model-of-disability/` or `make-easy-to-read/`) into one of the locations below.
-
-> **Note for Windows users:** paths shown with `~` resolve to `%USERPROFILE%` (e.g. `C:\Users\<you>\.claude\skills\`). Use backslashes in PowerShell/CMD.
-
-### Claude (claude.ai / Claude Developer Platform)
-
-Upload the skill folder via the **Skills** UI on Claude.ai or the Claude Developer Platform. See the [Anthropic Agent Skills documentation](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) for the latest UI flow.
-
-### Claude Code
-
-| Scope | Path |
-|---|---|
-| Personal (all projects) | `~/.claude/skills/<skill-name>/SKILL.md` |
-| Project | `.claude/skills/<skill-name>/SKILL.md` |
-| Plugin | `<plugin>/skills/<skill-name>/SKILL.md` |
-| Enterprise | via [managed settings](https://code.claude.com/docs/en/settings) |
-
-```bash
-mkdir -p ~/.claude/skills
-cp -r social-model-of-disability make-easy-to-read ~/.claude/skills/
-```
-
-Docs: <https://code.claude.com/docs/en/skills>
-
-### Amp
-
-Skill precedence (first wins):
-
-1. `~/.config/agents/skills/` — user-wide
-2. `~/.config/amp/skills/` — user-wide (Amp-native)
-3. `.agents/skills/` — project-specific (commit to git to share with your team)
-4. `.claude/skills/` and `~/.claude/skills/` — also discovered for compatibility
-
-You can also install with the CLI:
-
-```bash
-amp skill add https://github.com/designerzen/a11y-skills
-```
-
-Or use the command palette (`Ctrl+O`) → **skill: add**. Docs: <https://ampcode.com/manual#agent-skills>
-
-### Cursor
-
-| Location | Scope |
-|---|---|
-| `.agents/skills/` | Project |
-| `.cursor/skills/` | Project |
-| `~/.agents/skills/` | User (global) |
-| `~/.cursor/skills/` | User (global) |
-
-Cursor also loads skills from `.claude/skills/`, `.codex/skills/`, `~/.claude/skills/`, and `~/.codex/skills/` for compatibility. You can also import remote skills via **Cursor Settings → Rules → Add Rule → Remote Rule (GitHub)**.
-
-Docs: <https://cursor.com/docs/context/skills>
-
-### OpenAI Codex (CLI / IDE / app)
-
-| Scope | Location |
-|---|---|
-| Repository | `.agents/skills/` (scanned from `$CWD` up to repo root) |
-| User | `~/.agents/skills/` |
-| Admin | `/etc/codex/skills/` |
-
-Codex auto-detects newly installed skills; restart Codex if a skill doesn't appear. To disable a skill without removing it, add an entry in `~/.codex/config.toml`:
-
-```toml
-[[skills.config]]
-path = "/path/to/skill/SKILL.md"
-enabled = false
-```
-
-Docs: <https://developers.openai.com/codex/skills/>
-
-### GitHub Copilot (VS Code, CLI, cloud agent)
-
-| Skill type | Location |
-|---|---|
-| Project | `.github/skills/`, `.claude/skills/`, or `.agents/skills/` |
-| Personal | `~/.copilot/skills/`, `~/.claude/skills/`, or `~/.agents/skills/` |
-
-In VS Code, type `/skills` in chat or open **Configure Chat → Skills** to manage them. You can also point to additional folders via the `chat.agentSkillsLocations` setting.
-
-Docs: <https://code.visualstudio.com/docs/copilot/customization/agent-skills>
-
-### Other clients
-
-The Agent Skills standard is supported by many additional tools, including OpenHands, Mux, Letta, Piebald, Agentman, and TRAE. A full directory of compatible clients with per-client install instructions is maintained at:
-
-<https://agentskills.io/clients>
-
-## Using a skill
-
-Install the required skill :
-
-Run the skills.sh installer:
+```sh
 npx skills@latest add designerzen/a11y-skills
+```
 
-Once installed, the agent will:
+Follow the prompts to choose the skills, your AI assistant, and where to install them. See the [skills installer documentation](https://skills.sh/docs/cli) for details.
 
-1. Read each skill's `name` and `description` at startup.
-2. When you ask something that matches the description (e.g. *"rewrite this copy to avoid ableist language"*), the agent loads the full `SKILL.md` and follows its workflow.
-3. You can also invoke a skill explicitly — for example: *"Use the `social-model-of-disability` skill to review this page."* In Claude Code, Cursor, and Copilot you can also type `/social-model-of-disability` in the chat input.
+### By copying a folder
 
-## Rendered HTML version
+1. [Download this repository as a ZIP](https://github.com/designerzen/a11y-skills/archive/refs/heads/main.zip) and extract it, or clone it with Git:
 
-A standalone, accessible HTML version of this README is built automatically on every push to `main` by the [`Build explanation page`](./.github/workflows/build-explanation.yml) GitHub Action and published to GitHub Pages. The workflow:
+   ```sh
+   git clone https://github.com/designerzen/a11y-skills.git
+   ```
 
-1. Reads `README.MD` on the runner.
-2. Renders it to HTML with [`marked`](https://marked.js.org) via [`.github/workflows/build-explanation.mjs`](./.github/workflows/build-explanation.mjs).
-3. Wraps it in a styled, responsive template with a skip link, semantic landmarks, and `prefers-color-scheme` support.
-4. Uploads the result as a Pages artifact and deploys it with [`actions/deploy-pages`](https://github.com/actions/deploy-pages).
+2. Copy `social-model-of-disability`, `make-easy-to-read`, or both into your assistant’s skills folder. Copy the whole skill folder so its references, templates, and scripts stay together.
+3. Follow your assistant’s instructions to load or refresh its skills. The [Agent Skills client directory](https://agentskills.io/clients) links to setup guidance for compatible tools.
 
-To enable it on a fork, go to **Settings → Pages → Build and deployment → Source: GitHub Actions**, then push to `main` or run the action manually via **Actions → Build explanation page → Run workflow**.
+## Try it
 
-## Recommended Research
+Start a chat in your AI assistant after installing a skill:
 
-This repository is aligned with RIX research principles on inclusive design and accessibility:
+1. Name the skill you want to use.
+2. Paste the source text, or attach a document your assistant can read.
+3. Say who the content is for and what you need back.
 
-- RIX Research & Media: <https://rixresearchandmedia.org>
-- RIX Inclusive Research: <https://www.rixinclusiveresearch.org/>
+For example:
 
-These resources provide research-led guidance on accessible technology, inclusive practice, and co-design with disabled people.
+```text
+Use the social-model-of-disability skill to review this event invitation.
+The audience is local residents. Suggest clearer, more inclusive wording
+and list any access information that is missing.
 
-## Accessibility
+[Paste the invitation here]
+```
 
-This repository maintains an [`ACCESSIBILITY.md`](./ACCESSIBILITY.md) manifest (based on [`mgifford/ACCESSIBILITY.md`](https://github.com/mgifford/ACCESSIBILITY.md)) targeting **WCAG 2.2 Level AAA**, **ATAG 2.0 Level AAA** authoring guardrails, cognitive and Easy Read clarity, and zero-barrier issue reporting.
+If the skill does not appear, check that you copied the whole folder into a location your assistant supports, then refresh or restart the assistant.
 
-## License
+## What a change can look like
 
-This repository is licensed under the GNU Affero General Public License v3.0. See [`LICENSE`](./LICENSE) for the full license text.
+**Original:** “Wheelchair users cannot attend because they cannot use the stairs.”
+
+**Revised:** “The venue has stairs and no step-free entrance, so wheelchair users cannot access the event. Move the event to a venue with step-free access.”
+
+The revision identifies the access barrier and a practical change. Check that any proposed change is possible before promising it to readers.
+
+## Review before sharing
+
+AI output needs human review. These skills support accessibility work; they do not certify that a document or service is accessible.
+
+- Check the result against the source, especially dates, numbers, rights, and instructions.
+- Keep Easy Read outputs marked as drafts until factual checks and review with intended readers are complete.
+- Involve disabled people in decisions about content and services they use.
+- Test the finished document or interface in the format people will use.
+
+The Easy Read skill also includes a draft checker. From this repository folder, run:
+
+```sh
+node make-easy-to-read/scripts/check-easy-read.mjs path/to/draft.md
+```
+
+It flags wording and date issues for review. It cannot check that a draft preserves the source’s meaning. See the [draft checker guidance](./make-easy-to-read/README.md#checking-a-draft).
+
+## Help and contributions
+
+[Report a problem or suggest an improvement](https://github.com/designerzen/a11y-skills/issues). Describe what happened and what you expected. You do not need to disclose a disability or provide a screenshot.
+
+For a skill change, include an example request and the result you expected. Follow the [accessibility requirements and known limitations](./ACCESSIBILITY.md).
+
+## About this project
+
+- **Principles:** remove barriers, respect individual preferences, and involve disabled people. [RIX Research & Media](https://rixresearchandmedia.org) and [RIX Inclusive Research](https://www.rixinclusiveresearch.org/) offer further reading.
+- **Website:** [read this guide on GitHub Pages](https://designerzen.github.io/a11y-skills/). The [page builder](./.github/workflows/build-explanation.mjs) uses this README as its source, so the two stay in sync.
+- **Hosting your own copy:** in your fork’s **Settings → Pages**, choose **GitHub Actions** as the source. Push to `main` or run **Build explanation page** from the Actions tab. See the [Pages workflow](./.github/workflows/build-explanation.yml).
+- **License:** GNU Affero General Public License v3.0. See the [full license](./LICENSE).
