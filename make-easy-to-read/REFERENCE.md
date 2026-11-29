@@ -197,7 +197,7 @@ Choose the `[text rule]` to suit the image:
 
 ## 7. HTML/CSS Print-Ready and Accessible Template
 
-The template is [`templates/easy-read.html`](./templates/easy-read.html). Copy it, set `lang` to the document's language, replace every placeholder, and add real assets. Semantic HTML and DOM order determine the reading sequence; CSS Grid alone does not make a document accessible. Paper finish is a production choice, not something HTML enforces. Use labelled inputs for digital forms; `.write-box` is for print only.
+Use [`templates/easy-read.html`](./templates/easy-read.html) for Easy Read documents and [`templates/easy-read-form.html`](./templates/easy-read-form.html) for Easy Read forms. Copy the template you need, set `lang` to the document's language, replace every placeholder, add real assets (or remove the contents navigation on short single-page notices), and check the finished output. Semantic HTML and DOM order determine the reading sequence; CSS Grid alone does not make a document accessible. Paper finish is a production choice, not something HTML enforces.
 
 ### Accessibility target: WCAG 2.2 Level AAA where it applies
 
@@ -205,47 +205,47 @@ Aim for **Level AAA** on every success criterion that applies to the document, w
 
 W3C does not recommend requiring AAA as a blanket policy for whole sites, because some content cannot meet every AAA criterion. So check each criterion on the finished output and record it as **met**, **not met** (with the reason and any alternative offered), or **not applicable**. Never claim AAA or AA conformance for output that has not been checked.
 
-| Criterion (AAA) | What it means for Easy Read output | What the template does |
+| Criterion (AAA) | What it means for Easy Read output | What the templates do |
 |---|---|---|
-| 1.4.6 Contrast (Enhanced) | Text at least 7:1; large text at least 4.5:1. | Default palette: text 18.5:1, muted text 10.9:1, links 8.3:1. Re-check any colour you change. |
-| 1.4.8 Visual Presentation | Lines no wider than 80 characters; not justified; line spacing at least 1.5; paragraph spacing at least 1.5 times line spacing; reader can choose colours; text resizes to 200% without horizontal scrolling. | `70ch` measure, left aligned, `line-height: 1.6`, `1em` paragraph margin, no pixel root font size, `forced-colors` support, single-column reflow. |
-| 1.4.9 Images of Text (No Exception) | Never put words a reader needs inside a picture. Text may appear only as part of a photo with other significant content, such as a real letter, and the information must also be in the text. | Comment in the template; image briefs say “no text”. |
-| 2.1.3 Keyboard (No Exception) | Everything works with a keyboard. | Native links and form controls only. |
-| 2.4.8 Location | In a multi-page document, readers can tell where they are. | Not applicable to one page. For several pages, add a contents list and “Page 2 of 5” style navigation. |
-| 2.4.9 Link Purpose (Link Only) | Link text alone says where the link goes, such as “Call us on 0161 555 0192” or “Go to the council payment website”. | Example links follow this pattern. |
-| 2.4.10 Section Headings | Content is organised with headings. | One `h2` per section. |
+| 1.4.6 Contrast (Enhanced) | Text at least 7:1; large text at least 4.5:1. | Light palette: text 18.54:1, muted 11.0:1, links 9.45:1, visited 10.71:1, errors 7.85:1. Dark palette (`prefers-color-scheme: dark`): text 16.92:1, muted 11.33:1, links 10.17:1, visited 10.25:1, errors 9.35:1. Re-check any colour you change. |
+| 1.4.8 Visual Presentation | Lines no wider than 80 characters; not justified; line spacing at least 1.5; paragraph spacing at least 1.5 times line spacing; reader can choose colours; text resizes to 200% without horizontal scrolling. | `70ch` measure, left aligned, `line-height: 1.6`, `1.25em` bottom margin on `<p>`, no pixel root font size, `45em` zoom-safe breakpoint, light/dark modes, and `forced-colors` support. Because Easy Read puts one short sentence per line, check whether strict 2.4em paragraph spacing helps or fragments multi-sentence blocks during review. |
+| 1.4.9 Images of Text (No Exception) | Never put words a reader needs inside a picture. Text may appear only as part of a photo with other significant content, such as a real letter, and the information must also be in the text. | Image briefs require text-free pictures except verified clock faces or real-world scenes whose values are also in text. |
+| 2.1.3 Keyboard (No Exception) | Everything works with a keyboard. | Skip link, native links, and native form controls only. |
+| 2.4.8 Location | In a multi-page or multi-section document, readers can tell where they are. | `<nav class="contents" aria-label="Contents">` in `easy-read.html`; add `Page X of Y` navigation for multi-page web sets. |
+| 2.4.9 Link Purpose (Link Only) | Link text alone says where the link goes, such as “Call us on 0161 555 0192” or “Go to the council payment website”. | Example links follow this pattern; `@media print` prints `http` URLs beside link text for paper readers. |
+| 2.4.10 Section Headings | Content is organised with headings. | One `h2` per section; no redundant `region` landmark wrappers. |
 | 2.4.12 Focus Not Obscured (Enhanced) | Nothing covers the focused element. | No sticky headers or overlays. |
-| 2.4.13 Focus Appearance | A solid focus indicator at least 2px thick around the control, with at least 3:1 contrast. | 3px solid outline, 8.3:1. |
-| 2.5.5 Target Size (Enhanced) | Controls at least 44 by 44 CSS pixels (inline links in sentences are exempt). | Whole answer label is the target, `min-height: 2.75rem`. |
-| 3.1.3 Unusual Words | Specialist words are explained. | Bold on first use, explained nearby, “What these words mean”. |
+| 2.4.13 Focus Appearance | A solid focus indicator at least 2px thick around the control, with at least 3:1 contrast. | 3px solid outline (`9.45:1` light, `10.17:1` dark), single focus ring via `:has(input:focus-visible)` in the form template. |
+| 2.5.5 Target Size (Enhanced) | Controls at least 44 by 44 CSS pixels (inline links in sentences are exempt). | Skip link, choice labels (`min-height: 2.75rem`), and submit button (`min-height: 3rem`) meet 44px minimum height. |
+| 3.1.3 Unusual Words | Specialist words are explained. | Bold on first use, explained nearby, semantic `<dl class="er-glossary">` under “What these words mean”. |
 | 3.1.4 Abbreviations | Abbreviations are expanded or explained. | Explain on first use in the text. |
 | 3.1.5 Reading Level | Content needing more than lower secondary reading ability has a simpler version. | The Easy Read version is that version. Link it from the standard document, and back. |
 | 3.1.6 Pronunciation | Where meaning depends on pronunciation, help is given. | Add a pronunciation guide for unfamiliar names or words where needed. |
 | 3.2.5 Change on Request | Nothing changes context unless the reader asks. | No automatic redirects, refreshes, or new windows. |
-| 3.3.5 Help | Forms give help where it is needed. | Help is written into each question. |
-| 3.3.6 Error Prevention (All) | Readers can check, correct, or confirm answers before they are sent. | Add a review step if the form is submitted. |
+| 3.3.5 Help | Forms give help where it is needed. | Hint text (`aria-describedby`) and plain question wording built into `easy-read-form.html`. |
+| 3.3.6 Error Prevention (All) | Readers can check, correct, or confirm answers before they are sent. | `easy-read-form.html` includes an error summary slot and a “Check your answers” submit step; wire it to a confirmation screen on submission. |
 | 3.3.9 Accessible Authentication (Enhanced) | Logging in does not depend on remembering or transcribing. | Not applicable to a document. For instructions about logging in, do not tell readers to type codes from memory; allow paste and password managers. |
-| 2.2.3–2.2.6, 2.3.2, 2.3.3 | No time limits, interruptions, flashing, or motion triggered by interaction. | No scripts, animation, or timers. |
+| 2.2.3–2.2.6, 2.3.2, 2.3.3 | No time limits, interruptions, flashing, or motion triggered by interaction. | No scripts, animation, or timers, plus `prefers-reduced-motion: reduce`. |
 | 1.2.6–1.2.9, 1.4.7 | Video or audio has sign language, extended audio description, a full text alternative, and speech without loud background sound. | Not applicable unless media is added. If it is, provide sign language interpretation (such as BSL) and a transcript. |
 
 Print and PDF output are not web pages, but apply the same visual targets (contrast, spacing, measure, no images of text) and check tagged PDF structure if a PDF is delivered.
 
 ### Template defaults
 
-- Respects the reader's browser text size and system colours; never sets a pixel font size on `html`.
-- Breaks long strings (web addresses, emails, reference numbers) only where needed, never ordinary words.
-- Uses `alt=""` by default, because Easy Read pictures normally repeat the words beside them.
-- Keeps headings with the block that follows them, keeps each picture and its words on the same printed page, and prints page numbers (check they appear in the rendered PDF).
-- Shows dashed placeholder boxes for missing pictures; remove every placeholder before publication.
+- Uses natural CSS box sizing (`width: auto` with flex-column inputs in forms) and never sets a pixel font size on `html` on screen, respecting the reader's browser text size.
+- Supports both light and dark colour schemes (`prefers-color-scheme: dark`), `prefers-contrast: more`, `forced-colors: active`, and `prefers-reduced-motion: reduce`.
+- Uses a zoom-safe `45em` breakpoint for stacking `.er-row` to a single column, and breaks long strings (web addresses, emails, reference numbers) only where needed.
+- Uses `alt=""` by default, because Easy Read pictures normally repeat the words beside them; add descriptive `alt` text if a picture gives information not in the adjacent text.
+- Keeps headings with the block that follows them, keeps each picture and its words on the same printed page, prints web link URLs after link text, preserves `<textarea>` answers on print, and sets `html { font-size: 12pt }` in `@media print` so body (`16pt`), footer (`14pt`), and page numbers (`14pt`) stay legible.
 
 ### Checks on the finished output
 
-- Keyboard: every link and control can be reached and used, in a logical order, with a visible focus indicator.
-- Contrast: measure every text and focus colour pair you changed.
-- Structure: one `h1`, headings in order, landmarks, `lang` set.
-- Images: alternatives are correct for purpose; no words inside pictures.
-- Reflow: no horizontal scrolling at 320 CSS pixels or 400% zoom; text spacing overrides do not clip text.
-- Print/PDF: inspect every rendered page for clipping, picture/words pairing, breaks, and page numbers.
+- Keyboard: skip link, every link, and every control can be reached and used, in a logical order, with a single clear focus indicator.
+- Contrast: measure every text and focus colour pair you changed in both light and dark modes.
+- Structure: one `h1`, headings in order, `<header>`/`<nav>`/`<main>`/`<footer>` landmarks, semantic `<dl>` glossary, `lang` set.
+- Images: alternatives are correct for purpose; no words inside pictures; real image files linked cleanly.
+- Reflow: no horizontal scrolling at 320 CSS pixels, 200% browser font resize, or 400% zoom; text spacing overrides do not clip text.
+- Print/PDF: inspect every rendered page for clipping, picture/words pairing, printed URLs, preserved form entries, breaks, and page numbers.
 
 ---
 

@@ -1,0 +1,341 @@
+<!doctype html>
+<!-- Easy Read HTML/print form starter (make-easy-to-read). Pair with server/review step (WCAG 3.3.6) and check criteria per REFERENCE.md section 7. -->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>[Form title] - Easy Read</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fffdf5;
+      --surface: #ffffff;
+      --text: #111111;
+      --muted: #3b3b3b;
+      --accent: #004488;
+      --visited: #4b2882;
+      --divider: #d4cfc2;
+      --control-border: #595959;
+      --draft-bg: #fff3cd;
+      --draft-border: #7a5c00;
+      --error: #9e1b1b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121417;
+        --surface: #1c2026;
+        --text: #f5f5f5;
+        --muted: #c7cbd1;
+        --accent: #8ec5ff;
+        --visited: #d3b3ff;
+        --divider: #383e47;
+        --control-border: #8e95a2;
+        --draft-bg: #2e2608;
+        --draft-border: #e5be45;
+        --error: #ff9e9e;
+      }
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Atkinson Hyperlegible", Arial, Helvetica, Verdana, Tahoma, sans-serif;
+      font-size: 1.333rem;
+      line-height: 1.6;
+      text-align: left;
+      hyphens: none;
+      overflow-wrap: break-word;
+    }
+
+    header, main, footer {
+      max-width: 56rem;
+      margin: 0 auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.5rem 1rem;
+      background: var(--accent);
+      color: var(--surface);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .skip-link:focus-visible {
+      position: fixed;
+      left: 1rem;
+      top: 1rem;
+      z-index: 1000;
+      outline: 3px solid var(--text);
+      outline-offset: 3px;
+    }
+
+    .draft-banner, .error-summary {
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .draft-banner {
+      background: var(--draft-bg);
+      border: 3px solid var(--draft-border);
+    }
+
+    .error-summary {
+      background: var(--surface);
+      border: 3px solid var(--error);
+    }
+
+    .draft-banner > :last-child, .error-summary > :last-child { margin-bottom: 0; }
+
+    h1 { font-size: 2.25rem; line-height: 1.2; margin: 0 0 1.25rem; }
+
+    h2 {
+      font-size: 1.75rem;
+      line-height: 1.25;
+      margin: 2.5rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 3px solid var(--accent);
+      break-after: avoid;
+    }
+
+    p, li, legend, label { max-width: 70ch; }
+    p { margin: 0 0 1.25em; }
+    ul { margin: 0.5rem 0 1.25em; padding-left: 1.5rem; }
+    li { margin-bottom: 0.6rem; }
+
+    a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.15em;
+    }
+
+    a:visited { color: var(--visited); }
+    a:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .er-words a, .long-string { overflow-wrap: anywhere; }
+
+    .er-row {
+      display: grid;
+      grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      padding-block: 1.5rem;
+      border-top: 1px solid var(--divider);
+      break-inside: avoid;
+    }
+
+    section > .er-row:first-of-type { border-top: 0; padding-top: 0.75rem; }
+    .er-picture img { display: block; max-width: 100%; height: auto; }
+    .er-words { min-width: 0; }
+    .er-words > :last-child { margin-bottom: 0; }
+
+    fieldset { border: 0; margin: 0; padding: 0; }
+    legend { padding: 0; margin-bottom: 0.75rem; font-weight: 700; }
+
+    .er-choice {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      padding: 0.35rem 0.75rem;
+      margin-bottom: 0.75rem;
+      background: var(--surface);
+      border: 2px solid var(--control-border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .er-choice input {
+      width: 1.75rem;
+      height: 1.75rem;
+      margin: 0;
+      flex: none;
+      accent-color: var(--accent);
+    }
+
+    .er-choice:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .er-choice input:focus-visible { outline: none; }
+
+    @supports not selector(:has(*)) {
+      .er-choice input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    }
+
+    .er-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .er-field label { font-weight: 700; }
+    .er-hint { margin: 0; color: var(--muted); }
+    .field-error { margin: 0; color: var(--error); font-weight: 700; }
+
+    /* Flex column stretches textarea with width: auto (no overflow under content-box). */
+    .er-field textarea {
+      min-height: 6rem;
+      padding: 0.6rem;
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 2px solid var(--control-border);
+      border-radius: 6px;
+    }
+
+    .er-actions { margin-top: 2rem; }
+
+    .er-submit {
+      min-height: 3rem;
+      padding: 0.75rem 1.5rem;
+      font: inherit;
+      font-weight: 700;
+      background: var(--accent);
+      color: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--divider);
+      font-size: 1.167rem;
+      color: var(--muted);
+    }
+
+    footer > :last-child { margin-bottom: 0; }
+
+    @media (max-width: 45em) {
+      .er-row { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-contrast: more) {
+      :root { --muted: var(--text); --divider: var(--text); --control-border: var(--text); }
+    }
+
+    @media (forced-colors: active) {
+      .draft-banner, .error-summary, .er-choice, .er-field textarea, .er-submit { border-color: CanvasText; }
+      .er-row, footer { border-top-color: CanvasText; }
+      h2 { border-bottom-color: CanvasText; }
+      a:focus-visible, textarea:focus-visible, button:focus-visible, .skip-link:focus-visible, .er-choice:has(input:focus-visible) {
+        outline-color: Highlight;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 18mm 18mm 22mm;
+        @bottom-right {
+          content: "Page " counter(page) " of " counter(pages);
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 14pt;
+        }
+      }
+      :root {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --text: #111111;
+        --muted: #3b3b3b;
+        --accent: #004488;
+        --visited: #004488;
+        --divider: #666666;
+        --control-border: #111111;
+      }
+      html { font-size: 12pt; }
+      body { padding: 0; }
+      .skip-link, .er-submit { display: none; }
+      .er-field textarea { min-height: 5rem; border-color: #111111; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <div class="draft-banner">
+      <p><strong>Draft for review.</strong></p>
+      <p>A specialist must check the facts.</p>
+      <p>People with a learning disability should test this form before it is shared.</p>
+    </div>
+
+    <h1>[Form title]</h1>
+  </header>
+
+  <main id="main-content">
+    <div class="error-summary" role="alert" tabindex="-1" hidden>
+      <h2>There is a problem</h2>
+      <ul>
+        <li><a href="#answer-why">[Explain what needs to be fixed.]</a></li>
+      </ul>
+    </div>
+
+    <form action="[form-endpoint]" method="post" novalidate>
+      <section id="question-1">
+        <h2>[Question 1 heading]</h2>
+        <div class="er-row">
+          <div class="er-picture">
+            <img src="images/IMG-01.png" alt="" />
+          </div>
+          <div class="er-words">
+            <fieldset>
+              <legend>[Do you want to come?]</legend>
+              <label class="er-choice">
+                <input type="radio" name="answer" value="yes" />
+                Yes
+              </label>
+              <label class="er-choice">
+                <input type="radio" name="answer" value="no" />
+                No
+              </label>
+            </fieldset>
+            <div class="er-field">
+              <label for="answer-why">[Tell us why.]</label>
+              <p class="er-hint" id="answer-why-hint">You do not have to answer this.</p>
+              <p class="field-error" id="answer-why-error" hidden></p>
+              <textarea id="answer-why" name="answer-why" rows="4" aria-describedby="answer-why-hint"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="send">
+        <h2>How to send this form</h2>
+        <div class="er-row">
+          <div class="er-picture">
+            <img src="images/IMG-02.png" alt="" />
+          </div>
+          <div class="er-words">
+            <p>[Say what happens when you send this form and by when.]</p>
+            <p><a href="https://example.org/privacy">Read how we look after your details</a>.</p>
+          </div>
+        </div>
+        <div class="er-actions">
+          <button type="submit" class="er-submit">Check your answers</button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <footer>
+    <p>Easy Read draft for human review and testing with readers.</p>
+    <p>[Organisation]. Written [Month Year].</p>
+  </footer>
+</body>
+</html>

@@ -68,7 +68,8 @@ Below is a short hospital letter excerpt run through the [`make-easy-to-read`](.
 | [`SKILL.md`](./SKILL.md) | The skill itself — scope, deliverable choices, meaning preservation, conversion workflow, final check, and special cases. |
 | [`REFERENCE.md`](./REFERENCE.md) | Extended reference — sources, Easy Read vs Plain English, 60+ word replacements, number and date rules, imagery specification, WCAG 2.2 AAA targets, co-production protocol, output templates, and special cases (difficult news, forms, consent, other languages). |
 | [`EXAMPLES.md`](./EXAMPLES.md) | Complete end-to-end Easy Read examples (hospital letter, council bill, housing notice, privacy notice, and draft audit) and behavioural checks. |
-| [`templates/easy-read.html`](./templates/easy-read.html) | HTML/print template built to meet the AAA criteria a static document controls. |
+| [`templates/easy-read.html`](./templates/easy-read.html) | Lean HTML/print document starter built to meet the AAA criteria a static document controls. |
+| [`templates/easy-read-form.html`](./templates/easy-read-form.html) | Dedicated HTML/print form starter with accessible choice targets, error summary, and print-safe fields. |
 | [`scripts/check-easy-read.mjs`](./scripts/check-easy-read.mjs) | Lint script for reader drafts (Markdown, HTML, or text). Node 18+, no dependencies. |
 | [`evals/evals.json`](./evals/evals.json) | Behavioural checks as repeatable evaluation prompts. |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Version history. |
