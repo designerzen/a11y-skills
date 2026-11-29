@@ -176,6 +176,10 @@ This repository is aligned with RIX research principles on inclusive design and 
 
 These resources provide research-led guidance on accessible technology, inclusive practice, and co-design with disabled people.
 
+## Accessibility
+
+This repository maintains an [`ACCESSIBILITY.md`](./ACCESSIBILITY.md) manifest (based on [`mgifford/ACCESSIBILITY.md`](https://github.com/mgifford/ACCESSIBILITY.md)) targeting **WCAG 2.2 Level AAA**, **ATAG 2.0 Level AAA** authoring guardrails, cognitive and Easy Read clarity, and zero-barrier issue reporting.
+
 ## License
 
 This repository is licensed under the GNU Affero General Public License v3.0. See [`LICENSE`](./LICENSE) for the full license text.
