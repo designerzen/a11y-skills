@@ -1,0 +1,451 @@
+<!doctype html>
+<!--
+  Easy Read HTML/print template — make-easy-to-read skill.
+
+  Target: WCAG 2.2 Level AAA where the criterion applies, with Level AA as the
+  minimum. The template is built to meet the AAA criteria a static document
+  controls (see REFERENCE.md section 7), but it does not establish
+  conformance. Replace every [placeholder], add real assets, then check the
+  finished page and record every criterion that is met, not met, or not
+  applicable:
+    - keyboard use, focus visibility and focus appearance
+    - contrast: 7:1 for text, 4.5:1 for large text, 3:1 for focus indicators
+    - headings, landmarks, image alternatives, link text out of context
+    - text spacing, 200% text resize, reflow at 320 CSS px
+    - target size of at least 44 by 44 CSS px for controls
+  For print/PDF, inspect the rendered pages for clipping, picture/words
+  pairing, page breaks, and page numbers.
+
+  Set lang to the document's language. The reading order is the DOM order:
+  picture first, then words, inside each .er-row.
+
+  Colour contrast of the default palette (checked against WCAG 2.2 formula):
+    --text  #111111 on --bg #fffdf5 ............ 18.5:1
+    --muted #3d3d3d on --surface #ffffff ....... 10.9:1 (and on placeholder or choice borders)
+    --accent #004c97 on --bg #fffdf5 ........... 8.3:1 (links, focus ring, heading rule)
+    --border #c9c5b8 is decorative only (row outlines); controls use --muted.
+    --text on --draft-bg #fff3cd ............... 17.0:1
+  Re-check if you change any colour.
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>[Document title] — Easy Read</title>
+  <style>
+    :root {
+      --bg: #fffdf5;
+      --surface: #ffffff;
+      --text: #111111;
+      --muted: #3d3d3d;
+      --border: #c9c5b8;
+      --accent: #004c97;
+      --draft-bg: #fff3cd;
+      --draft-border: #8a6d00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Do not set a pixel font size on html: it overrides the reader's own
+       browser text-size setting. Sizes below are relative to that setting. */
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Atkinson Hyperlegible", Arial, Helvetica, Verdana, Tahoma, sans-serif;
+      font-size: 1.333rem; /* about 16pt at the default browser size */
+      /* WCAG 1.4.8 (AAA): line spacing at least 1.5 within paragraphs. */
+      line-height: 1.6;
+      text-align: left; /* never justified (1.4.8) */
+      hyphens: none;
+      -webkit-hyphens: none;
+      word-break: normal;
+      /* Break a word only if it cannot fit on a line by itself. */
+      overflow-wrap: break-word;
+    }
+
+    main,
+    .page-footer {
+      max-width: 56rem;
+      margin: 0 auto;
+    }
+
+    /* WCAG 1.4.8 (AAA): lines of text no wider than 80 characters. */
+    p,
+    li,
+    legend,
+    label {
+      max-width: 70ch;
+    }
+
+    .draft-banner {
+      background: var(--draft-bg);
+      border: 3px solid var(--draft-border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      margin: 0 0 1rem;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      line-height: 1.3;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 3px solid var(--accent);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* WCAG 1.4.8 (AAA): paragraph spacing at least 1.5 times the line
+       spacing. Baseline to baseline across paragraphs is 1.6em + 1em = 2.6em,
+       which is more than 1.5 x 1.6em = 2.4em. */
+    p {
+      margin: 0 0 1em;
+    }
+
+    ul {
+      margin: 0.5rem 0 1em;
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.15em;
+    }
+
+    /* WCAG 2.4.13 Focus Appearance (AAA): a solid indicator at least 2px
+       thick around the whole control, with at least 3:1 contrast against
+       both the focused and unfocused states. */
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    .er-choice:focus-within {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Long strings such as web addresses, emails, and reference numbers
+       may break anywhere so they do not overflow narrow screens. */
+    .er-words a,
+    .long-string {
+      overflow-wrap: anywhere;
+    }
+
+    /* Easy Read body text uses bold, not italics or capitals, for emphasis. */
+    em,
+    i {
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .er-row {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .er-picture img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Placeholder box for a picture that has not been added yet. */
+    .er-picture--placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 8.5rem;
+      border: 2px dashed var(--muted);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .er-picture--placeholder p {
+      margin: 0;
+    }
+
+    .er-words {
+      min-width: 0;
+    }
+
+    .er-words > :last-child {
+      margin-bottom: 0;
+    }
+
+    /* Digital form controls: always pair with a visible <label>. */
+    fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    legend {
+      padding: 0;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    /* WCAG 2.5.5 Target Size (AAA): the whole label is the click target and
+       is at least 44 x 44 CSS px. */
+    .er-choice {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+      margin-bottom: 0.5rem;
+      border: 2px solid var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .er-choice input {
+      width: 1.75rem;
+      height: 1.75rem;
+      margin: 0;
+      flex: none;
+      accent-color: var(--accent);
+    }
+
+    .er-field {
+      margin-top: 1rem;
+    }
+
+    .er-field label {
+      display: block;
+      font-weight: 700;
+    }
+
+    .er-field textarea {
+      display: block;
+      width: 100%;
+      min-height: 6rem;
+      margin-top: 0.5rem;
+      padding: 0.5rem;
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 2px solid var(--text);
+      border-radius: 6px;
+    }
+
+    /* Print-only writing area. Hidden on screen, where the labelled
+       textarea is used instead. */
+    .write-box {
+      display: none;
+    }
+
+    .page-footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--border);
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .er-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :root {
+        --border: #555555;
+        --muted: #111111;
+      }
+    }
+
+    /* Respect colours the reader chooses in their system settings
+       (WCAG 1.4.8). Keep borders and focus rings visible. */
+    @media (forced-colors: active) {
+      .er-row,
+      .er-choice,
+      .er-picture--placeholder,
+      .draft-banner {
+        border-color: CanvasText;
+      }
+      a:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      .er-choice:focus-within {
+        outline-color: Highlight;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 18mm 18mm 22mm;
+        /* Supported by Chrome 131+, WeasyPrint, and Prince. Check that the
+           numbers appear in the rendered PDF before relying on them. */
+        @bottom-right {
+          content: "Page " counter(page) " of " counter(pages);
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 12pt;
+        }
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 16pt;
+      }
+      h1 {
+        font-size: 26pt;
+      }
+      h2 {
+        font-size: 20pt;
+      }
+      .er-row {
+        border-color: #666666;
+      }
+      .er-field textarea {
+        display: none;
+      }
+      .write-box {
+        display: block;
+        width: 100%;
+        min-height: 3.25rem;
+        margin-top: 0.5rem;
+        border: 2px solid #111111;
+        border-radius: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <aside class="draft-banner" role="note" aria-label="Draft status">
+      <p><strong>Draft for review.</strong></p>
+      <p>A specialist must check the facts.</p>
+      <p>People with a learning disability should test this document before it is shared.</p>
+    </aside>
+
+    <h1>[Document title]</h1>
+
+    <section aria-labelledby="sec-about">
+      <h2 id="sec-about">What this is about</h2>
+      <div class="er-row">
+        <div class="er-picture">
+          <!-- The picture repeats the words beside it, so alt is empty.
+               Write descriptive alt only if the picture adds information
+               that the words do not give. Never use a picture of words:
+               put the words in the text (WCAG 1.4.9, AAA). -->
+          <img src="images/IMG-01.png" alt="" width="176" height="176" />
+        </div>
+        <div class="er-words">
+          <p>[Sentence 1.]</p>
+          <p>[Sentence 2.]</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-do">
+      <h2 id="sec-do">[What you need to do]</h2>
+      <div class="er-row">
+        <!-- Placeholder while the picture is missing. Replace before publishing. -->
+        <div class="er-picture er-picture--placeholder">
+          <p>Picture to add: [concrete description]</p>
+        </div>
+        <div class="er-words">
+          <p>[Sentence 1.]</p>
+          <p>[Related sentence, keeping any condition clear.]</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-answer">
+      <h2 id="sec-answer">[Question for the reader]</h2>
+      <div class="er-row">
+        <div class="er-picture">
+          <img src="images/IMG-02.png" alt="" width="176" height="176" />
+        </div>
+        <div class="er-words">
+          <!-- Help is part of the question itself (WCAG 3.3.5, AAA). If this
+               form is sent anywhere, let people check and change their
+               answers before sending (WCAG 3.3.6, AAA). -->
+          <fieldset>
+            <legend>[Do you want to come?]</legend>
+            <label class="er-choice">
+              <input type="radio" name="answer" value="yes" />
+              Yes
+            </label>
+            <label class="er-choice">
+              <input type="radio" name="answer" value="no" />
+              No
+            </label>
+          </fieldset>
+          <div class="er-field">
+            <label for="answer-why">[Tell us why. You do not have to answer this.]</label>
+            <textarea id="answer-why" name="answer-why"></textarea>
+            <div class="write-box" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-hard-words">
+      <h2 id="sec-hard-words">What these words mean</h2>
+      <div class="er-row">
+        <div class="er-picture">
+          <img src="images/IMG-03.png" alt="" width="176" height="176" />
+        </div>
+        <div class="er-words">
+          <p><strong>[Hard word]</strong></p>
+          <p>[Plain explanation, worded the same way as in the main text.]</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-contact">
+      <h2 id="sec-contact">Who to contact</h2>
+      <div class="er-row">
+        <div class="er-picture">
+          <img src="images/IMG-04.png" alt="" width="176" height="176" />
+        </div>
+        <div class="er-words">
+          <!-- Link text makes sense on its own, out of context (WCAG 2.4.9, AAA). -->
+          <p><a href="tel:+440000000000">Call us on [phone number]</a>.</p>
+          <p>We answer the phone Monday to Friday.</p>
+          <p>We answer from 9:00 in the morning to 5:00 in the afternoon.</p>
+          <p><a href="https://example.org/">Go to the [organisation] website</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Easy Read draft for human review and testing with readers.</p>
+    <p>[Organisation] — [Month and year this version was written]</p>
+  </footer>
+</body>
+</html>

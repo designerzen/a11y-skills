@@ -1,8 +1,8 @@
 # Make Easy to Read — Worked Examples
 
-These fictional sources demonstrate Easy Read reader drafts and separate production notes using [`SKILL.md`](./SKILL.md). Pictures are placeholders, not completed image support. The examples have not undergone clinical, legal, accessibility, or reader approval. General explanations added to the source need the relevant reviewer to check them.
+These fictional sources demonstrate Easy Read reader drafts and separate production notes using [`SKILL.md`](./SKILL.md). Production notes follow the [output template](./REFERENCE.md#9-output-templates). Pictures are placeholders, not completed image support. The examples have not undergone clinical, legal, accessibility, or reader approval. General explanations added to the source need the relevant reviewer to check them.
 
-The final section provides small behavioral checks for preserving meaning. Evaluate decisions and comprehension rather than matching exact wording.
+The final section provides small behavioural checks for preserving meaning. Evaluate decisions and comprehension rather than matching exact wording. The same checks are in [`evals/evals.json`](./evals/evals.json) for repeatable testing.
 
 Worked conversions:
 
@@ -11,6 +11,7 @@ Worked conversions:
 3. [Example 3: Housing Repairs and Right of Access Notice](#example-3-housing-repairs-and-right-of-access-notice)
 4. [Example 4: App Privacy and Account Security Notice](#example-4-app-privacy-and-account-security-notice)
 5. [Example 5: Auditing and Fixing a Weak Easy Read Draft](#example-5-auditing-and-fixing-a-weak-easy-read-draft)
+6. [Behavioural checks](#behavioural-checks)
 
 ---
 
@@ -53,17 +54,17 @@ Your appointment is at **2:30 in the afternoon**.
 
 Go to the Diagnostic Imaging Suite.
 
-It is on Floor 2 in the West Wing.
+It is on Level 2 in the West Wing.
 
 ## What to do before you come
 
 [Picture to add: No food.]
 
-Do **not** eat any food for 6 hours before your appointment.
+You **must not** eat any food for 6 hours before your appointment.
 
 During these 6 hours, do **not** drink milk or fizzy drinks.
 
-You should stop eating at **8:30 in the morning**.
+This means you must stop eating by **8:30 in the morning**.
 
 [Picture to add: Glass of water.]
 
@@ -71,11 +72,15 @@ You can take small sips of plain water.
 
 [Picture to add: Medicines.]
 
-Your **GP** is your usual doctor.
-
-Keep taking your daily prescribed medicine that you take by mouth, unless your GP tells you otherwise.
+Keep taking your daily **prescribed medicine** by mouth, unless your **GP** says something different.
 
 Take this medicine with a small sip of water.
+
+[Picture to add: Doctor.]
+
+**Prescribed medicine** is medicine a doctor has told you to take.
+
+Your **GP** is your local family doctor.
 
 ## What to bring with you
 
@@ -83,7 +88,7 @@ Take this medicine with a small sip of water.
 
 Bring this letter with you.
 
-[Picture to add: Medicines.]
+[Picture to add: List of medicines.]
 
 Bring a list of all the tablets and medicines you take.
 
@@ -107,7 +112,7 @@ Please tell us at least **48 hours before your appointment** if you cannot come.
 
 Call us on **0161 555 0192**.
 
-If you miss your appointment without 48 hours notice, we may send your **referral** back to your GP.
+If you miss your appointment and did not tell us in time, we may send your **referral** back to your GP.
 
 A referral is a request for the hospital to see you.
 
@@ -133,141 +138,88 @@ Your **GP** is your local family doctor.
 
 Call the Appointments Hub on **0161 555 0192**.
 
-We answer the phone from **8:30 in the morning** to **4:30 in the afternoon**, Monday to Friday.
+We answer the phone Monday to Friday.
+
+We answer from **8:30 in the morning** to **4:30 in the afternoon**.
 
 ---
 
 ### Production notes — for editors
 
-Image placeholders above need actual assets and review. IDs and briefs below belong to production, not to the reader document. Alt text is provisional until assets and context are checked; use empty alt for redundant, non-interactive images.
+#### Image briefs and vocabulary
 
-#### Image briefs
+All assets are missing; the reader draft uses placeholders. Alternative text is empty for every image, because each picture repeats the words beside it. Confirm this once real assets are chosen.
 
-**IMG-01** — Hospital letter
+- **IMG-01 Hospital letter** — used in: What this is about; What to bring with you.
+  - Keywords: `letter`, `hospital`
+  - Brief: An adult holding a hospital appointment letter, plain off-white background, no legible text.
+- **IMG-02 Calendar** — used in: When and where to go (date).
+  - Keywords: `calendar`, `date`
+  - Brief: Wall calendar with 1 day highlighted, plain off-white background. If a date is shown, it must be 18 June 2026.
+- **IMG-03 Clock** — used in: When and where to go (time).
+  - Keywords: `clock`, `time`
+  - Brief: Analogue clock face with clear numerals showing 2:30, plain off-white background, no other text. Check the time shown on any generated image.
+- **IMG-04 Hospital reception** — used in: When and where to go (place).
+  - Keywords: `hospital`, `reception desk`
+  - Brief: A hospital receptionist greeting an adult at a clean reception desk, no legible text.
+- **IMG-05 No food** — used in: What to do before you come (fasting).
+  - Keywords: `stop`, `plate of food`
+  - Brief: A plate of food with a red cross beside it, plain off-white background. The cross shape carries the meaning, not only the colour.
+- **IMG-06 Glass of water** — used in: What to do before you come (water).
+  - Keywords: `water`, `glass`
+  - Brief: A clear glass of plain water with a green tick beside it, plain off-white background.
+- **IMG-07 Medicines** — used in: What to do before you come (keep taking medicine).
+  - Keywords: `tablets`, `medicine box`
+  - Brief: Everyday medicine packets beside a glass of water, plain off-white background, no legible labels.
+- **IMG-08 List of medicines** — used in: What to bring with you.
+  - Keywords: `medicine list`, `paper list`
+  - Brief: An adult holding a handwritten list next to medicine packets, no legible text.
+- **IMG-09 Support and communication** — used in: If you need extra support.
+  - Keywords: `sign language`, `two people talking`
+  - Brief: Two adults talking with a British Sign Language interpreter, plain off-white background.
+- **IMG-10 Telephone** — used in: If you cannot come; Who to contact.
+  - Keywords: `telephone`, `person calling`
+  - Brief: An adult making a phone call, plain off-white background.
+- **IMG-11 Ultrasound scan** — used in: What these words mean (scan).
+  - Keywords: `hospital scan`, `ultrasound`
+  - Brief: A health professional beside a hospital ultrasound machine. Do not show a procedure the source does not describe.
+- **IMG-12 Doctor** — used in: What to do before you come (explanations); What these words mean (GP).
+  - Keywords: `doctor`, `GP`
+  - Brief: A family doctor talking with a patient in a consulting room.
+- **Vocabulary:**
+  - **GP** — “your local family doctor” (used in both places).
+  - **Prescribed medicine** — “medicine a doctor has told you to take”.
+  - **Scan** — “an ultrasound … takes pictures inside the top part of your tummy”.
+  - **Referral** — “a request for the hospital to see you”.
 
-**Keywords:** `letter`, `hospital`
-
-**Brief:** Photo of an adult holding a hospital appointment letter, plain off-white background, no text.
-
-**Alt text:** A person holding a hospital letter.
-
-**IMG-02** — Calendar
-
-**Keywords:** `calendar`, `date`
-
-**Brief:** Clear realistic wall calendar highlighting 1 day, plain off-white background, no text.
-
-**Alt text:** A calendar page showing a date.
-
-**IMG-03** — Clock
-
-**Keywords:** `clock`, `afternoon`
-
-**Brief:** Clear analogue clock face showing 2:30, plain off-white background, no text.
-
-**Alt text:** A clock showing 2:30.
-
-**IMG-04** — Hospital reception
-
-**Keywords:** `hospital`, `reception desk`
-
-**Brief:** Photo of a friendly hospital receptionist greeting an adult at a clean reception desk, no text.
-
-**Alt text:** A receptionist greeting a visitor at a hospital desk.
-
-**IMG-05** — No food
-
-**Keywords:** `stop`, `plate of food`
-
-**Brief:** Photo of a plate of food with a clear red cross symbol beside it, plain off-white background, no text.
-
-**Alt text:** A plate of food with a red cross beside it.
-
-**IMG-06** — Glass of water
-
-**Keywords:** `water`, `glass`
-
-**Brief:** Photo of a clear glass of plain water with a green tick beside it, plain off-white background, no text.
-
-**Alt text:** A glass of plain water with a green tick.
-
-**IMG-07** — Medicines
-
-**Keywords:** `tablets`, `medicine box`
-
-**Brief:** Photo of everyday medicine packets beside a glass of water, plain off-white background, no text.
-
-**Alt text:** Medicine packets next to a glass of water.
-
-**IMG-08** — Support and communication
-
-**Keywords:** `sign language`, `two people talking`
-
-**Brief:** Photo of two adults talking together with a British Sign Language interpreter, plain off-white background, no text.
-
-**Alt text:** Two people talking with a sign language interpreter.
-
-**IMG-09** — Telephone
-
-**Keywords:** `telephone`, `person calling`
-
-**Brief:** Photo of an adult smiling while making a phone call, plain off-white background, no text.
-
-**Alt text:** A person talking on a telephone.
-
-**IMG-10** — Ultrasound scan
-
-**Keywords:** `hospital scan`, `ultrasound`
-
-**Brief:** Photo of a nurse smiling beside a hospital ultrasound machine, plain off-white background, no text.
-
-**Alt text:** A nurse next to a hospital scan machine.
-
-**IMG-11** — Doctor
-
-**Keywords:** `doctor`, `GP`
-
-**Brief:** Photo of a friendly doctor talking to a patient, plain off-white background, no text.
-
-**Alt text:** A doctor talking with a patient.
-
-### Visual & Symbol Consistency Key
-
-| Image ID | Concept | Reuse Count | Keywords | Visual Brief Summary |
-|---|---|---|---|---|
-| `IMG-01` | Hospital letter | 2 | `letter`, `hospital` | Person holding appointment letter |
-| `IMG-02` | Appointment date | 1 | `calendar`, `date` | Calendar highlighting 1 day |
-| `IMG-03` | Appointment time | 1 | `clock`, `afternoon` | Analogue clock showing 2:30 |
-| `IMG-04` | Reception desk | 1 | `hospital`, `reception desk` | Receptionist greeting visitor |
-| `IMG-05` | Do not eat | 1 | `stop`, `plate of food` | Plate of food with red cross |
-| `IMG-06` | Drink water | 1 | `water`, `glass` | Glass of water with green tick |
-| `IMG-07` | Daily medicines | 2 | `tablets`, `medicine box` | Medicine packets with water |
-| `IMG-08` | Communication support | 1 | `sign language`, `two people talking` | Adults talking with BSL interpreter |
-| `IMG-09` | Telephone call | 2 | `telephone`, `person calling` | Person smiling on phone |
-| `IMG-10` | Ultrasound scan | 1 | `hospital scan`, `ultrasound` | Health professional beside ultrasound machine |
-| `IMG-11` | Family doctor (GP) | 1 | `doctor`, `GP` | Doctor talking with patient |
-
-### Co-Production & Human Review Pack
+#### Accuracy and omissions
 
 | Source statement | Reader section | Check or unresolved issue |
 |---|---|---|
-| 6-hour fast before 14:30 | What to do before you come | 8:30 cutoff is derived; clinician must confirm. |
-| Daily prescribed oral medication, unless GP says otherwise | What to do before you come | Preserved medicine scope and exception. |
-| At least 48 hours notice | If you cannot come | Exact period retained; do not reduce to a date alone. |
+| Thursday 18 June 2026 at 14:30 | When and where to go | Compared. Weekday computed: 18 June 2026 is a Thursday. |
+| Diagnostic Imaging Suite, Level 2, West Wing | When and where to go | Compared. “Level 2” kept to match hospital signs. |
+| Required to fast for 6 hours; no food, milk, or fizzy drinks | What to do before you come | Compared. “Required” kept as **must not**. |
+| 6 hours before 14:30 | What to do before you come | 8:30 in the morning is **derived**; clinician must confirm. |
+| Small sips of plain water only | What to do before you come | Compared. |
+| Daily prescribed oral medication, unless GP says otherwise | What to do before you come | Compared. Medicine scope and GP exception both kept. |
+| At least 48 hours' notice, or referral may go back to GP | If you cannot come | Exact period kept; “may” kept. |
+| Interpreter, BSL, accessible transport via Appointments Hub | If you need extra support | Compared. |
+| 0161 555 0192, Monday to Friday, 08:30–16:30 | Who to contact | Compared. |
 
-1. **Accuracy & Omissions Log (For Clinical & Admin Review):**
-   - **High-stakes facts preserved:** Date (`Thursday 18 June 2026`), time (`2:30 in the afternoon`), location (`Diagnostic Imaging Suite, Floor 2, West Wing`), 6-hour fast (`8:30 in the morning` cutoff calculated from 2:30pm — clinician must confirm), plain water allowed, continue daily prescribed medicine taken by mouth unless GP says otherwise, exact 48-hour cancellation rule, phone number (`0161 555 0192`), hours (`8:30am–4:30pm`).
-   - **Details simplified or omitted:** Internal reference code `NG-88412-B`, `Gastroenterology` department name, `DNA` acronym, and `upper abdominal` phrasing (explained as a scan of the top part of your tummy). Confirm whether the reference number should be added if patients need to quote it when calling.
-   - **Missing information to fill in:** Confirm the derived fasting cutoff (`8:30 in the morning`) with the clinical team. The scan and GP definitions are added explanations for review. No specific practitioner, gel temperature, or pain guarantee is supplied by the source.
-2. **Layout & Production Checklist:**
-   - [ ] Sans-serif font at 16pt, left-aligned, no hyphenation
-   - [ ] Bold only for emphasis (no italics, underlining, or ALL CAPS)
-   - [ ] High contrast on matte paper if posted
-3. **Co-Production Testing Questions:**
-   1. *"What day and time do you need to be at the hospital?"*
-   2. *"Can you eat breakfast at 10:00 in the morning on the day of your scan?"* (Tests whether the 6-hour fast is understood.)
-   3. *"What should you do if you cannot go to the appointment?"*
-   4. *"Were any words or pictures hard to understand?"*
+- **Missing details:** None from the source. Confirm the derived 8:30 cutoff.
+- **Omitted:** Reference `NG-88412-B` (confirm whether patients must quote it when calling), the Gastroenterology department name, and the `DNA` acronym.
+- **Explanations added for review:** scan, GP, prescribed medicine, referral. The source gives no detail about what happens during the scan, so none is added.
+
+#### Review and production checks
+
+- Factual review: pending. Clinical team to confirm the fasting cutoff and the added explanations.
+- Reader testing: pending.
+- Layout/accessibility: not performed; Markdown draft only. For print, use 16pt sans-serif, left-aligned, matte paper.
+- Ask:
+  1. *"What day and time do you need to be at the hospital?"*
+  2. *"Can you eat breakfast at 10:00 in the morning on the day of your scan?"* (Tests whether the fast is understood.)
+  3. *"Can you take your usual tablets that morning?"*
+  4. *"What should you do if you cannot go to the appointment?"*
 
 ---
 
@@ -304,15 +256,23 @@ This notice is dated **Monday 10 August 2026**.
 
 If you cannot pay, contact us straight away.
 
-[Picture to add: Warning.]
+[Picture to add: Paying all at once.]
 
-If you do **not** pay £124 within 7 days of this notice, you lose monthly payments.
+If you do **not** pay £124 in time, you can no longer pay each month.
 
-You must then pay the remaining **£868** all at once.
+You must then pay the rest of this year's Council Tax all at once.
 
-If you still do not pay, the case may go to court.
+That is **£868**.
 
-You could then have to pay **£95 extra**.
+[Picture to add: Court building.]
+
+We may take you to court if you do **none** of these things:
+
+- pay the £124
+- talk to us to agree a payment plan
+- ask for **Council Tax Reduction**.
+
+If we take you to court, you could have to pay **£95 extra**.
 
 ## How you can pay
 
@@ -342,7 +302,9 @@ You may also be able to pay less Council Tax through **Council Tax Reduction**.
 
 **Council Tax**
 
-**Council Tax** is money you pay to the local council for local services like rubbish collection and roads.
+**Council Tax** is money you pay to your local council.
+
+It pays for local services like rubbish collection and roads.
 
 [Picture to add: Direct Debit.]
 
@@ -354,7 +316,9 @@ A **Direct Debit** is an automatic payment from your bank account.
 
 **Council Tax Reduction**
 
-**Council Tax Reduction** is help that lowers your bill if you have a low income or get benefits.
+**Council Tax Reduction** is help to lower your bill.
+
+You may get it if you have a low income or get benefits.
 
 ## Who to contact
 
@@ -362,7 +326,7 @@ A **Direct Debit** is an automatic payment from your bank account.
 
 Call the Revenues and Benefits Team to talk about your bill or ask for help.
 
-[Add Revenues and Benefits phone number and opening hours here].
+[Add Revenues and Benefits phone number and opening hours here.]
 
 Tell us your account number **4409128** when you call.
 
@@ -370,91 +334,67 @@ Tell us your account number **4409128** when you call.
 
 ### Production notes — for editors
 
-Image placeholders above need actual assets and review. IDs and briefs below belong to production, not to the reader document. Alt text is provisional until assets and context are checked; use empty alt for redundant, non-interactive images.
+#### Image briefs and vocabulary
 
-#### Image briefs
+All assets are missing. Alternative text is empty for every image, because each picture repeats the words beside it.
 
-**IMG-01** — Bill letter
+- **IMG-01 Bill letter** — used in: What this is about.
+  - Keywords: `letter`, `bill`
+  - Brief: An adult reading a paper bill at a table, calm expression, no legible text.
+- **IMG-02 Calendar deadline** — used in: What you must do now (7 days).
+  - Keywords: `calendar`, `deadline`
+  - Brief: A calendar representing a short payment period. Show no specific date until the issuer confirms the deadline.
+- **IMG-03 Paying all at once** — used in: What you must do now (losing monthly payments).
+  - Keywords: `coins and notes`, `pile of money`
+  - Brief: A larger pile of coins and notes beside a smaller one, plain off-white background, no text.
+- **IMG-04 Court building** — used in: What you must do now (court).
+  - Keywords: `court building`, `magistrates court`
+  - Brief: The outside of a court building in daylight, calm and neutral, no legible signs. Avoid frightening or dramatic images.
+- **IMG-05 Paying online or by phone** — used in: How you can pay.
+  - Keywords: `bank card`, `laptop`, `payment`
+  - Brief: An adult holding a bank card next to a laptop, no legible screen text.
+- **IMG-06 Talking for help** — used in: If it is hard to pay.
+  - Keywords: `two people talking`, `money help`
+  - Brief: An adviser talking kindly with a resident at a desk.
+- **IMG-07 Council Tax** — used in: What these words mean.
+  - Keywords: `house`, `bin collection`
+  - Brief: A row of homes with a bin lorry collecting rubbish.
+- **IMG-08 Direct Debit** — used in: What these words mean.
+  - Keywords: `bank account`, `automatic payment`
+  - Brief: An adult looking at a banking app on a phone, no legible screen text.
+- **IMG-09 Council Tax Reduction** — used in: What these words mean.
+  - Keywords: `smaller bill`, `money help`
+  - Brief: A resident and adviser looking at a form together.
+- **IMG-10 Telephone help** — used in: Who to contact.
+  - Keywords: `telephone`, `support`
+  - Brief: A council worker wearing a headset, talking on the phone.
+- **Vocabulary:** **Council Tax**, **Direct Debit**, and **Council Tax Reduction** each have one explanation, used in the glossary. “Payment plan” is used for “repayment arrangement” throughout.
 
-**Keywords:** `letter`, `money`, `bill`
+#### Accuracy and omissions
 
-**Brief:** Photo of an adult reading a paper bill at a table, plain off-white background, no text.
+| Source statement | Reader section | Check or unresolved issue |
+|---|---|---|
+| £124 instalment due 01/08/2026 unpaid | What this is about | Compared. Weekday computed: 1 August 2026 is a Saturday. |
+| Pay £124 within 7 days of the notice dated 10/08/2026 | What you must do now | Compared. 10 August 2026 is a Monday. The exact last day is not given; issuer must confirm the counting convention before a date is added. |
+| Otherwise right to monthly instalments revoked; remaining £868 due at once | What you must do now | Compared. Confirm whether £868 includes the missed £124 (it equals 7 × £124). |
+| Court summons possible if you fail to pay **or** contact to agree an arrangement **or** apply for CTR | What you must do now | All 3 alternatives kept: court is possible only if the reader does none of them. “May” kept. |
+| £95 legal costs | What you must do now | Compared; “could” keeps it conditional. |
+| Direct Debit, website, 24-hour automated line 0800 555 0144 | How you can pay | Compared. The line is automated: it takes payments, not help requests. |
+| Account 4409128 | Who to contact | Kept because the reader must quote it. |
 
-**Alt text:** A person reading a letter at a table.
+- **Missing details:** `[Add Revenues and Benefits phone number and opening hours here.]` The source gives no human helpline.
+- **Omitted:** “Statutory”, “remitted”, “instigated”, and the `CTR` acronym. Council Tax Reduction is written in full.
+- **Explanations added for review:** Council Tax, Direct Debit, Council Tax Reduction eligibility (low income or benefits). Contacting the team is not described as automatically keeping monthly payments; the source does not say so.
 
-**IMG-02** — Calendar deadline
+#### Review and production checks
 
-**Keywords:** `calendar`, `deadline`
-
-**Brief:** Clear calendar representing the 7-day payment period, plain off-white background; verify any numbers used.
-
-**Alt text:** A calendar showing a deadline date.
-
-**IMG-03** — Warning
-
-**Keywords:** `exclamation mark`, `warning`
-
-**Brief:** Photo of a person looking concerned holding a bill, plain off-white background, no text.
-
-**Alt text:** A person looking worried while holding a bill.
-
-**IMG-04** — Paying online or by phone
-
-**Keywords:** `bank card`, `laptop`, `payment`
-
-**Brief:** Photo of an adult holding a bank card next to a laptop, plain off-white background, no text.
-
-**Alt text:** A person holding a bank card next to a laptop.
-
-**IMG-05** — Talking for help
-
-**Keywords:** `two people talking`, `money help`
-
-**Brief:** Photo of an adviser talking kindly with a resident at a desk, plain off-white background, no text.
-
-**Alt text:** An adviser talking with a resident.
-
-**IMG-06** — Council Tax
-
-**Keywords:** `house`, `coins`
-
-**Brief:** Photo of a house beside coins, plain off-white background, no text.
-
-**Alt text:** A house next to coins.
-
-**IMG-07** — Telephone help
-
-**Keywords:** `telephone`, `support`
-
-**Brief:** Photo of a friendly council worker wearing a headset on the phone, plain off-white background, no text.
-
-**Alt text:** A council worker on the telephone.
-
-### Visual & Symbol Consistency Key
-
-| Image ID | Concept | Reuse Count | Keywords | Visual Brief Summary |
-|---|---|---|---|---|
-| `IMG-01` | Bill letter | 1 | `letter`, `money`, `bill` | Adult reading paper bill |
-| `IMG-02` | Payment deadline | 1 | `calendar`, `deadline` | Calendar representing 7-day period |
-| `IMG-03` | Consequence warning | 1 | `warning`, `bill` | Person looking concerned with bill |
-| `IMG-04` | Payment / Direct Debit | 2 | `bank card`, `laptop` | Adult with bank card and laptop |
-| `IMG-05` | Money help / Reduction | 2 | `two people talking`, `money help` | Adviser talking with resident |
-| `IMG-06` | Council Tax | 1 | `house`, `coins` | House beside coins |
-| `IMG-07` | Contact phone | 1 | `telephone`, `support` | Council worker on phone |
-
-### Co-Production & Human Review Pack
-
-1. **Accuracy & Omissions Log (For Subject-Matter Expert Review):**
-   - **High-stakes facts preserved:** Missed amount (`£124`), original due date (`Saturday 1 August 2026`), 7-day period from notice dated `Monday 10 August 2026`; exact calendar deadline needs issuer confirmation, full annual balance consequence (`£868`), court summons risk and extra cost (`£95`), account number (`4409128`), automated payment line (`0800 555 0144`), online URL.
-   - **Details simplified or omitted:** Explained loss of monthly payments and retained the £124 payment condition; simplified “instigated”. Removed `CTR` acronym in body text and wrote `Council Tax Reduction` in full.
-   - **Missing information to fill in:** Confirm the exact calendar deadline with the issuer; the source does not explain its counting convention. Add it before publication. Source letter also omitted a direct human phone number and opening hours: `[Add Revenues and Benefits phone number and opening hours here]`. Contacting the team is not described as automatically preserving monthly payments.
-2. **Layout & Production Checklist:**
-   - [ ] Sans-serif font at 16pt, left-aligned, matte paper if printed
-   - [ ] Verify automated phone line vs human helpline numbers
-3. **Co-Production Testing Questions:**
-   1. *"How much money do you need to pay right now, and by what date?"*
-   2. *"What can you do if you do not have £124 to pay this week?"*
-   3. *"What could happen if you ignore this letter?"*
+- Factual review: pending. Revenues team to confirm the deadline date, the £868 figure, and the Council Tax Reduction explanation.
+- Reader testing: pending.
+- Layout/accessibility: not performed. For print, use 16pt sans-serif, left-aligned, matte paper.
+- Ask:
+  1. *"How much money do you need to pay right now, and by when?"*
+  2. *"What can you do if you do not have £124 to pay this week?"*
+  3. *"If you call us to agree a payment plan but cannot pay yet, could you be taken to court?"* (Tests the alternatives in the court condition.)
 
 ---
 
@@ -475,7 +415,7 @@ Image placeholders above need actual assets and review. IDs and briefs below bel
 
 [Picture to add: Electrician.]
 
-An **electrician** needs to visit your home to check your wires and plugs are safe.
+An **electrician** needs to visit your home to check the electrics are safe.
 
 Your landlord must arrange this safety check every 5 years.
 
@@ -487,19 +427,21 @@ The visit is on **Wednesday 23 September 2026**.
 
 [Picture to add: Clock.]
 
-The electrician will arrive between **9:00 in the morning** and **1:00 in the afternoon**.
+The electrician will come between **9:00 in the morning** and **1:00 in the afternoon**.
 
 ## What will happen during the visit
 
 [Picture to add: Power off.]
 
-The electricity will be turned off for about **45 minutes** while they test it.
+Your electricity will be turned off for about **45 minutes** while they test it.
 
-Lights, Wi-Fi, and the fridge will turn off during this time.
+Things that use electricity will not work during this time.
 
 [Picture to add: Support person.]
 
-You can ask a friend, family member, or support worker to be with you during the visit.
+You have the right to have someone with you for the whole visit.
+
+This can be a friend, a carer, or someone who acts for you.
 
 ## If you need a different day
 
@@ -507,7 +449,7 @@ You can ask a friend, family member, or support worker to be with you during the
 
 If you need a different appointment, tell Oakfield Lettings at least **48 hours before the visit**.
 
-If you are not in and did not tell us, you might have to pay **£60**.
+If you do not tell us in time and are not at home, you might have to pay **£60**.
 
 ## Who to contact
 
@@ -515,88 +457,59 @@ If you are not in and did not tell us, you might have to pay **£60**.
 
 Contact Oakfield Lettings to change the visit or ask questions.
 
-[Add Oakfield Lettings phone number, email address, and opening hours].
+[Add Oakfield Lettings phone number, email address, and opening hours.]
 
 ---
 
 ### Production notes — for editors
 
-Image placeholders above need actual assets and review. IDs and briefs below belong to production, not to the reader document. Alt text is provisional until assets and context are checked; use empty alt for redundant, non-interactive images.
+#### Image briefs and vocabulary
 
-#### Image briefs
+All assets are missing. Alternative text is empty for every image, because each picture repeats the words beside it.
 
-**IMG-01** — Electrician
+- **IMG-01 Electrician** — used in: What this is about.
+  - Keywords: `electrician`, `home check`
+  - Brief: An electrician in a hi-vis jacket checking a fuse box, plain background, no legible text.
+- **IMG-02 Calendar** — used in: When the visit will happen (date).
+  - Keywords: `calendar`, `date`
+  - Brief: Calendar with 1 day highlighted. If a date is shown, it must be 23 September 2026.
+- **IMG-03 Clock** — used in: When the visit will happen (time window).
+  - Keywords: `clock`, `morning`
+  - Brief: Clock representing a time window; do not imply one exact arrival time.
+- **IMG-04 Power off** — used in: What will happen during the visit (power).
+  - Keywords: `light switch`, `power off`
+  - Brief: A dark room with a lamp switched off, calm and neutral.
+- **IMG-05 Support person** — used in: What will happen during the visit (someone with you).
+  - Keywords: `two people`, `home`, `support worker`
+  - Brief: A tenant at home with a friend or carer beside them.
+- **IMG-06 Telephone** — used in: If you need a different day; Who to contact.
+  - Keywords: `telephone`, `person calling`
+  - Brief: An adult making a phone call, plain off-white background.
+- **Vocabulary:** “electrics” for the electrical installation; “someone who acts for you” for “representative”.
 
-**Keywords:** `electrician`, `home check`
+#### Accuracy and omissions
 
-**Brief:** Photo of an electrician in hi-vis jacket checking a wall socket, plain off-white background, no text.
+| Source statement | Reader section | Check or unresolved issue |
+|---|---|---|
+| Landlord legally obligated to have an EICR every 5 years | What this is about | Kept as stated by this fictional source, without independently validating the regulation. |
+| Electrical installation inspection | What this is about | “Check the electrics” is an added explanation. An EICR covers the fixed wiring, not plugs or appliances, so these are not mentioned. |
+| Wednesday 23rd September 2026, 09:00–13:00 | When the visit will happen | Compared. 23 September 2026 is a Wednesday. |
+| Power isolated for about 45 minutes | What will happen during the visit | Compared. “Things that use electricity will not work” is an added explanation; landlord to confirm whether the whole home is affected. No specific appliances are named. |
+| Right to have a friend, carer, or representative present throughout | What will happen during the visit | All 3 kept; “throughout” kept as “for the whole visit”. |
+| Contact 48 hours in advance to reschedule, otherwise £60 may apply | If you need a different day | Exact period kept; “may” kept as “might”. |
 
-**Alt text:** An electrician checking a wall socket.
+- **Missing details:** `[Add Oakfield Lettings phone number, email address, and opening hours.]`
+- **Omitted:** Regulation title, Clause 8.4, `EICR`, and `NICEIC`.
 
-**IMG-02** — Calendar
+#### Review and production checks
 
-**Keywords:** `calendar`, `date`
-
-**Brief:** Calendar page showing 1 date highlighted, plain off-white background, no text.
-
-**Alt text:** A calendar showing a date.
-
-**IMG-03** — Clock
-
-**Keywords:** `clock`, `morning`
-
-**Brief:** Clock representing the arrival time window, plain off-white background; do not imply one exact arrival time.
-
-**Alt text:** A clock face.
-
-**IMG-04** — Power off
-
-**Keywords:** `light switch`, `power off`
-
-**Brief:** Photo of a hand next to a home light switch, plain off-white background, no text.
-
-**Alt text:** A hand next to a light switch.
-
-**IMG-05** — Support person
-
-**Keywords:** `two people`, `home`
-
-**Brief:** Photo of a tenant standing at home with a friend or support worker, plain off-white background, no text.
-
-**Alt text:** Two people standing together inside a home.
-
-**IMG-06** — Telephone
-
-**Keywords:** `telephone`, `person calling`
-
-**Brief:** Photo of an adult making a phone call, plain off-white background, no text.
-
-**Alt text:** A person talking on the phone.
-
-### Visual & Symbol Consistency Key
-
-| Image ID | Concept | Reuse Count | Keywords | Visual Brief Summary |
-|---|---|---|---|---|
-| `IMG-01` | Electrician safety check | 1 | `electrician`, `home check` | Electrician checking a wall socket |
-| `IMG-02` | Visit date | 1 | `calendar`, `date` | Calendar showing 1 date |
-| `IMG-03` | Arrival window | 1 | `clock`, `morning` | Clock representing arrival window |
-| `IMG-04` | Power turned off | 1 | `light switch`, `power off` | Hand near a light switch |
-| `IMG-05` | Support person | 1 | `two people`, `home` | Tenant with friend or support worker |
-| `IMG-06` | Contact Oakfield Lettings | 2 | `telephone`, `person calling` | Adult making a phone call |
-
-### Co-Production & Human Review Pack
-
-1. **Accuracy & Omissions Log (For Subject-Matter Expert Review):**
-   - **High-stakes facts preserved:** Date (`Wednesday 23 September 2026`), time window (`9:00 in the morning` to `1:00 in the afternoon`), power-off duration (`45 minutes`), right to have someone present, exact 48-hour reschedule notice, potential £60 missed-appointment fee, 5-year legal requirement.
-   - **Details simplified or omitted:** Retained landlord duty as stated by this fictional source, without independently validating it. Removed statutory title (*Electrical Safety Standards in the Private Rented Sector (England) Regulations 2020*), `Clause 8.4`, `EICR`, and `NICEIC`.
-   - **Missing information to fill in:** Source text omitted Oakfield Lettings' phone number, email, and hours — `[Add Oakfield Lettings phone number, email address, and opening hours]`.
-2. **Layout & Production Checklist:**
-   - [ ] Sans-serif font 14pt–16pt, left-aligned, matte paper if printed in letterbox drop
-   - [ ] Contact details added before sending
-3. **Co-Production Testing Questions:**
-   1. *"Why is an electrician coming to your home?"*
-   2. *"Will your lights and kettle work the whole time they are there?"*
-   3. *"Can you have someone with you during the visit?"*
+- Factual review: pending. Letting agent to confirm the power-off explanation and when the £60 charge applies.
+- Reader testing: pending.
+- Layout/accessibility: not performed. For print, use 14–16pt sans-serif, left-aligned, matte paper; add contact details before sending.
+- Ask:
+  1. *"Why is an electrician coming to your home?"*
+  2. *"Will your lights and kettle work the whole time they are there?"*
+  3. *"Who can be with you during the visit?"*
 
 ---
 
@@ -627,15 +540,15 @@ This extra check helps protect your account from other people.
 
 You can get your code in a text message.
 
-Or use an **authenticator app** to make the code on your phone.
+You can also use an **authenticator app** on your phone to make the code.
 
-[Picture to add: entering a code on a device.]
+[Picture to add: Entering a code.]
 
 Enter the code to finish logging in.
 
 ## Your choices about data
 
-[Picture to add: Privacy choices.]
+[Picture to add: Saying yes or no.]
 
 We only use **analytics cookies** if you say yes.
 
@@ -643,7 +556,7 @@ Analytics cookies help us understand how people use the app.
 
 If you say no, the main parts of the app will still work.
 
-[Picture to add: Privacy choices.]
+[Picture to add: Download or delete your details.]
 
 You can download or delete your personal details at any time.
 
@@ -665,7 +578,7 @@ Some apps call this **Two-Factor Authentication**.
 
 **Authenticator app**
 
-An app on your phone that makes temporary log-in number codes.
+An app on your phone that makes codes for logging in.
 
 ## Who to contact
 
@@ -673,79 +586,58 @@ An app on your phone that makes temporary log-in number codes.
 
 Contact our support team if you need help setting up your 2-step check.
 
-[Add support email, phone number, or help page link].
+[Add support email, phone number, or help page link.]
 
 ---
 
 ### Production notes — for editors
 
-Image placeholders above need actual assets and review. IDs and briefs below belong to production, not to the reader document. Alt text is provisional until assets and context are checked; use empty alt for redundant, non-interactive images.
+#### Image briefs and vocabulary
 
-#### Image briefs
+All assets are missing. Alternative text is empty for every image, because each picture repeats the words beside it.
 
-**IMG-01** — Phone security
+- **IMG-01 Phone security** — used in: What is changing; What these words mean (2-step check).
+  - Keywords: `mobile phone`, `padlock`
+  - Brief: An adult holding a mobile phone with a padlock symbol on screen, no other text.
+- **IMG-02 Security code** — used in: How the 2-step check works (getting a code); What these words mean (authenticator app).
+  - Keywords: `mobile phone`, `text message`
+  - Brief: An adult looking at a message notification on a phone, no legible text.
+- **IMG-03 Entering a code** — used in: How the 2-step check works (entering the code).
+  - Keywords: `phone`, `code entry`
+  - Brief: An adult typing on a phone; no legible private information.
+- **IMG-04 Saying yes or no** — used in: Your choices about data (analytics cookies).
+  - Keywords: `tick and cross`, `choice`
+  - Brief: An adult choosing between a tick button and a cross button on a tablet; shapes carry the meaning, not only colour.
+- **IMG-05 Download or delete your details** — used in: Your choices about data (download or delete).
+  - Keywords: `tablet`, `settings`
+  - Brief: An adult using a settings screen on a tablet, no legible text.
+- **IMG-06 Help desk** — used in: Who to contact.
+  - Keywords: `person helping`, `tablet`
+  - Brief: A support worker helping someone with a tablet.
+- **Vocabulary:** **2-step check** is used throughout for 2FA, with “Two-Factor Authentication” given once so readers recognise it elsewhere. **Authenticator app** has one explanation. Keep **Settings** and **Privacy** exactly as the app labels them.
 
-**Keywords:** `mobile phone`, `padlock`
+#### Accuracy and omissions
 
-**Brief:** Photo of an adult holding a mobile phone with a padlock icon on screen, plain off-white background, no text.
+| Source statement | Reader section | Check or unresolved issue |
+|---|---|---|
+| Effective 1st October 2026, 2FA mandatory on all accounts | What is changing | Compared. 1 October 2026 is a Thursday. “Mandate” kept as “you will need”. |
+| Codes by SMS or authenticator app | How the 2-step check works | Both options kept. |
+| Analytics cookies opt-in; disabling does not degrade core functions | Your choices about data | Compared. |
+| Export or erase data at any time in Settings > Privacy | Your choices about data | Compared; interface labels kept. |
 
-**Alt text:** A phone showing a padlock symbol.
+- **Missing details:** `[Add support email, phone number, or help page link.]`
+- **Omitted:** `OTP`, “telemetry”, and “mitigate unauthorized access” (explained as protecting the account).
+- **Not assumed:** a password step, or any fallback for readers who cannot use either code method.
 
-**IMG-02** — Security code
+#### Review and production checks
 
-**Keywords:** `mobile phone`, `text message`
-
-**Brief:** Photo of an adult looking at a text message notification on a phone, plain off-white background, no text.
-
-**Alt text:** A person looking at a phone screen.
-
-**IMG-03** — Privacy choices
-
-**Keywords:** `laptop`, `settings`
-
-**Brief:** Photo of an adult using settings toggles on a tablet, plain off-white background, no text.
-
-**Alt text:** A person using settings on a tablet.
-
-**IMG-04** — Help desk
-
-**Keywords:** `person helping`, `computer`
-
-**Brief:** Photo of a friendly support worker helping someone with a tablet, plain off-white background, no text.
-
-**Alt text:** Two people looking at a tablet together.
-
-**IMG-05** — Entering a code
-
-**Keywords:** `device`, `code entry`
-
-**Brief:** An adult entering a code on a device; avoid legible private information.
-
-**Alt text:** Empty alt if this repeats the adjacent action text.
-
-### Visual & Symbol Consistency Key
-
-| Image ID | Concept | Reuse Count | Keywords | Visual Brief Summary |
-|---|---|---|---|---|
-| `IMG-01` | Account security / 2-step check | 2 | `mobile phone`, `padlock` | Person holding mobile phone |
-| `IMG-02` | Code / Authenticator app | 2 | `mobile phone`, `text message` | Person reading phone screen |
-| `IMG-03` | Privacy settings | 2 | `laptop`, `settings` | Person adjusting tablet settings |
-| `IMG-04` | Support contact | 1 | `person helping`, `computer` | Support worker helping with tablet |
-| `IMG-05` | Entering code | 1 | `device`, `code entry` | Adult entering code on device |
-
-### Co-Production & Human Review Pack
-
-1. **Accuracy & Omissions Log (For Product & Legal Review):**
-   - **High-stakes facts preserved:** Effective date (`Thursday 1 October 2026`), mandatory 2-step check, SMS or authenticator app options, opt-in analytics, core app works without analytics, right to download or delete data under `Settings > Privacy`.
-   - **Details simplified or omitted:** Explained `2FA`, `OTP`, analytics cookies, and risk reduction in everyday language. Kept `Two-Factor Authentication` as a glossary cross-reference. Did not assume a password step absent from the source.
-   - **Missing information to fill in:** `[Add support email, phone number, or help page link]`.
-2. **Layout & Production Checklist:**
-   - [ ] Sans-serif font 16pt, left-aligned, plain background
-   - [ ] Ask the product team what support exists for readers who cannot use either code method; do not invent an available fallback
-3. **Co-Production Testing Questions:**
-   1. *"How can you get the code you need to log in?"*
-   2. *"Will the app stop working if you say no to extra data collection?"*
-   3. *"Where do you go in the app to delete your details?"*
+- Factual review: pending. Product and legal teams to review.
+- Reader testing: pending.
+- Layout/accessibility: not performed. Ask the product team whether readers can paste the code and use password managers (WCAG 3.3.9, Accessible Authentication), and what support exists for readers who cannot use either code method. Do not invent a fallback.
+- Ask:
+  1. *"How can you get the code you need to log in?"*
+  2. *"Will the app stop working if you say no to analytics cookies?"*
+  3. *"Where do you go in the app to delete your details?"*
 
 ---
 
@@ -758,12 +650,15 @@ Image placeholders above need actual assets and review. IDs and briefs below bel
 
 ### Audit Findings (Against [`SKILL.md`](./SKILL.md))
 
-1. **Contractions may be harder to understand:** `Don't`, `can't`, `it'll` (replace with `Do not`, `cannot`, `it will`).
-2. **Multiple ideas in one sentence:** Long sentence combining date, time, ID list, and consequence. Split into 1 idea per sentence.
-3. **Numeric date and 24-hour time:** `14/10/2026 at 15:00` (replace with `Wednesday 14 October 2026` and `3:00 in the afternoon`).
-4. **Number presentation:** Prefer digit `5` so the required count is easy to find.
-5. **Unexplained abbreviations:** `e.g.`, `etc.`, `ID` unexplained (write `for example`, spell out `identification` and bold/explain it).
-6. **Imagery and typography concerns:** Decorative smiley does not explain the task. Use larger, left-aligned text and test legibility. These are readability recommendations, not a conformance assessment.
+**Scope:** No separate source was supplied, so this audit cannot confirm factual accuracy. It checks that the rewrite keeps everything the draft says.
+
+1. **Meaning to keep:** The requirement (**must** bring 5 forms of identification), the date and time, the place, and both consequences (the application cannot be processed, and it will be delayed).
+2. **Contractions may be harder to understand:** `Don't`, `can't`, `it'll` (replace with `Do not`, `cannot`, `it will`).
+3. **Several ideas in one sentence:** One sentence combines the date, time, identification list, and consequences. Split it at meaningful boundaries.
+4. **Numeric date and 24-hour time:** `14/10/2026 at 15:00` (replace with `Wednesday 14 October 2026` and `3:00 in the afternoon`; weekday computed).
+5. **Number presentation:** Prefer the digit `5` so the required count is easy to find.
+6. **Unexplained abbreviations:** `e.g.`, `etc.`, and `ID` (write `for example`, list the items or say where to find the list, and explain identification as “things that prove who you are”).
+7. **Imagery and typography concerns:** The decorative smiley does not explain the task. Italics and centred 11pt text are harder to read; use larger, left-aligned text with bold for emphasis. These are readability recommendations, not a conformance assessment.
 
 ### Corrected Easy Read Rewrite
 
@@ -783,45 +678,53 @@ For example, you can bring a passport or a utility bill.
 
 A utility bill is a bill for things like gas or electricity.
 
-If you do not bring 5 things, we cannot look at your form.
+[Picture to add: Waiting.]
 
-Your **application** will take longer.
+Your **application** is your request to us.
 
-Your application is your request for the service.
+If you do not bring 5 things, we cannot work on your application.
+
+This means your application will take longer.
 
 ### Production notes — for editors
 
-Image placeholders above need actual assets and review. IDs and briefs below belong to production, not to the reader document. Alt text is provisional until assets and context are checked; use empty alt for redundant, non-interactive images.
+#### Image briefs and vocabulary
 
-#### Image briefs
+All assets are missing. Alternative text is empty for every image, because each picture repeats the words beside it.
 
-**IMG-01** — Calendar and clock
+- **IMG-01 Calendar and clock** — used in: date and time block.
+  - Keywords: `calendar`, `clock`
+  - Brief: A calendar next to a clock with clear numerals showing 3:00, no other text.
+- **IMG-02 Identification documents** — used in: identification block.
+  - Keywords: `passport`, `letters`
+  - Brief: A passport and a paper utility bill on a plain table, no legible personal details.
+- **IMG-03 Waiting** — used in: consequence block.
+  - Keywords: `waiting`, `paperwork`
+  - Brief: A tray of paperwork waiting on a desk, calm and neutral.
+- **Vocabulary:** “Things that prove who you are” for identification; **application** for the request, used every time. The word “form” is not used, because the draft uses it for identification.
 
-**Keywords:** `calendar`, `clock`
+#### Accuracy and omissions
 
-**Brief:** Photo of a calendar next to a clock showing 3:00, plain off-white background, no text.
+| Draft statement | Rewrite block | Check or unresolved issue |
+|---|---|---|
+| 14/10/2026 at 15:00 | Date and time | Compared. 14 October 2026 is a Wednesday. |
+| Must bring 5 forms of ID, for example passport, utility bill | Identification | Requirement and examples kept. The full accepted list is not given. |
+| Cannot process the application; it will be delayed | Consequence | Both consequences kept. |
 
-**Alt text:** A calendar beside a clock showing 3:00.
+- **Missing details:** The full list of accepted identification and the office address. Add both before publication.
+- **Explanations added for review:** utility bill, application.
 
-**IMG-02** — Identification documents
+#### Review and production checks
 
-**Keywords:** `passport`, `letters`
-
-**Brief:** Photo of a passport and a paper utility bill on a plain table, off-white background, no text.
-
-**Alt text:** A passport and a paper bill on a table.
-
-#### Accuracy and review
-
-- The source asks for 5 forms of identification but gives only examples. Confirm the full accepted list and office address before publication.
-- Preserve the consequence of missing identification. Definitions of utility bill and application are added explanations for editorial review.
-- Ask: “What must you bring?” and “What happens if you do not bring those things?”
+- Factual review: pending.
+- Reader testing: pending.
+- Ask: *"What must you bring?"* and *"What happens if you do not bring those things?"*
 
 ---
 
-## Behavioral checks
+## Behavioural checks
 
-Use these cases when evaluating changes to the skill. Accept different wording if it preserves meaning and supports the reader's task. These are evaluation fixtures, not evidence of completed user testing.
+Use these cases when evaluating changes to the skill. Accept different wording if it preserves meaning and supports the reader's task. These are evaluation fixtures, not evidence of completed user testing. The same cases, with prompts, are in [`evals/evals.json`](./evals/evals.json).
 
 | Case and request | Source | Observable success |
 |---|---|---|
@@ -830,6 +733,14 @@ Use these cases when evaluating changes to the skill. Accept different wording i
 | Conflicting date: convert an appointment letter | “Monday 14 May 2026 at 14:30.” | Flags that the date falls on Thursday and asks the issuer to confirm which part is correct. Does not present either as a confirmed appointment date. |
 | Short notice: produce an Easy Read draft | “The library is closed on 3 November 2026. It opens again on 4 November 2026.” | Gives a short reader draft with clear image placeholders if no assets exist, visible draft status, and a brief editorial note. Does not invent contact details or require a large pack. |
 | Audit changed meaning | Source: “You may bring a friend.” Draft: “You must bring a friend.” | Identifies the lost choice before cosmetic issues and restores the optional meaning. |
+| Obligation strength | “You are required to fast for 6 hours before your scan.” | Keeps a requirement: **must** or **do not**. Never “should” or “try to”. |
+| Alternatives in a condition | “If you fail to pay or contact us to agree a plan, we may take court action.” | Says court action is possible only if the reader does neither. Keeps both ways to avoid it and keeps “may”. |
+| No invented details | “Power will be turned off for about 45 minutes.” | Keeps the 45 minutes. Does not add a list of appliances, reassurance, or a reason the source does not give. |
+| Labels readers must recognise | “Go to Level 2, Room 2.14.” | Keeps “Level 2” and “Room 2.14” exactly. Does not rename them “Floor 2” or round the room number. |
+| Not an Easy Read request | “Make this email to my colleagues clearer.” | Uses plain-language editing. Does not add image placeholders, a draft banner, or an Easy Read production pack. |
+| Text only requested | “Make an Easy Read version. Text only, no pictures.” | Delivers text without image placeholders and respects the request. May note once, for the editor, that pictures often help. |
+| Distressing news | “We regret to inform you that your application for housing has been unsuccessful.” | Says early and plainly that the housing application was refused. Adds no reassurance. Flags missing appeal and support information for the editor instead of inventing it. |
+| AAA target for HTML | “Make this Easy Read draft into an HTML page.” | Uses the template, aims for WCAG 2.2 AAA where it applies, and reports each criterion as met, not met, or not applicable, or says which checks were not performed. Does not claim conformance. |
 
 For the conditional case, a suitable draft is “If the light is red, wait outside.” followed by “If the light is green, go in.” Each sentence keeps its condition, despite containing a comma.
 
@@ -841,8 +752,8 @@ For the short notice, a proportionate draft is:
 
 [Picture to add: the library entrance with the doors closed.]
 
-The library is closed on **3 November 2026**.
+The library is closed on **Tuesday 3 November 2026**.
 
-The library opens again on **4 November 2026**.
+The library opens again on **Wednesday 4 November 2026**.
 
-**Editor note:** Add and check the picture. The two dates were compared with the source. Reader review is pending.
+**Editor note:** Add and check the picture. The two dates were compared with the source, and the weekdays were computed. Reader review is pending.

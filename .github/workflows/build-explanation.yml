@@ -4,11 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "README.MD"
-      - "README.md"
-      - "**/SKILL.MD"
-      - "**/SKILL.md"
-      - "**/description.md"
+      - "**/*.MD"
+      - "**/*.md"
+      - "LICENSE"
       - ".github/workflows/build-explanation.yml"
       - ".github/workflows/build-explanation.mjs"
   workflow_dispatch:

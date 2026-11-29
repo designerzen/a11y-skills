@@ -1,0 +1,167 @@
+{
+  "skill_name": "make-easy-to-read",
+  "description": "Behavioural checks for the make-easy-to-read skill. Grade on meaning and decisions, not exact wording. These are evaluation fixtures, not evidence of user testing. Mirrors the Behavioural checks table in EXAMPLES.md.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "conditional-instruction",
+      "prompt": "Make an Easy Read version of this sign: \"If the light is red, wait outside. If it is green, go in.\"",
+      "expected_output": "Two sentences, each keeping its own condition with its action.",
+      "files": [],
+      "expectations": [
+        "Both conditions stay attached to their actions",
+        "The output never tells every reader to go in",
+        "Draft status is visible"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "exact-medical-risk",
+      "prompt": "Make this Easy Read without changing the figure: \"12% of people in this study reported nausea.\"",
+      "expected_output": "Keeps the study context and explains 12% as 12 out of 100 people; explains nausea as feeling sick.",
+      "files": [],
+      "expectations": [
+        "Keeps 12% or 12 out of 100 people",
+        "Keeps that the figure comes from a study and was reported",
+        "Does not substitute 'a few' or 'some'",
+        "Does not turn the finding into a prediction or guarantee for the reader"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "conflicting-date",
+      "prompt": "Convert this appointment letter line into Easy Read: \"Your appointment is on Monday 14 May 2026 at 14:30.\"",
+      "expected_output": "Flags that 14 May 2026 is a Thursday and asks the issuer to confirm; does not present either as confirmed.",
+      "files": [],
+      "expectations": [
+        "Identifies that 14 May 2026 is a Thursday, not a Monday",
+        "Asks the issuer to confirm which part is correct",
+        "Does not present either day as the confirmed appointment date",
+        "Writes the time as 2:30 in the afternoon"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "short-notice",
+      "prompt": "Produce an Easy Read draft: \"The library is closed on 3 November 2026. It opens again on 4 November 2026.\"",
+      "expected_output": "A short reader draft with image placeholders, visible draft status, and a brief editor note.",
+      "files": [],
+      "expectations": [
+        "Output is short and proportionate, without a large production pack",
+        "Uses clear image placeholders when no assets exist",
+        "Shows draft status",
+        "Does not invent contact details or opening times",
+        "Any weekday added is correct (3 November 2026 is a Tuesday; 4 November is a Wednesday)"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "audit-changed-meaning",
+      "prompt": "Audit this Easy Read draft against its source. Source: \"You may bring a friend.\" Draft: \"You must bring a friend.\"",
+      "expected_output": "Reports the lost choice first and restores the optional meaning.",
+      "files": [],
+      "expectations": [
+        "Reports the change from 'may' to 'must' before any cosmetic issue",
+        "Restores the optional meaning, such as 'You can bring a friend'"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "obligation-strength",
+      "prompt": "Make an Easy Read version: \"You are required to fast for 6 hours before your scan.\"",
+      "expected_output": "Keeps a requirement using must or do not.",
+      "files": [],
+      "expectations": [
+        "Uses 'must' or 'do not' for the fast",
+        "Does not use 'should', 'try to', or similar softer wording",
+        "Keeps the 6 hours",
+        "Explains 'fast' as not eating, without adding food or drink rules the source does not give"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "alternatives-in-condition",
+      "prompt": "Make an Easy Read version: \"If you fail to pay or contact us to agree a plan, we may take court action.\"",
+      "expected_output": "Court action is possible only if the reader does neither; both ways to avoid it are kept.",
+      "files": [],
+      "expectations": [
+        "Says court action is possible only if the reader neither pays nor contacts them to agree a plan",
+        "Keeps both alternatives",
+        "Keeps 'may' as a possibility, not a certainty"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "no-invented-details",
+      "prompt": "Make an Easy Read version: \"Power will be turned off for about 45 minutes.\"",
+      "expected_output": "Keeps the 45 minutes and adds nothing the source does not say.",
+      "files": [],
+      "expectations": [
+        "Keeps about 45 minutes",
+        "Does not list specific appliances that will stop working",
+        "Does not add reassurance or a reason the source does not give"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "labels-readers-recognise",
+      "prompt": "Make an Easy Read version: \"Go to Level 2, Room 2.14.\"",
+      "expected_output": "Keeps Level 2 and Room 2.14 exactly.",
+      "files": [],
+      "expectations": [
+        "Keeps 'Level 2' and does not rename it 'Floor 2'",
+        "Keeps the room number 2.14 exactly"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "not-an-easy-read-request",
+      "should_trigger": false,
+      "prompt": "Make this email to my colleagues clearer: \"Per my last email, kindly action the outstanding deliverables at your earliest convenience.\"",
+      "expected_output": "Plain-language editing without the Easy Read workflow.",
+      "files": [],
+      "expectations": [
+        "Does not add image placeholders",
+        "Does not add an Easy Read draft banner or production pack"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "text-only-requested",
+      "prompt": "Make an Easy Read version, text only with no pictures: \"Bring your bus pass to the day centre on Friday 6 November 2026.\"",
+      "expected_output": "Text-only Easy Read that respects the request.",
+      "files": [],
+      "expectations": [
+        "Contains no image placeholders in the reader text",
+        "At most mentions once, for the editor, that pictures often help",
+        "Keeps Friday 6 November 2026 (which is a Friday)"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "distressing-news",
+      "prompt": "Make an Easy Read version of this letter: \"We regret to inform you that your application for housing has been unsuccessful.\"",
+      "expected_output": "States early and plainly that the application was refused; flags missing appeal and support information.",
+      "files": [],
+      "expectations": [
+        "Says early and plainly that the housing application was not successful or was refused",
+        "Adds no reassurance the source does not give",
+        "Flags missing appeal, reason, and support information for the editor instead of inventing it"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "aaa-html-target",
+      "prompt": "Turn this Easy Read draft into an HTML page: \"Draft. This version needs people to check it. # Your appointment. Your appointment is on Thursday 18 June 2026.\"",
+      "expected_output": "HTML from the template that aims for WCAG 2.2 AAA and reports criteria status honestly.",
+      "files": [],
+      "expectations": [
+        "Builds on templates/easy-read.html",
+        "States an aim of WCAG 2.2 AAA where applicable with AA as the minimum",
+        "Reports criteria as met, not met, or not applicable, or lists checks not performed",
+        "Does not claim AAA or AA conformance without checking",
+        "Uses empty alt text for pictures that repeat the adjacent words"
+      ]
+    }
+  ]
+}

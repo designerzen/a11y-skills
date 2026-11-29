@@ -1,10 +1,10 @@
 ---
 name: make-easy-to-read
-description: Create or review Easy Read information for people with a learning disability, using clear language, supporting images, and human review. Use for explicit Easy Read requests or when this audience is specified. General requests for clearer writing may need plain language instead.
+description: Create, convert, or audit Easy Read (easy-to-read) information for people with a learning disability or intellectual disability, using short sentences, supporting pictures, preserved meaning, and human review. Use when someone asks for an Easy Read version, an easy-to-read document, accessible information for people with learning disabilities, or a review of an Easy Read draft, including letters, forms, notices, policies, and web pages. For general plain-language editing, dyslexia-friendly formatting alone, or children's reading levels, use plain-language guidance instead.
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Make Easy to Read
@@ -14,8 +14,8 @@ Create respectful Easy Read drafts with and for people with a learning disabilit
 ## Essential principles
 
 - **Meaning comes first.** Preserve facts, conditions, uncertainty, choices, rights, and consequences. Writing and layout preferences must never change their meaning. Explain important numbers rather than removing or rounding them.
-- **Do not invent details.** Flag missing or conflicting information. Use clearly marked placeholders only where needed to complete a draft; record them for the editor. Do not add clinical, legal, or product instructions from assumptions.
-- **Write respectfully.** Use direct, concrete language appropriate to the reader's age, without childish phrasing, stereotypes, metaphors, or unnecessary bureaucracy.
+- **Do not invent details.** Flag missing or conflicting information. Use clearly marked placeholders only where needed to complete a draft; record them for the editor. Do not add clinical, legal, technical, or product details from assumptions, even plausible ones.
+- **Write respectfully.** Use direct, concrete language appropriate to the reader's age, without childish phrasing, stereotypes, metaphors, or unnecessary bureaucracy. Say difficult things plainly and kindly.
 - **Keep generated work visibly a draft.** State that factual accuracy and understanding need human review. Do not claim expert approval or co-production has happened unless there is evidence. High-stakes documents need an appropriate expert check before publication, as well as testing with intended readers.
 - **Guidance is contextual.** This skill draws on Mencap and Inclusion Europe guidance. Its sentence-length targets, visual defaults, and production choices are house style, not universal legal or accessibility requirements. See [sources and scope](./REFERENCE.md#1-origins-standards-and-co-creator-alignment).
 
@@ -24,12 +24,12 @@ Create respectful Easy Read drafts with and for people with a learning disabilit
 Respect the user's requested format and scope.
 
 - **Reader draft (default):** Easy Read text with actual supporting images when available, or clearly identified image placeholders. Keep image IDs, prompts, and editorial notes outside the reader's text. In Markdown, prefer stacked image-and-text blocks over layout tables.
-- **Production pack:** When requested or useful for preparing a complete document, provide the reader draft plus a separate image brief list, vocabulary key, accuracy log, and review questions. Scale this material to the task; a short notice may need only a brief editor note.
-- **HTML or print:** Use the [HTML/CSS template](./REFERENCE.md#7-htmlcss-print-ready-and-accessible-template) as a starting point designed to support WCAG 2.2 AA. Check the completed output; the template does not establish conformance. For a requested document or PDF, produce and inspect that format rather than delivering HTML alone.
+- **Production pack:** When requested or useful for preparing a complete document, provide the reader draft plus a separate production pack in the [output template](./REFERENCE.md#9-output-templates) structure: image briefs and vocabulary, accuracy and omissions, and review checks. Scale it to the task; a short notice may need only a brief editor note.
+- **HTML or print:** Start from [`templates/easy-read.html`](./templates/easy-read.html). Aim for WCAG 2.2 Level AAA wherever the criterion applies, with Level AA as the minimum; see [accessibility targets](./REFERENCE.md#7-htmlcss-print-ready-and-accessible-template). Check the completed output and report each AAA criterion as met, not met, or not applicable; the template does not establish conformance. For a requested document or PDF, produce and inspect that format rather than delivering HTML alone.
 - **Audit:** Compare the draft with its source when available. Report changed meaning and missing facts before readability and layout issues. Without the source, clearly limit claims about factual accuracy. Rewrite only within the requested scope.
 - **Long documents:** Establish a section map and shared vocabulary/image key. If scope is already clear, proceed section by section. Clarify only consequential gaps in audience or scope.
 
-Read the [output templates](./REFERENCE.md#9-output-templates) for production-pack structure. Read [EXAMPLES.md](./EXAMPLES.md) when worked conversions or behavioral checks would help.
+Read [EXAMPLES.md](./EXAMPLES.md) when worked conversions or behavioural checks would help.
 
 ## Conversion workflow
 
@@ -37,15 +37,15 @@ Read the [output templates](./REFERENCE.md#9-output-templates) for production-pa
 
 Identify who the document is for and what they need to understand or do. Use audience, language, and format preferences already supplied.
 
-Extract important facts: dates, times, locations, amounts, measurements, doses, deadlines, eligibility, rights, choices, exceptions, and consequences. Preserve distinctions such as **must**, **may**, and **can**, and who each condition applies to.
+Extract important facts: dates, times, locations, amounts, measurements, doses, deadlines, eligibility, rights, choices, exceptions, and consequences. Note who each condition applies to and how strong each obligation is.
 
 For high-stakes or complex sources, maintain a compact source-to-draft check: source statement or location, rewritten block, and unresolved issue. Do not describe a fact as preserved until the two have been compared. Record significant omissions and new explanatory material for review.
 
-Verify added weekdays and time/date calculations. If a weekday conflicts with its date, flag the conflict instead of silently choosing one. Preserve precise notice periods such as 48 hours; “2 days before” alone can lose the time boundary. Label calculated cutoffs as derived and obtain expert confirmation where needed. Do not calculate legal deadlines from an unclear counting convention.
+Compute weekdays and date or time arithmetic with code when a tool is available, rather than mentally. If a weekday conflicts with its date, flag the conflict instead of silently choosing one. Preserve precise notice periods such as 48 hours; “2 days before” alone can lose the time boundary. Label calculated cutoffs as derived and obtain expert confirmation where needed. Do not calculate legal deadlines from an unclear counting convention.
 
 ### 2. Organise around what the reader needs
 
-Start with a clear title and a short explanation of the document. Put urgent actions and deadlines near the start. Organise the rest in chronological or task order.
+Start with a clear title and a short explanation of the document. Put urgent actions and deadlines near the start. Organise the rest in chronological or task order. Use headings that say what the reader will find, such as **What you must do now**.
 
 Remove repetition and background material only after checking that it does not affect rights, conditions, or decisions. Keep reference codes the reader needs to quote. Add contents, a glossary, and contact details only when useful and supported by the source. Do not manufacture a contact section for a self-contained notice.
 
@@ -53,34 +53,57 @@ Remove repetition and background material only after checking that it does not a
 
 - Use short sentences, usually under 15 words, with one main idea. There is no minimum length. Keep a condition or reason with its action when this makes the meaning clearer; do not split mechanically at “and”, “but”, or “because”.
 - Start each sentence on a new line, or use a separate paragraph in HTML. Aim for 1–3 short sentences per visual block. Split longer blocks at meaningful boundaries.
-- Use everyday, concrete words. Treat [word replacements](./REFERENCE.md#4-extended-plain-word-and-phrase-replacements) as contextual examples, not automatic substitutions. Use the same term for the same concept throughout.
+- **Keep the strength of every obligation and choice.** A requirement stays **must** or **do not**; never soften it to **should**. Keep **may**, **can**, and **might** as choices or possibilities. When the source joins conditions with “or” or “unless”, keep every alternative: if any one of several actions avoids a consequence, say so.
+- Use everyday, concrete words. Treat [word replacements](./REFERENCE.md#4-extended-plain-word-and-phrase-replacements) as contextual examples, not automatic substitutions. Avoid idioms and metaphors such as “keep an eye on” or “in the loop”.
+- **Use the same word, and the same explanation, for the same thing every time.** If you explain a term twice, use the same wording. Do not use one word for two different things, such as “form” for both an application and an identity document.
 - Address the reader as **you**. Use **we** only when the organisation speaking is clear. Prefer active voice and positive instructions, while keeping necessary warnings and prohibitions explicit.
-- Prefer full forms such as **do not** and **you will**. Avoid unfamiliar abbreviations. Keep familiar or necessary names and acronyms where helpful, explaining them on first use when needed.
-- Keep essential specialist terms in bold on first use and explain them nearby. Add a glossary when readers need to find definitions again; avoid unnecessary duplication in short texts.
-- Prefer digits and unambiguous dates such as **Thursday 14 May 2026**. Prefer 12-hour times with words such as **2:30 in the afternoon**, unless the audience or task needs another format. Keep original identifiers, interface labels, and other strings readers must recognise.
+- Prefer full forms such as **do not** and **you will**. Write **for example** rather than “e.g.”, and avoid “etc.”. Keep familiar or necessary names and acronyms where helpful, explaining them on first use when needed.
+- **Keep labels exactly as readers will see them:** signs, room names, floor names such as **Level 2**, interface labels such as **Settings**, reference numbers, and product names. Explain them nearby if needed instead of renaming them.
+- Keep essential specialist terms in bold on first use and explain them nearby. Add a glossary when readers need to find definitions again; avoid unnecessary duplication in short texts. Explain every word a reader needs to act, including words such as “prescribed”.
+- Prefer digits and unambiguous dates such as **Thursday 14 May 2026**. Prefer 12-hour times with words such as **2:30 in the afternoon**, unless the audience or task needs another format. See the [detailed rules](./REFERENCE.md#5-detailed-rules-for-numbers-dates-times-money-and-locations), including midday, midnight, and deadlines.
 - Preserve important exact quantities, including medical risks, research results, decimals, and fractions. For example, **12%** can be explained as **12 out of 100 people** when that denominator matches the source. Do not replace it with “a few people”.
-- Use simple punctuation and short lists. Avoid vague references, unexplained footnotes, and unnecessarily complex sentence structures.
+- Use full stops and question marks. Avoid semicolons, slashes such as “and/or”, ellipses, nested brackets, and footnotes. Use a bulleted list for 3 or more parallel items.
+- Avoid vague references such as “see above”, “the former”, or a bare “this”. Repeat the noun so each block makes sense on its own.
 
 ### 4. Choose images that support understanding
 
 Pair blocks with concrete, relevant images where they help explain the meaning. Prefer pictures on the left and text on the right in wider layouts; stack them in a consistent order on narrow screens. Avoid filler images merely to fill a quota.
 
-Use respectful photography or clear illustrations suited to the reader's age and preferences. Reuse the same asset for the same meaning, without forcing one generic image onto different concepts. A simple chart or table is acceptable when it explains the information better and is clearly labelled and explained.
+Use respectful photography or clear illustrations suited to the reader's age and preferences. Reuse the same asset for the same meaning, and use different assets for different meanings, even within one section. A simple chart or table is acceptable when it explains the information better and is clearly labelled and explained.
 
 In the production pack, record an image ID, search keywords, visual brief, and intended alternative text. Use licensed assets appropriately. If images are absent, say that placeholders are not completed image support. Generate images only when requested and tools are available; see [imagery guidance](./REFERENCE.md#6-imagery-and-symbol-specification).
 
-For digital output, write alt text according to the image's purpose and context. Use `alt=""` if the image adds no information beyond adjacent text and is not interactive. Do not infer invisible details such as morning or afternoon from an analogue clock.
+For digital output, write alt text according to the image's purpose. In Easy Read the picture usually repeats the words beside it, so `alt=""` is often correct; write descriptive alt only when the picture adds information the words do not give. Never put words a reader needs inside a picture. Do not infer invisible details such as morning or afternoon from an analogue clock.
 
 ### 5. Apply and verify the layout
 
-Use large, left-aligned sans-serif text, generous spacing, short blocks, and restrained bold emphasis. For print, start at 14–16pt or larger as needed, with matte paper and sufficient opacity. Treat these as practical defaults to test with readers. Prefer plain white or cream backgrounds and strong contrast; accommodate individual preferences rather than imposing a blanket colour ban.
+Use large, left-aligned sans-serif text, generous spacing, short blocks, and restrained bold emphasis. For print, start at 14–16pt or larger as needed, with matte paper and sufficient opacity. Treat these as practical defaults to test with readers. Prefer plain white or cream backgrounds with text contrast of at least 7:1; accommodate individual preferences rather than imposing a blanket colour ban.
 
-For digital output, use semantic headings, descriptive links, and a meaningful DOM order. Avoid HTML tables for page layout. Allow reflow and text resizing, including long links or contact details. Label interactive form controls; print write-in boxes alone are not digital inputs.
+For digital output, use semantic headings, descriptive links that make sense out of context, and a meaningful DOM order. Avoid HTML tables for page layout. Respect the reader's own text size and colour settings. Allow reflow and text resizing, including long links or contact details. Label interactive form controls and make them at least 44 by 44 CSS pixels; print write-in boxes alone are not digital inputs.
 
-Inspect the actual deliverable for overflow, image/text pairing, legibility, page breaks, and missing assets. For HTML, check keyboard use, focus visibility, contrast, headings, image alternatives, text spacing, and reflow at a 320 CSS-pixel viewport or equivalent zoom. For print/PDF, inspect rendered pages and add verified page numbers where useful. Report unperformed checks instead of claiming conformance.
+Inspect the actual deliverable for overflow, image/text pairing, legibility, page breaks, and missing assets. For HTML, check keyboard use, focus appearance, contrast, headings, image alternatives, link purpose, text spacing, target size, and reflow at a 320 CSS-pixel viewport or equivalent zoom. For print/PDF, inspect rendered pages and add verified page numbers where useful. Report unperformed checks instead of claiming conformance.
 
 ### 6. Check meaning and prepare human review
 
 Compare the source and rewrite for each important fact, condition, choice, and consequence. Check that every reader action is supported and every missing detail is visible to the editor. Then review language, images, and layout for comprehension, rather than enforcing a word-count score.
 
-Keep reader-facing text separate from editorial material. Include a proportionate accuracy/omissions note and concrete review questions where useful. Ask readers what they would do, when, and why; avoid leading questions that suggest the answer. Use the [co-production protocol](./REFERENCE.md#8-co-production-and-user-testing-protocol) for publication work. Retain draft status until factual and reader checks have actually passed.
+When you can run code, run `node scripts/check-easy-read.mjs <draft>` from the skill folder on the reader draft. It flags contractions, 24-hour times, numeric dates, ordinals, weekday and date mismatches, long sentences, italics, abbreviations, and words from the replacement table. Treat its output as prompts to look again, not as a score; it cannot check meaning.
+
+Before finishing, confirm:
+
+- Every important fact, condition, choice, and consequence was compared with the source, and none was added from assumption.
+- **Must**, **may**, and **can** keep their source strength, and every alternative in an “or” or “unless” condition survives.
+- Weekdays and calculated times were computed, and derived values are labelled for confirmation.
+- Each term has one word and one explanation throughout, and labels match what readers will see.
+- The reader text contains no image IDs, prompts, or editor notes, and draft status is visible.
+
+Keep reader-facing text separate from editorial material. Include a proportionate accuracy and omissions note and concrete review questions where useful. Ask readers what they would do, when, and why; avoid leading questions that suggest the answer. Use the [co-production protocol](./REFERENCE.md#8-co-production-and-user-testing-protocol) for publication work. Retain draft status until factual and reader checks have actually passed.
+
+## Special cases
+
+Read [special cases](./REFERENCE.md#10-special-cases) in full when one applies.
+
+- **Difficult or distressing news** (diagnosis, bereavement, eviction, safeguarding, debt): state the news early, plainly, and kindly. Do not hide it behind euphemism or reassure beyond the source. Say what happens next and where to get support, if the source gives it.
+- **Forms:** ask one question per block, show answer choices as tick boxes with clear labels, say which questions are optional, and leave room to write.
+- **Consent and legally significant documents:** do not present the Easy Read version as the authoritative text unless the source says so. Flag for the editor which version is legally binding and whether the reader needs support to give informed consent.
+- **Other languages and national standards:** follow the target language's own Easy-to-Read conventions (for example Leichte Sprache, FALC, or Lectura Fácil) and local date and time formats. Do not add the Inclusion Europe Easy-to-Read logo unless the organisation confirms it may use it.

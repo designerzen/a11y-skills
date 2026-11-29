@@ -5,7 +5,7 @@ This repository collects resources related to accessibility, inclusive design, a
 ## Skills in this repository
 
 - [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) — guidance for applying the social model of disability in content and design.
-- [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) — create or review Easy Read information for people with a learning disability, preserving meaning and supporting human review (version 1.1).
+- [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) — create or review Easy Read information for people with a learning disability, preserving meaning, aiming for WCAG 2.2 AAA in HTML output, and supporting human review (version 1.2).
 
 ### Example: before & after
 

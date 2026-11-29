@@ -1,6 +1,6 @@
 # Make Easy to Read — Reference Guide
 
-This reference document supports [`SKILL.md`](./SKILL.md) with the research foundations, standards, extended plain-word replacements, visual specifications, a print-ready accessible HTML/CSS template, and the co-production testing protocol.
+This reference document supports [`SKILL.md`](./SKILL.md) with the research foundations, standards, extended plain-word replacements, visual specifications, accessibility targets for the [HTML/print template](./templates/easy-read.html), the co-production testing protocol, output templates, and special cases.
 
 ---
 
@@ -12,7 +12,7 @@ This reference document supports [`SKILL.md`](./SKILL.md) with the research foun
 - **[Google DeepMind Easy Read Co-Creator Tool](https://www.mencap.org.uk/what-we-do/accessibility/google-deepmind-easy-read-co-creator-tool):** Developed with input from Mencap and people with a learning disability. It provides context for AI-assisted drafting. This skill is independent of that product and does not claim identical functionality, speed, quality, or approval.
 - **Inclusion Europe — [Information for All](https://inclusion-europe.eu/wp-content/uploads/2017/06/EN_Information_for_all.pdf):** Practical European Easy-to-Read standards, including short sentences, consistent terms, clear layout, and involvement of intended readers. Simple, explained graphs and tables can sometimes help.
 - **[NHS Accessible Information Standard](https://www.england.nhs.uk/accessible-information-standard/):** Addresses how relevant services identify, record, flag, share, meet, and review individual information and communication needs. It is distinct from this skill's editorial guidance. Do not describe it as a legal requirement to use Photosymbols, photographs, a particular sentence length, or this template.
-- **[WCAG 2.2](https://www.w3.org/TR/WCAG22/):** Technical web accessibility requirements. A format, template, or Easy Read label does not establish conformance for a completed output.
+- **[WCAG 2.2](https://www.w3.org/TR/WCAG22/):** Technical web accessibility requirements. This skill aims for Level AAA where a criterion applies, with Level AA as the minimum (see [section 7](#7-htmlcss-print-ready-and-accessible-template)). A format, template, or Easy Read label does not establish conformance for a completed output.
 - **[W3C cognitive accessibility guidance](https://www.w3.org/TR/coga-usable/):** Supplemental guidance on understandable content and interfaces; distinguish it from WCAG conformance requirements.
 
 This skill uses a draft-and-review workflow: AI assists with preparation, people check accuracy, and intended readers test understanding. AI output alone is not evidence of co-production.
@@ -139,10 +139,11 @@ These are contextual examples, not automatic substitutions. Check what the term 
   - `12:30 in the afternoon` (not `12:30` alone or `noonish`)
   - `4:15 in the afternoon` (not `16:15`)
   - `7:30 in the evening` (not `19:30`)
-  - `12:00 at night (midnight)` and `12:00 in the day (midday)` to avoid confusion.
+  - `12 midday` and `12 midnight` rather than `12:00`, `12pm`, or `12am`, which readers often confuse.
 - **Money:** Write exact sums clearly (`£25`, `£12.50`, `50p`). Explain payment frequency only when supported by the source.
 - **Deadlines and calculations:** Keep exact notice periods and conditions. Do not replace `48 hours before the appointment` with `2 days before` alone. Check arithmetic and label derived times or dates in the editor notes. Seek confirmation for clinical cutoffs and unclear legal counting conventions.
-- **Locations and directions:** Avoid abstract compass directions or complex maps. Use recognisable landmarks, room numbers, floor levels, bus/train stop names, and clear instructions (such as *"Go to the main reception desk. Tell the receptionist your name."*).
+- **Midnight deadlines:** “By midnight on 3 November” can mean the start or the end of that day. Write the last moment and day the reader can act, such as `by 11:59 at night on Tuesday 3 November 2026`, only when the source makes it clear; otherwise flag it for confirmation.
+- **Locations and directions:** Avoid abstract compass directions or complex maps. Use recognisable landmarks, room numbers, bus/train stop names, and clear instructions supported by the source (such as *"Go to the main reception desk."*). Keep floor, room, and building names exactly as the signs show them: if the signs say **Level 2**, do not write “Floor 2”.
 
 ---
 
@@ -179,278 +180,72 @@ Assign and reuse IDs consistently across a document:
 ### Image-Generation Art-Direction Formula (When Generating Assets)
 
 When an image-generation tool is available and requested by the user, build each prompt with this formula:
-> `Clean editorial photograph [or clear realistic illustration] of [concrete subject and action, e.g. "an adult woman smiling while holding a paper appointment letter"], [inclusive natural appearance], centered, plain solid off-white background (#FFFDF5), soft even lighting, uncluttered, adult and respectful tone, no text, no words, no numbers, no logos, no watermarks.`
+> `Clean editorial photograph [or clear realistic illustration] of [concrete subject and action, for example "an adult woman smiling while holding a paper appointment letter"], [inclusive natural appearance], centered, plain solid off-white background (#FFFDF5), soft even lighting, uncluttered, adult and respectful tone, [text rule], no logos, no watermarks.`
+
+Choose the `[text rule]` to suit the image:
+
+- **Most images:** `no text, no words, no numbers`.
+- **Clocks, calendars, or other images whose meaning depends on numbers:** `clock face with clear numerals showing 2:30, no other text` (or the equivalent). Inspect the generated image: models often draw the wrong time, date, or garbled numerals. Fix or replace any error, and always give the time or date in the text as well.
 
 ### Alt Text Rules
 
 - Describe the image's purpose in context concisely; do not enforce a word count or describe details that are not visible. An analogue clock can show `2:30`, but cannot establish “in the afternoon”.
-- Use `alt=""` for non-interactive images that add no information beyond adjacent text. Use meaningful alternatives for informative images and functional labels for image controls. See [W3C image guidance](https://www.w3.org/WAI/tutorials/images/decorative/).
+- Use `alt=""` for non-interactive images that add no information beyond adjacent text. In Easy Read this is the usual case, because each picture illustrates the words beside it; descriptive alt would make screen reader users hear the same idea twice. Use meaningful alternatives for informative images and functional labels for image controls. See [W3C image guidance](https://www.w3.org/WAI/tutorials/images/decorative/).
+- Record the intended alt text, or the reason for empty alt, in the production pack, so reviewers can check the decision.
 
 ---
 
 ## 7. HTML/CSS Print-Ready and Accessible Template
 
-Use this template as a starting point designed to support WCAG 2.2 AA. Semantic HTML and DOM order determine the reading sequence; CSS Grid alone does not make a document accessible. Adapt placeholders, supply actual assets, and test the completed output before claiming conformance. Check keyboard access, focus, contrast, headings, alternatives, resizing, text spacing, long strings, and reflow at 320 CSS pixels. Inspect rendered print/PDF pages for clipping, pairing, breaks, and page numbers. Paper finish is a production choice, not something HTML enforces. Use labelled inputs for digital forms; `.write-box` below is for print only.
+The template is [`templates/easy-read.html`](./templates/easy-read.html). Copy it, set `lang` to the document's language, replace every placeholder, and add real assets. Semantic HTML and DOM order determine the reading sequence; CSS Grid alone does not make a document accessible. Paper finish is a production choice, not something HTML enforces. Use labelled inputs for digital forms; `.write-box` is for print only.
 
-```html
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>[Document Title] — Easy Read</title>
-  <style>
-    :root {
-      --bg: #fffdf5;
-      --surface: #ffffff;
-      --text: #111111;
-      --muted: #3d3d3d;
-      --border: #c9c5b8;
-      --accent: #004c97;
-      --draft-bg: #fff3cd;
-      --draft-border: #8a6d00;
-    }
+### Accessibility target: WCAG 2.2 Level AAA where it applies
 
-    * {
-      box-sizing: border-box;
-    }
+Aim for **Level AAA** on every success criterion that applies to the document, with **Level AA as the minimum**. Easy Read output is well placed for AAA: several AAA criteria (unusual words, abbreviations, reading level) describe what Easy Read already does.
 
-    html {
-      font-size: 16px;
-    }
+W3C does not recommend requiring AAA as a blanket policy for whole sites, because some content cannot meet every AAA criterion. So check each criterion on the finished output and record it as **met**, **not met** (with the reason and any alternative offered), or **not applicable**. Never claim AAA or AA conformance for output that has not been checked.
 
-    body {
-      margin: 0;
-      padding: 2rem 1.25rem 4rem;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Atkinson Hyperlegible", Arial, Helvetica, Verdana, Tahoma, sans-serif;
-      font-size: 1.333rem; /* ~16pt / 21px */
-      line-height: 1.6;
-      text-align: left;
-      hyphens: none;
-      -webkit-hyphens: none;
-      word-break: normal;
-      overflow-wrap: anywhere;
-    }
+| Criterion (AAA) | What it means for Easy Read output | What the template does |
+|---|---|---|
+| 1.4.6 Contrast (Enhanced) | Text at least 7:1; large text at least 4.5:1. | Default palette: text 18.5:1, muted text 10.9:1, links 8.3:1. Re-check any colour you change. |
+| 1.4.8 Visual Presentation | Lines no wider than 80 characters; not justified; line spacing at least 1.5; paragraph spacing at least 1.5 times line spacing; reader can choose colours; text resizes to 200% without horizontal scrolling. | `70ch` measure, left aligned, `line-height: 1.6`, `1em` paragraph margin, no pixel root font size, `forced-colors` support, single-column reflow. |
+| 1.4.9 Images of Text (No Exception) | Never put words a reader needs inside a picture. Text may appear only as part of a photo with other significant content, such as a real letter, and the information must also be in the text. | Comment in the template; image briefs say “no text”. |
+| 2.1.3 Keyboard (No Exception) | Everything works with a keyboard. | Native links and form controls only. |
+| 2.4.8 Location | In a multi-page document, readers can tell where they are. | Not applicable to one page. For several pages, add a contents list and “Page 2 of 5” style navigation. |
+| 2.4.9 Link Purpose (Link Only) | Link text alone says where the link goes, such as “Call us on 0161 555 0192” or “Go to the council payment website”. | Example links follow this pattern. |
+| 2.4.10 Section Headings | Content is organised with headings. | One `h2` per section. |
+| 2.4.12 Focus Not Obscured (Enhanced) | Nothing covers the focused element. | No sticky headers or overlays. |
+| 2.4.13 Focus Appearance | A solid focus indicator at least 2px thick around the control, with at least 3:1 contrast. | 3px solid outline, 8.3:1. |
+| 2.5.5 Target Size (Enhanced) | Controls at least 44 by 44 CSS pixels (inline links in sentences are exempt). | Whole answer label is the target, `min-height: 2.75rem`. |
+| 3.1.3 Unusual Words | Specialist words are explained. | Bold on first use, explained nearby, “What these words mean”. |
+| 3.1.4 Abbreviations | Abbreviations are expanded or explained. | Explain on first use in the text. |
+| 3.1.5 Reading Level | Content needing more than lower secondary reading ability has a simpler version. | The Easy Read version is that version. Link it from the standard document, and back. |
+| 3.1.6 Pronunciation | Where meaning depends on pronunciation, help is given. | Add a pronunciation guide for unfamiliar names or words where needed. |
+| 3.2.5 Change on Request | Nothing changes context unless the reader asks. | No automatic redirects, refreshes, or new windows. |
+| 3.3.5 Help | Forms give help where it is needed. | Help is written into each question. |
+| 3.3.6 Error Prevention (All) | Readers can check, correct, or confirm answers before they are sent. | Add a review step if the form is submitted. |
+| 3.3.9 Accessible Authentication (Enhanced) | Logging in does not depend on remembering or transcribing. | Not applicable to a document. For instructions about logging in, do not tell readers to type codes from memory; allow paste and password managers. |
+| 2.2.3–2.2.6, 2.3.2, 2.3.3 | No time limits, interruptions, flashing, or motion triggered by interaction. | No scripts, animation, or timers. |
+| 1.2.6–1.2.9, 1.4.7 | Video or audio has sign language, extended audio description, a full text alternative, and speech without loud background sound. | Not applicable unless media is added. If it is, provide sign language interpretation (such as BSL) and a transcript. |
 
-    main {
-      max-width: 56rem;
-      margin: 0 auto;
-    }
+Print and PDF output are not web pages, but apply the same visual targets (contrast, spacing, measure, no images of text) and check tagged PDF structure if a PDF is delivered.
 
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--accent);
-      color: #ffffff;
-      padding: 0.6rem 1rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .skip-link:focus {
-      left: 1rem;
-      top: 1rem;
-      z-index: 1000;
-    }
+### Template defaults
 
-    .draft-banner {
-      background: var(--draft-bg);
-      border: 3px solid var(--draft-border);
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 2rem;
-    }
+- Respects the reader's browser text size and system colours; never sets a pixel font size on `html`.
+- Breaks long strings (web addresses, emails, reference numbers) only where needed, never ordinary words.
+- Uses `alt=""` by default, because Easy Read pictures normally repeat the words beside them.
+- Keeps headings with the block that follows them, keeps each picture and its words on the same printed page, and prints page numbers (check they appear in the rendered PDF).
+- Shows dashed placeholder boxes for missing pictures; remove every placeholder before publication.
 
-    h1 {
-      font-size: 2rem;
-      line-height: 1.25;
-      margin: 0 0 1rem;
-    }
+### Checks on the finished output
 
-    h2 {
-      font-size: 1.55rem;
-      line-height: 1.3;
-      margin: 2.5rem 0 1rem;
-      padding-bottom: 0.35rem;
-      border-bottom: 3px solid var(--accent);
-    }
-
-    p {
-      margin: 0 0 0.75rem;
-    }
-
-    ul {
-      margin: 0.5rem 0 0.75rem;
-      padding-left: 1.5rem;
-    }
-
-    li {
-      margin-bottom: 0.5rem;
-    }
-
-    a {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    a:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 3px;
-    }
-
-    /* Never use italics or all caps for Easy Read body emphasis */
-    em, i {
-      font-style: normal;
-      font-weight: 700;
-    }
-
-    .er-row {
-      display: grid;
-      grid-template-columns: 11rem minmax(0, 1fr);
-      gap: 1.5rem;
-      align-items: start;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .er-picture {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 8.5rem;
-      border: 2px dashed var(--border);
-      border-radius: 8px;
-      padding: 0.75rem;
-      background: #ffffff;
-      text-align: center;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
-
-    .er-picture img {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .er-words p:last-child,
-    .er-words ul:last-child {
-      margin-bottom: 0;
-    }
-
-    .er-words {
-      min-width: 0;
-    }
-
-    /* Print-only writing area; use a labelled input or textarea for digital forms. */
-    .write-box {
-      display: block;
-      width: 100%;
-      min-height: 3.25rem;
-      border: 2px solid var(--text);
-      background: #ffffff;
-      border-radius: 6px;
-      margin-top: 0.5rem;
-    }
-
-    .page-footer {
-      margin-top: 3rem;
-      padding-top: 1rem;
-      border-top: 2px solid var(--border);
-      font-size: 1rem;
-      color: var(--muted);
-    }
-
-    @media (max-width: 640px) {
-      .er-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 18mm;
-      }
-      body {
-        background: #ffffff;
-        padding: 0;
-        font-size: 16pt;
-      }
-      .er-row {
-        border-color: #666666;
-      }
-      .skip-link {
-        display: none;
-      }
-    }
-  </style>
-</head>
-<body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <main id="main-content">
-    <aside class="draft-banner" role="note" aria-label="Draft status">
-      <p><strong>Draft for review.</strong></p>
-      <p>A specialist must check the facts, and people with a learning disability should test this document before it is shared.</p>
-    </aside>
-
-    <h1>[Document Title]</h1>
-
-    <section aria-labelledby="sec-about">
-      <h2 id="sec-about">What this is about</h2>
-      <div class="er-row">
-        <div class="er-picture">
-          <!-- Replace with actual <img> once image assets are added -->
-          <img src="images/IMG-01.png" alt="[Concise alt text for IMG-01]" />
-        </div>
-        <div class="er-words">
-          <p>[Sentence 1.]</p>
-          <p>[Sentence 2.]</p>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="sec-hard-words">
-      <h2 id="sec-hard-words">What these words mean</h2>
-      <div class="er-row">
-        <div class="er-picture">
-          <img src="images/IMG-02.png" alt="[Concise alt text for IMG-02]" />
-        </div>
-        <div class="er-words">
-          <p><strong>[Hard word]</strong></p>
-          <p>[Plain explanation.]</p>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="sec-contact">
-      <h2 id="sec-contact">Who to contact</h2>
-      <div class="er-row">
-        <div class="er-picture">
-          <img src="images/IMG-03.png" alt="[Concise alt text for IMG-03]" />
-        </div>
-        <div class="er-words">
-          <p>You can call us on [phone number].</p>
-          <p>We answer the phone from 9:00 in the morning to 5:00 in the afternoon, Monday to Friday.</p>
-        </div>
-      </div>
-    </section>
-
-    <footer class="page-footer">
-      <p>Easy Read draft created for human review and co-production.</p>
-    </footer>
-  </main>
-</body>
-</html>
-```
+- Keyboard: every link and control can be reached and used, in a logical order, with a visible focus indicator.
+- Contrast: measure every text and focus colour pair you changed.
+- Structure: one `h1`, headings in order, landmarks, `lang` set.
+- Images: alternatives are correct for purpose; no words inside pictures.
+- Reflow: no horizontal scrolling at 320 CSS pixels or 400% zoom; text spacing overrides do not clip text.
+- Print/PDF: inspect every rendered page for clipping, picture/words pairing, breaks, and page numbers.
 
 ---
 
@@ -464,12 +259,13 @@ For publication work, **retain draft status until factual accuracy and understan
    - Resolve any `[Add ...]` placeholders and confirm no vital caveats were lost when fluff was removed.
 
 2. **Co-production testing with people with a learning disability:**
-    - Involve intended readers with a learning disability, including a relevant self-advocacy or co-production group where useful. Choose participation appropriate to the document and readers; a fixed headcount does not guarantee understanding. Value and pay people fairly for their expertise and time.
+   - Involve intended readers with a learning disability, including a relevant self-advocacy or co-production group where useful. Choose participation appropriate to the document and readers; a fixed headcount does not guarantee understanding. Testing with even a small group usually reveals most wording and picture problems; include more people, or more rounds, for high-stakes documents and varied audiences. Value and pay people fairly for their expertise and time.
    - Provide the draft in an accessible format (large matte print or clean digital view; offer someone to read aloud if helpful, without steering answers).
    - Ask **concrete comprehension questions** rather than *"Is this easy?"* (people often say "yes" to be polite):
      - *"What is this letter asking you to do?"*
      - *"When and where do you need to go?"*
      - *"What happens if you cannot go?"*
+     - For each condition, ask about both outcomes, such as *"What happens if you call us but cannot pay yet?"*
      - *"Show me any picture or word that felt confusing or did not match."*
 
 3. **Iterate and sign off:**
@@ -507,12 +303,13 @@ Add a glossary, contents, and contact details only when useful. With actual imag
 
 ## Image briefs and vocabulary
 
-- IMG-01: [Concept and matching reader section/block.]
+- IMG-01: [Concept.]
+  - Used in: [Every reader section or block that shows this image.]
   - Keywords: [Search terms.]
   - Brief: [Subject, action, background, and any verified labels needed.]
   - Alternative text: [Purpose in context, or empty alt with reason.]
   - Asset status: [Missing, sourced with licence, generated and inspected.]
-- Vocabulary: [Essential term and the explanation used consistently.]
+- Vocabulary: [Each essential term and the one explanation used for it everywhere.]
 
 ## Accuracy and omissions
 
@@ -527,8 +324,47 @@ Add a glossary, contents, and contact details only when useful. With actual imag
 
 - Factual review: [Pending, or reviewer and outcome.]
 - Reader testing: [Pending, or participants, findings, and revisions.]
-- Layout/accessibility: [Checks actually performed and remaining work.]
+- Layout/accessibility: [Checks actually performed and remaining work. For HTML or PDF, list each applicable WCAG 2.2 AAA criterion as met, not met (with reason), or not applicable.]
 - Ask: [Concrete question about what to do, when, or what a choice means.]
 ```
 
-For a short, low-stakes notice, one brief editor note may cover image status and pending review. Do not imply that a checklist, model self-audit, or fixed participant count establishes understanding or accessibility conformance.
+Keep image information in this one list; do not repeat it in a separate consistency table. For a short, low-stakes notice, one brief editor note may cover image status and pending review. Do not imply that a checklist, model self-audit, or fixed participant count establishes understanding or accessibility conformance.
+
+---
+
+## 10. Special Cases
+
+### Difficult or distressing news
+
+Examples include a diagnosis, a death, an eviction, a safeguarding concern, debt, or a refused application.
+
+- Put the news in the first block after the title. Do not make the reader search for it.
+- Use plain words such as **died**, **cancer**, or **you must leave your home**, not euphemisms such as “passed away”, “a growth”, or “vacate the property”. Follow a known personal preference if the user gives one.
+- Do not add reassurance the source does not give, such as “it does not hurt” or “everything will be fine”.
+- Say what happens next, who can help, and whether the reader can bring a support person, when the source gives this. If it does not, add a placeholder and recommend support information to the editor.
+- Choose calm pictures that show the situation or the next action. Avoid frightening or dramatic images, and avoid worried faces as a shorthand for warnings.
+- In the editor note, suggest that serious news is shared in person where possible, with the Easy Read document as support. Do not tell the reader this unless the source does.
+
+### Forms
+
+- Ask one question per block, written as a direct question.
+- Say which questions are optional. Do not make a question look required when it is not.
+- Show answer choices as labelled tick boxes. Add “I do not know” only if the source accepts it.
+- Leave writing space large enough for handwriting. Use labelled inputs for digital forms, with help inside the question.
+- Explain what signing means before a signature box, using only what the source supports.
+- End with what to do with the finished form: where to send it, how, and by when.
+- For digital forms, explain errors in words next to the question, and let readers check and change answers before sending.
+
+### Consent and legally significant documents
+
+- Do not present the Easy Read version as the authoritative text unless the source says so. Where the source supports it, say which document it accompanies, such as “This is an Easy Read guide to your tenancy agreement”.
+- Flag for the editor which version is legally binding and that legal or clinical review is required.
+- For consent, check that the source tells the reader what they are agreeing to, that they can say no, that they can change their mind later, and what happens if they say no. Report any missing element as a gap; do not invent it.
+- Do not assume a reader cannot make their own decisions, and do not state capacity or legal rules the source does not give.
+
+### Other languages and national standards
+
+- Follow the target language's own Easy-to-Read guidance rather than translating these English rules. Examples include **Leichte Sprache** (German), **FALC — Facile à lire et à comprendre** (French), and **Lectura Fácil** (Spanish). Some have specific conventions, such as the middle dot that Leichte Sprache uses to split long compound words (`Bundes·tag`).
+- Use the reader's local date, time, number, and currency formats.
+- Translate first for meaning, then make it easy to read; check the result with readers who speak the language.
+- Do not add the **European Easy-to-Read logo** (Inclusion Europe) unless the organisation confirms it may use it. Its rules require following the European standards and checking by people with intellectual disabilities.

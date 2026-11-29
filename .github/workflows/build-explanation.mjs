@@ -1,7 +1,8 @@
 // Renders README.MD into a styled standalone HTML page in ./dist/index.html.
 // Used by the "Build explanation page" GitHub Action.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
@@ -112,5 +113,16 @@ const html = `<!doctype html>
 `;
 
 mkdirSync(distDir, { recursive: true });
+// Preserve repository-relative links in the README and companion documents.
+// Use tracked files so local dependencies and build output are never published.
+const trackedFiles = execFileSync("git", ["ls-files", "-z"], {
+	cwd: repoRoot,
+	encoding: "utf8",
+}).split("\0").filter(Boolean);
+for (const file of trackedFiles) {
+	const destination = join(distDir, file);
+	mkdirSync(dirname(destination), { recursive: true });
+	copyFileSync(join(repoRoot, file), destination);
+}
 writeFileSync(join(distDir, "index.html"), html, "utf8");
 console.log(`Wrote ${join(distDir, "index.html")}`);
