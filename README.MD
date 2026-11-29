@@ -5,6 +5,7 @@ This repository collects resources related to accessibility, inclusive design, a
 ## Skills in this repository
 
 - [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) — guidance for applying the social model of disability in content and design.
+- [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) — convert complex text, letters, policies, or web pages into accessible Easy Read format (aligned with Mencap, Google DeepMind Easy Read Co-Creator, Inclusion Europe, and UK Government standards).
 
 ### Example: before & after
 
@@ -53,7 +54,7 @@ To install a skill from this repository, copy the skill directory (e.g. `social-
 git clone https://github.com/designerzen/a11y-skills.git
 ```
 
-Then copy `social-model-of-disability/` into one of the locations below.
+Then copy the skill folder you want (for example, `social-model-of-disability/` or `make-easy-to-read/`) into one of the locations below.
 
 > **Note for Windows users:** paths shown with `~` resolve to `%USERPROFILE%` (e.g. `C:\Users\<you>\.claude\skills\`). Use backslashes in PowerShell/CMD.
 
@@ -72,7 +73,7 @@ Upload the skill folder via the **Skills** UI on Claude.ai or the Claude Develop
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r social-model-of-disability ~/.claude/skills/
+cp -r social-model-of-disability make-easy-to-read ~/.claude/skills/
 ```
 
 Docs: <https://code.claude.com/docs/en/skills>
