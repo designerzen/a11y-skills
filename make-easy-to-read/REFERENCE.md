@@ -6,35 +6,26 @@ This reference document supports [`SKILL.md`](./SKILL.md) with the research foun
 
 ## 1. Origins, Standards, and Co-Creator Alignment
 
-### Mencap Easy Read Standards
-Mencap (<https://www.mencap.org.uk/easy-read>) is a UK charity supporting people with a learning disability. Its flagship accessible communication guides — ***Make it Clear*** and ***Am I making myself clear?*** — define the core UK standard for Easy Read:
-- Short, clear sentences with **one idea per sentence**
-- Everyday language, active voice, and direct address
-- Supporting images placed consistently next to the text they explain (on the left)
-- Clean sans-serif typography at **14pt–16pt** or larger, left-aligned, with high contrast on matte paper
-- Mandatory **involvement and checking with people who have a learning disability** before publication
+### Sources and their scope
 
-### Mencap & Google DeepMind Easy Read Co-Creator Tool
-Developed jointly by **Google DeepMind** and **Mencap** alongside people with lived experience of learning disabilities (inspired by Sarah, Ali, and Danny Cowen-Rivers), the **Easy Read Co-Creator Tool** addresses a major real-world bottleneck:
-- **The barrier:** Traditional Easy Read production requires specialist expertise, can cost £100–£200 per page, and often takes weeks. As a result, nearly half of people with a learning disability report missing vital appointments, bills, or opportunities because information is inaccessible.
-- **What the AI co-creator does:** Uses Gemini-class language and multimodal reasoning to turn complex source documents into structured, standardised Easy Read drafts paired with visual briefs/illustrations in minutes rather than weeks.
-- **The human-in-the-loop safeguard:** The tool is explicitly a **co-creator**, not an autonomous publisher. Every AI-generated draft must be checked for factual accuracy by human editors and tested/approved by people with a learning disability before it is shared.
+- **[Mencap Easy Read guidance](https://www.mencap.org.uk/easy-read):** An approach to accessible information using clear language, short sentences, supporting pictures, and involvement of people with a learning disability.
+- **[Google DeepMind Easy Read Co-Creator Tool](https://www.mencap.org.uk/what-we-do/accessibility/google-deepmind-easy-read-co-creator-tool):** Developed with input from Mencap and people with a learning disability. It provides context for AI-assisted drafting. This skill is independent of that product and does not claim identical functionality, speed, quality, or approval.
+- **Inclusion Europe — [Information for All](https://inclusion-europe.eu/wp-content/uploads/2017/06/EN_Information_for_all.pdf):** Practical European Easy-to-Read standards, including short sentences, consistent terms, clear layout, and involvement of intended readers. Simple, explained graphs and tables can sometimes help.
+- **[NHS Accessible Information Standard](https://www.england.nhs.uk/accessible-information-standard/):** Addresses how relevant services identify, record, flag, share, meet, and review individual information and communication needs. It is distinct from this skill's editorial guidance. Do not describe it as a legal requirement to use Photosymbols, photographs, a particular sentence length, or this template.
+- **[WCAG 2.2](https://www.w3.org/TR/WCAG22/):** Technical web accessibility requirements. A format, template, or Easy Read label does not establish conformance for a completed output.
+- **[W3C cognitive accessibility guidance](https://www.w3.org/TR/coga-usable/):** Supplemental guidance on understandable content and interfaces; distinguish it from WCAG conformance requirements.
 
-This skill replicates that exact **outcome and safeguard model** inside portable Agent Skills environments.
+This skill uses a draft-and-review workflow: AI assists with preparation, people check accuracy, and intended readers test understanding. AI output alone is not evidence of co-production.
 
-### Complementary International & UK Standards
-- **Inclusion Europe — *Information for All*:** European standard for Easy-to-Read (ETR); reinforces one sentence per line, zero hyphenation across lines, no footnotes, digits for all numbers, consistent terminology, and mandatory user checking.
-- **UK Government / Department of Health — *Making written information easier to understand for people with learning disabilities*** and **NHS Accessible Information Standard (DCB1605):** Legal and public-sector duty under the UK Equality Act 2010 to provide accessible formats, clear chunking, and Photosymbols/real photography.
-- **CHANGE & UK Association for Accessible Formats (UKAAF):** UK standards on accessible print, matte finishes, contrast, and respectful adult representation.
-- **W3C WAI Cognitive and Learning Disabilities Accessibility Task Force (COGA):** Digital guidance for clear structure, consistent navigation, literal language, and multi-modal support.
+Sentence-length targets, left-hand images, white/cream backgrounds, and print typography are practical house style to adapt and test with readers. They are not all requirements shared by every cited source. Preserve meaning and individual needs when applying them. Remove or qualify any claim of legal compliance unless it has been assessed for the actual organisation, jurisdiction, and deliverable.
 
 ---
 
 ## 2. Audience and Terminology Note
 
-- **UK vs International terminology:** In the UK (including Mencap and the NHS), **"learning disability"** means a lifelong reduced ability to understand new or complex information, learn new skills, and cope independently (different from specific learning difficulties such as dyslexia). Internationally, this is commonly called **"intellectual disability"** or **"developmental disability"**.
+- **UK vs International terminology:** In the UK (including Mencap and the NHS), **"learning disability"** means a lifelong reduced ability to understand new or complex information, learn new skills, and cope independently (different from specific learning difficulties such as dyslexia). Internationally, this is commonly called **"intellectual disability"**; **"developmental disability"** is a broader term, not an exact synonym.
 - **Social Model alignment:** Consistent with the [`social-model-of-disability`](../social-model-of-disability/SKILL.MD) skill in this repository, Easy Read treats inaccessible writing and dense layout as **societal barriers** to remove — never as deficits in the reader.
-- **Universal design ("curb-cut effect"):** While Easy Read is designed specifically with and for people with a learning disability, it also directly helps:
+- **Universal design ("curb-cut effect"):** While Easy Read is designed specifically with and for people with a learning disability, it may also help other readers; preferences and needs vary, including among:
   - Autistic people and people with ADHD or sensory/processing fatigue
   - People with aphasia, stroke recovery, acquired brain injury, or dementia
   - People with lower literacy or reading difficulties
@@ -48,13 +39,13 @@ This skill replicates that exact **outcome and safeguard model** inside portable
 | Feature | Plain English | Easy Read |
 |---|---|---|
 | **Primary audience** | General adult public | People with a learning disability (and others needing high-clarity support) |
-| **Sentence length** | Typically 15–20 words | **8–15 words**, strictly **one idea per sentence** |
+| **Sentence length** | Clear, concise sentences | Usually under 15 words, no minimum; keep meaningful conditions connected |
 | **Line layout** | Standard paragraphs | **One sentence per line**; 1–3 sentences per visual chunk |
-| **Images** | Optional | **Required** beside every text block on the **left** |
+| **Images** | Optional | Supporting images where useful; normally left of text in wide layouts |
 | **Contractions** | Often allowed (*don't*, *you'll*) | **Avoided** (*do not*, *you will*) |
-| **Numbers** | Words for 1–9 often used | **Digits always** (`1`, `5`, `12`) |
-| **Times & dates** | 24h or 12h; `14/05/26` common | **12-hour clock** (`2:30 in the afternoon`); full dates (`Monday 14 May 2026`) |
-| **Typography** | Standard body sizes (11–12pt) | **14pt–16pt minimum** sans-serif, left-aligned, **bold** only for emphasis |
+| **Numbers** | Depends on purpose | Prefer digits; preserve important exact quantities |
+| **Times & dates** | Unambiguous dates and times | Prefer 12-hour clock with time of day; full dates (`Thursday 14 May 2026`), verifying added weekdays |
+| **Typography** | Depends on audience and medium | Start at 14–16pt or larger for print; sans-serif, left-aligned, restrained bold |
 | **Bureaucratic context** | Condensed | **Stripped out** unless needed for action or rights |
 | **Validation** | Editorial proofreading | **Human accuracy check + co-production review with people with a learning disability** |
 
@@ -62,9 +53,10 @@ This skill replicates that exact **outcome and safeguard model** inside portable
 
 ## 4. Extended Plain-Word and Phrase Replacements
 
-Use the exact same replacement every time a concept appears in a document.
+These are contextual examples, not automatic substitutions. Check what the term means in the source before choosing a replacement. Use the same term for the same concept consistently; different meanings may need different words. Preserve qualifications and explain essential technical terms instead of replacing them inaccurately.
 
 ### Everyday & Administrative Terms
+
 | Complex Word / Phrase | Easy Read Replacement |
 |---|---|
 | Acknowledge receipt | Tell us you got this letter |
@@ -77,7 +69,7 @@ Use the exact same replacement every time a concept appears in a document.
 | Comply with | Follow / obey |
 | Concerning / regarding | About |
 | Consequences | What will happen |
-| Consult / consultation | Ask people what they think |
+| Consult / consultation | Public consultation: ask people what they think. Medical consultation: a meeting with a doctor or other health professional |
 | Correspondence | Letters and emails |
 | Criteria / requirements | Rules / what you need |
 | Decline / refuse | Say no |
@@ -114,6 +106,7 @@ Use the exact same replacement every time a concept appears in a document.
 | Verify | Check |
 
 ### Medical, Legal, Financial & Digital Terms
+
 | Complex Word / Phrase | Easy Read Replacement (or Bold + Explain) |
 |---|---|
 | Adverse reaction / side effects | Things that make you feel unwell (**side effects**) |
@@ -122,8 +115,8 @@ Use the exact same replacement every time a concept appears in a document.
 | Consent | Saying yes when you understand and agree (**consent**) |
 | Data protection / GDPR | Rules to keep your private information safe |
 | Direct Debit | An automatic payment from your bank account (**Direct Debit**) |
-| Discharge (from hospital) | Leaving hospital to go home |
-| Fast prior to procedure | Do not eat before your test |
+| Discharge (from hospital) | Leaving hospital; say where only if the source specifies it |
+| Fast prior to procedure | Explain the source's exact food, drink, medicine, and timing instructions; do not supply a generic fasting rule |
 | Incur a surcharge / penalty | Have to pay extra money |
 | Outpatient appointment | A hospital visit where you go home the same day |
 | Personal data | Details about you, like your name and address |
@@ -137,17 +130,18 @@ Use the exact same replacement every time a concept appears in a document.
 
 ## 5. Detailed Rules for Numbers, Dates, Times, Money, and Locations
 
-- **Numbers:** Always write digits (`3`, `14`, `200`). Never write *three* or *fourteen*. Avoid Roman numerals (*Chapter IV* → `Part 4`).
-- **Percentages and statistics:** Replace `75%` with `3 out of 4 people` or `most people`. Replace `12%` with `about 1 in 10 people` or `a few people`. Keep percentages only if an exact statutory/financial rate is legally required (and explain what it means in real money, e.g., `£5 extra for every £100 you owe`).
-- **Large numbers:** Avoid vague millions where possible; explain scale in concrete terms (`a lot of money`, `many people`). When an exact figure matters (such as a grant or fine), keep the digit clear (`£150`).
-- **Dates:** Write `[Weekday] [Day] [Month] [Year]`, e.g., `Tuesday 3 November 2026`. Never use numeric slashes (`03/11/26` — ambiguous between UK and US formats) and never use ordinals (`3rd`).
-- **Times:** Always use the **12-hour clock** plus time-of-day words:
+- **Numbers:** Prefer digits (`3`, `14`, `200`). Preserve identifiers and labels readers must recognise, even when they follow another convention.
+- **Percentages and statistics:** Preserve exact important figures, including medical risks and research findings. Explain `12%` as `12 out of 100 people` when the source describes people. Explain `75%` as `3 out of 4` when that is an exact equivalent. Preserve the population, period, denominator, and uncertainty; do not replace precise information with “most” or “a few”. Retain exact rates and explain them in context.
+- **Large numbers:** Keep important exact amounts. Explain scale if useful without replacing the source quantity with vague wording.
+- **Dates:** Prefer `[Day] [Month] [Year]`, with a verified weekday where helpful, e.g., `Tuesday 3 November 2026`. Avoid ambiguous numeric dates and unnecessary ordinals. Flag a conflicting weekday/date for confirmation; do not silently choose one.
+- **Times:** Prefer the **12-hour clock** plus time-of-day words, adapting to reader preferences or operational needs:
   - `9:00 in the morning` (not `09:00`)
   - `12:30 in the afternoon` (not `12:30` alone or `noonish`)
   - `4:15 in the afternoon` (not `16:15`)
   - `7:30 in the evening` (not `19:30`)
   - `12:00 at night (midnight)` and `12:00 in the day (midday)` to avoid confusion.
-- **Money:** Write exact sums clearly (`£25`, `£12.50`, `50p`). Explain whether a payment is one-off, weekly, or monthly.
+- **Money:** Write exact sums clearly (`£25`, `£12.50`, `50p`). Explain payment frequency only when supported by the source.
+- **Deadlines and calculations:** Keep exact notice periods and conditions. Do not replace `48 hours before the appointment` with `2 days before` alone. Check arithmetic and label derived times or dates in the editor notes. Seek confirmation for clinical cutoffs and unclear legal counting conventions.
 - **Locations and directions:** Avoid abstract compass directions or complex maps. Use recognisable landmarks, room numbers, floor levels, bus/train stop names, and clear instructions (such as *"Go to the main reception desk. Tell the receptionist your name."*).
 
 ---
@@ -155,14 +149,16 @@ Use the exact same replacement every time a concept appears in a document.
 ## 6. Imagery and Symbol Specification
 
 ### Core Rules
+
 1. **One concept per image:** Each image must match the specific meaning of its adjacent text block.
-2. **Consistent reuse:** Once `IMG-04` is assigned to "Calendar / Date", reuse `IMG-04` every time a date block appears in the same document.
+2. **Consistent reuse:** Reuse an asset ID for the same meaning. If a calendar depicts a specific date, use a different asset when the date changes; visual accuracy takes priority over generic reuse.
 3. **Adult and respectful:** Avoid cartoonish stick figures or primary-school aesthetics. Use **Photosymbols** (real-world actors/objects on clean white cutouts), clean real-world photographs, or clear, realistic single-concept illustrations.
 4. **Inclusive representation:** Reflect real diversity across age, race, ethnicity, gender, body types, and visible disabilities without stereotyping.
-5. **No text inside images:** Never embed text, speech bubbles, labels, or watermarks inside the image itself. Text belongs in the right-hand text column so screen readers and translation tools can access it and contrast stays high.
-6. **Avoid:** Abstract metaphors (lightbulbs for "ideas", scales for "justice" without context), busy backgrounds, pie charts, line graphs, and red/green-only meaning without shape cues.
+5. **Keep essential text accessible:** Avoid generated lettering and text overlays. Real documents, screenshots, clocks, and charts may contain necessary labels or numbers; verify them and provide the information in accessible text too. Do not ask for a numbered clock or dated calendar while forbidding all numbers in that asset.
+6. **Avoid:** Unexplained abstract metaphors, busy backgrounds, and red/green-only meaning without shape cues. Simple charts can help when clearly explained; test whether they improve understanding.
 
 ### Standard Reusable Symbol Bank (Starter IDs)
+
 Assign and reuse IDs consistently across a document:
 
 | Suggested Concept | Photosymbols / Search Keywords | Typical Usage |
@@ -181,18 +177,20 @@ Assign and reuse IDs consistently across a document:
 | Home / Housing | `house`, `front door`, `keys` | Tenancy, home visits |
 
 ### Image-Generation Art-Direction Formula (When Generating Assets)
+
 When an image-generation tool is available and requested by the user, build each prompt with this formula:
 > `Clean editorial photograph [or clear realistic illustration] of [concrete subject and action, e.g. "an adult woman smiling while holding a paper appointment letter"], [inclusive natural appearance], centered, plain solid off-white background (#FFFDF5), soft even lighting, uncluttered, adult and respectful tone, no text, no words, no numbers, no logos, no watermarks.`
 
 ### Alt Text Rules
-- Write 5–15 words describing what is **actually visible** in the image (e.g., `"A clock showing 2:30 in the afternoon."` or `"A doctor talking with an adult patient."`).
-- Do not repeat the entire adjacent paragraph in `alt` text.
+
+- Describe the image's purpose in context concisely; do not enforce a word count or describe details that are not visible. An analogue clock can show `2:30`, but cannot establish “in the afternoon”.
+- Use `alt=""` for non-interactive images that add no information beyond adjacent text. Use meaningful alternatives for informative images and functional labels for image controls. See [W3C image guidance](https://www.w3.org/WAI/tutorials/images/decorative/).
 
 ---
 
 ## 7. HTML/CSS Print-Ready and Accessible Template
 
-Use this self-contained template when generating HTML / printable Easy Read documents. It uses semantic HTML5 and CSS Grid (rather than HTML `<table>` for page layout) so screen readers read `image -> text` naturally, supports high contrast, enforces left alignment and no hyphenation, and prints cleanly on matte A4 paper.
+Use this template as a starting point designed to support WCAG 2.2 AA. Semantic HTML and DOM order determine the reading sequence; CSS Grid alone does not make a document accessible. Adapt placeholders, supply actual assets, and test the completed output before claiming conformance. Check keyboard access, focus, contrast, headings, alternatives, resizing, text spacing, long strings, and reflow at 320 CSS pixels. Inspect rendered print/PDF pages for clipping, pairing, breaks, and page numbers. Paper finish is a production choice, not something HTML enforces. Use labelled inputs for digital forms; `.write-box` below is for print only.
 
 ```html
 <!doctype html>
@@ -233,6 +231,7 @@ Use this self-contained template when generating HTML / printable Easy Read docu
       hyphens: none;
       -webkit-hyphens: none;
       word-break: normal;
+      overflow-wrap: anywhere;
     }
 
     main {
@@ -309,7 +308,7 @@ Use this self-contained template when generating HTML / printable Easy Read docu
 
     .er-row {
       display: grid;
-      grid-template-columns: 11rem 1fr;
+      grid-template-columns: 11rem minmax(0, 1fr);
       gap: 1.5rem;
       align-items: start;
       background: var(--surface);
@@ -347,6 +346,11 @@ Use this self-contained template when generating HTML / printable Easy Read docu
       margin-bottom: 0;
     }
 
+    .er-words {
+      min-width: 0;
+    }
+
+    /* Print-only writing area; use a labelled input or textarea for digital forms. */
     .write-box {
       display: block;
       width: 100%;
@@ -452,7 +456,7 @@ Use this self-contained template when generating HTML / printable Easy Read docu
 
 ## 8. Co-Production and User-Testing Protocol
 
-Consistent with Mencap's Golden Rule and the Mencap & Google DeepMind Easy Read Co-Creator safeguards, **no AI-generated Easy Read document is finished until it passes human and lived-experience checks**:
+For publication work, **retain draft status until factual accuracy and understanding have been checked by people**. Record who reviewed it, what changed, and any unresolved issues:
 
 1. **Expert factual check (Accuracy):**
    - A subject-matter expert compares the Easy Read draft side by side against the source document.
@@ -460,7 +464,7 @@ Consistent with Mencap's Golden Rule and the Mencap & Google DeepMind Easy Read 
    - Resolve any `[Add ...]` placeholders and confirm no vital caveats were lost when fluff was removed.
 
 2. **Co-production testing with people with a learning disability:**
-    - Involve **3 to 5 people with a learning disability** (or a local self-advocacy / Mencap / RIX co-production group). Value and pay people fairly for their expertise and time.
+    - Involve intended readers with a learning disability, including a relevant self-advocacy or co-production group where useful. Choose participation appropriate to the document and readers; a fixed headcount does not guarantee understanding. Value and pay people fairly for their expertise and time.
    - Provide the draft in an accessible format (large matte print or clean digital view; offer someone to read aloud if helpful, without steering answers).
    - Ask **concrete comprehension questions** rather than *"Is this easy?"* (people often say "yes" to be polite):
      - *"What is this letter asking you to do?"*
@@ -469,5 +473,62 @@ Consistent with Mencap's Golden Rule and the Mencap & Google DeepMind Easy Read 
      - *"Show me any picture or word that felt confusing or did not match."*
 
 3. **Iterate and sign off:**
-   - Replace any word, sentence, or picture that caused hesitation, confusion, or discomfort.
+   - Investigate hesitation, confusion, or discomfort and revise the relevant wording, image, or layout. Retest meaningful changes, especially safety instructions and reader actions.
    - Only remove the **Draft** banner once both factual accuracy and co-production checks pass.
+
+---
+
+## 9. Output Templates
+
+Use only the sections the task needs. The reader draft and editorial material should be separate files or clearly separated sections. A placeholder is a request for an asset, not a completed illustration.
+
+### Reader draft
+
+```markdown
+> Draft. This version needs people to check it.
+
+# [Clear title]
+
+## [What the reader needs to know or do]
+
+[Picture to add: a concrete description, or insert the actual image here.]
+
+[Short sentence.]
+
+[Related sentence, keeping any condition clear.]
+```
+
+Add a glossary, contents, and contact details only when useful. With actual images, write context-appropriate alt text in the image markup. Do not print production IDs or generation prompts in the reader draft.
+
+### Production pack (when needed)
+
+```markdown
+# Production notes — for editors
+
+## Image briefs and vocabulary
+
+- IMG-01: [Concept and matching reader section/block.]
+  - Keywords: [Search terms.]
+  - Brief: [Subject, action, background, and any verified labels needed.]
+  - Alternative text: [Purpose in context, or empty alt with reason.]
+  - Asset status: [Missing, sourced with licence, generated and inspected.]
+- Vocabulary: [Essential term and the explanation used consistently.]
+
+## Accuracy and omissions
+
+| Source statement/location | Rewritten section/block | Check or unresolved issue |
+|---|---|---|
+| [Important fact or condition] | [Where the reader can find it] | [Compared, derived, or needs confirmation] |
+
+- Missing details: [Placeholders or conflicts to resolve.]
+- Significant omissions or explanations added: [What changed and why.]
+
+## Review and production checks
+
+- Factual review: [Pending, or reviewer and outcome.]
+- Reader testing: [Pending, or participants, findings, and revisions.]
+- Layout/accessibility: [Checks actually performed and remaining work.]
+- Ask: [Concrete question about what to do, when, or what a choice means.]
+```
+
+For a short, low-stakes notice, one brief editor note may cover image status and pending review. Do not imply that a checklist, model self-audit, or fixed participant count establishes understanding or accessibility conformance.

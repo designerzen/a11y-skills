@@ -1,216 +1,86 @@
 ---
 name: make-easy-to-read
-description: Convert any text, document, web page, letter, policy, or instructions into accessible Easy Read format following Mencap, Google DeepMind Easy Read Co-Creator, Inclusion Europe, and UK Government standards. Use when asked to make content easy to read, create an Easy Read version, simplify complex documents for people with learning disabilities, or audit an Easy Read draft.
+description: Create or review Easy Read information for people with a learning disability, using clear language, supporting images, and human review. Use for explicit Easy Read requests or when this audience is specified. General requests for clearer writing may need plain language instead.
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Make Easy to Read
 
-Convert any complex text, letter, policy, web page, form, or set of instructions into accessible **Easy Read** format.
+Create respectful Easy Read drafts with and for people with a learning disability (often called an intellectual disability internationally). Remove barriers in the writing and layout while preserving dignity, choices, and agency. Other readers may benefit too; use the intended reader's preferences rather than assuming everyone needs the same format.
 
-This skill aligns with **Mencap's Easy Read standards** (*Make it Clear* and *Am I making myself clear?*, <https://www.mencap.org.uk/easy-read>), **Inclusion Europe's *Information for All***, **UK Government / NHS Accessible Information** guidance, and the **Mencap & Google DeepMind Easy Read Co-Creator** workflow: AI produces a structured, high-accuracy Easy Read draft with paired visual briefs in minutes, while human subject-matter experts and people with a learning disability review, test, and approve the final document.
+## Essential principles
 
-For extended word tables, the full HTML/CSS print-ready template, visual art-direction rules, and the co-production testing protocol, see [REFERENCE.md](./REFERENCE.md). For worked end-to-end conversions, see [EXAMPLES.md](./EXAMPLES.md).
+- **Meaning comes first.** Preserve facts, conditions, uncertainty, choices, rights, and consequences. Writing and layout preferences must never change their meaning. Explain important numbers rather than removing or rounding them.
+- **Do not invent details.** Flag missing or conflicting information. Use clearly marked placeholders only where needed to complete a draft; record them for the editor. Do not add clinical, legal, or product instructions from assumptions.
+- **Write respectfully.** Use direct, concrete language appropriate to the reader's age, without childish phrasing, stereotypes, metaphors, or unnecessary bureaucracy.
+- **Keep generated work visibly a draft.** State that factual accuracy and understanding need human review. Do not claim expert approval or co-production has happened unless there is evidence. High-stakes documents need an appropriate expert check before publication, as well as testing with intended readers.
+- **Guidance is contextual.** This skill draws on Mencap and Inclusion Europe guidance. Its sentence-length targets, visual defaults, and production choices are house style, not universal legal or accessibility requirements. See [sources and scope](./REFERENCE.md#1-origins-standards-and-co-creator-alignment).
 
-## Audience and Core Principles
+## Choose the deliverable
 
-- **Primary audience:** Adults and young people with a learning disability (referred to internationally as an intellectual disability).
-- **Who else benefits:** People with cognitive or memory impairments, autistic and neurodivergent readers, people with acquired brain injury or dementia, readers with lower literacy, people reading in an additional language (ESOL/EAL), and anyone under stress or in crisis.
-- **Adult and respectful tone:** Write for adults with lived experience, never like a children's book. Keep dignity, agency, and clear choices intact.
-- **Social Model alignment:** Inaccessible, jargon-heavy documents create the barrier — not the reader's impairment. Easy Read removes that barrier.
-- **Easy Read is not just Plain English:** Plain English shortens sentences and removes jargon. Easy Read goes further by stripping out non-essential bureaucracy, putting **one idea per sentence**, pairing **every text block with a literal supporting image on the left**, enforcing strict formatting (no contractions, no 24-hour times, digits for numbers, large left-aligned sans-serif text), and requiring **co-production review**.
-- **Human-in-the-loop safeguard:** Treat every generated Easy Read output as a **Draft for Human Review & Co-Production**. Never fabricate missing facts, dates, contacts, or medical/legal advice, and never publish high-stakes documents without expert accuracy checks and testing with people with a learning disability.
+Respect the user's requested format and scope.
 
-## When to Use This Skill
+- **Reader draft (default):** Easy Read text with actual supporting images when available, or clearly identified image placeholders. Keep image IDs, prompts, and editorial notes outside the reader's text. In Markdown, prefer stacked image-and-text blocks over layout tables.
+- **Production pack:** When requested or useful for preparing a complete document, provide the reader draft plus a separate image brief list, vocabulary key, accuracy log, and review questions. Scale this material to the task; a short notice may need only a brief editor note.
+- **HTML or print:** Use the [HTML/CSS template](./REFERENCE.md#7-htmlcss-print-ready-and-accessible-template) as a starting point designed to support WCAG 2.2 AA. Check the completed output; the template does not establish conformance. For a requested document or PDF, produce and inspect that format rather than delivering HTML alone.
+- **Audit:** Compare the draft with its source when available. Report changed meaning and missing facts before readability and layout issues. Without the source, clearly limit claims about factual accuracy. Rewrite only within the requested scope.
+- **Long documents:** Establish a section map and shared vocabulary/image key. If scope is already clear, proceed section by section. Clarify only consequential gaps in audience or scope.
 
-- Converting appointment letters, hospital letters, discharge summaries, or health advice
-- Converting council notices, utility bills, benefit letters, housing or tenancy documents, and consent forms
-- Converting organisational policies, privacy notices, terms of use, reports, articles, or web pages
-- Writing step-by-step instructions, event guides, or community notices in Easy Read
-- Auditing and fixing an existing Easy Read draft that feels dense, abstract, or inconsistent
+Read the [output templates](./REFERENCE.md#9-output-templates) for production-pack structure. Read [EXAMPLES.md](./EXAMPLES.md) when worked conversions or behavioral checks would help.
 
-## Output Modes
+## Conversion workflow
 
-Choose the mode that matches the user's request:
+### 1. Understand the reader and protect the source meaning
 
-1. **Default — Markdown Easy Read Co-Creation Package:** Produces the complete structured Easy Read draft (`Picture | Words` layout), **What these words mean** (Hard Words), **Who to contact**, **Visual & Symbol Consistency Key**, and **Co-Production & Human Review Pack**.
-2. **HTML / Print-Ready Mode:** When the user asks for an HTML page, printable document, PDF-ready layout, or styled output, wrap the Easy Read content in the semantic, WCAG 2.2 AA/AAA accessible HTML5 + CSS template in [REFERENCE.md](./REFERENCE.md#htmlcss-print-ready-and-accessible-template) (CSS Grid two-column `Picture | Words` layout, 16pt sans-serif, `@media print` page-break rules, high contrast).
-3. **Audit & Rewrite Mode:** When given an existing Easy Read draft, audit it line by line against Steps 3–5 below, list concrete rule violations, and provide a corrected Easy Read rewrite.
-4. **Long Document Mode:** For very long inputs (such as multi-chapter reports or full policies), first propose a short section map and agree on scope before converting section by section while preserving a single shared Vocabulary & Symbol Consistency Key.
+Identify who the document is for and what they need to understand or do. Use audience, language, and format preferences already supplied.
 
----
+Extract important facts: dates, times, locations, amounts, measurements, doses, deadlines, eligibility, rights, choices, exceptions, and consequences. Preserve distinctions such as **must**, **may**, and **can**, and who each condition applies to.
 
-## 6-Step Conversion Workflow
+For high-stakes or complex sources, maintain a compact source-to-draft check: source statement or location, rewritten block, and unresolved issue. Do not describe a fact as preserved until the two have been compared. Record significant omissions and new explanatory material for review.
 
-Follow these steps in order whenever converting content into Easy Read.
+Verify added weekdays and time/date calculations. If a weekday conflicts with its date, flag the conflict instead of silently choosing one. Preserve precise notice periods such as 48 hours; “2 days before” alone can lose the time boundary. Label calculated cutoffs as derived and obtain expert confirmation where needed. Do not calculate legal deadlines from an unclear counting convention.
 
-### Step 1: Understand Audience, Goal, and High-Stakes Facts
+### 2. Organise around what the reader needs
 
-1. Identify **who** the document is for and **what they need to know or do** after reading it.
-2. Extract all **safety-critical and high-stakes facts** that must stay 100% accurate:
-   - Medical instructions (fasting, stopping or taking medication, symptoms requiring urgent care)
-   - Dates, days of the week, times, locations, and deadlines
-   - Money amounts, fees, penalties, and payment methods
-   - Legal rights, consent choices, appeal rights, and consequences of inaction
-3. **Never guess or invent missing details.** If the source omits an essential contact number, address, date, or time, insert a clear placeholder such as `[Add clinic phone number]` and log it in the **Accuracy & Omissions Log**.
+Start with a clear title and a short explanation of the document. Put urgent actions and deadlines near the start. Organise the rest in chronological or task order.
 
-### Step 2: Strip Fluff and Organise Logically
+Remove repetition and background material only after checking that it does not affect rights, conditions, or decisions. Keep reference codes the reader needs to quote. Add contents, a glossary, and contact details only when useful and supported by the source. Do not manufacture a contact section for a self-contained notice.
 
-Do **not** translate bureaucratic paragraphs sentence by sentence. Rebuild the document around the reader's needs:
+### 3. Write clear Easy Read language
 
-1. Remove legal preambles, internal reference codes (unless the reader must quote one), repetitive caveats, and background policy narrative the reader does not need to act.
-2. Put information in the order the reader needs it:
-   - **Document Title** + short **"What this is about"** opening
-   - **Contents** (include for documents with 4 or more sections or over 4 pages)
-   - **Main sections** in logical chronological or task order (what it is, what you need to do, step-by-step actions, what happens next)
-   - **What these words mean** (Hard Words glossary, if any bold specialist terms were kept)
-   - **Who to contact** / **Where to get help** (phone, email, address, hours, support options)
-3. Put the most important action or deadline **near the start**, never buried at the bottom.
+- Use short sentences, usually under 15 words, with one main idea. There is no minimum length. Keep a condition or reason with its action when this makes the meaning clearer; do not split mechanically at “and”, “but”, or “because”.
+- Start each sentence on a new line, or use a separate paragraph in HTML. Aim for 1–3 short sentences per visual block. Split longer blocks at meaningful boundaries.
+- Use everyday, concrete words. Treat [word replacements](./REFERENCE.md#4-extended-plain-word-and-phrase-replacements) as contextual examples, not automatic substitutions. Use the same term for the same concept throughout.
+- Address the reader as **you**. Use **we** only when the organisation speaking is clear. Prefer active voice and positive instructions, while keeping necessary warnings and prohibitions explicit.
+- Prefer full forms such as **do not** and **you will**. Avoid unfamiliar abbreviations. Keep familiar or necessary names and acronyms where helpful, explaining them on first use when needed.
+- Keep essential specialist terms in bold on first use and explain them nearby. Add a glossary when readers need to find definitions again; avoid unnecessary duplication in short texts.
+- Prefer digits and unambiguous dates such as **Thursday 14 May 2026**. Prefer 12-hour times with words such as **2:30 in the afternoon**, unless the audience or task needs another format. Keep original identifiers, interface labels, and other strings readers must recognise.
+- Preserve important exact quantities, including medical risks, research results, decimals, and fractions. For example, **12%** can be explained as **12 out of 100 people** when that denominator matches the source. Do not replace it with “a few people”.
+- Use simple punctuation and short lists. Avoid vague references, unexplained footnotes, and unnecessarily complex sentence structures.
 
-### Step 3: Write Strictly in Easy Read Language
+### 4. Choose images that support understanding
 
-Apply every rule below to every sentence in the Easy Read output:
+Pair blocks with concrete, relevant images where they help explain the meaning. Prefer pictures on the left and text on the right in wider layouts; stack them in a consistent order on narrow screens. Avoid filler images merely to fill a quota.
 
-- **One idea per sentence:** Target **8 to 15 words** per sentence. If a sentence has `and`, `but`, `because`, `however`, `which`, or multiple commas, split it into separate sentences.
-- **One sentence per line:** Start each new sentence on a new line. Keep each visual text block to **1 to 3 short sentences** (about 35–40 words maximum per block).
-- **Everyday, concrete words:** Replace formal, medical, financial, or legal jargon with everyday words (see the replacement table in [REFERENCE.md](./REFERENCE.md#extended-plain-word-and-phrase-replacements)).
-- **Use the exact same word every time:** Never swap words for stylistic variety. If you call it a **letter**, call it **letter** throughout — never switch to *correspondence*, *notice*, or *form*.
-- **Active voice and direct address:** Address the reader as **you** and the organisation as **we** (or name the organisation clearly). Say *"You must bring your letter"* instead of *"The letter must be brought by patients"*.
-- **Positive, literal phrasing:** Prefer saying what to do rather than stacked negatives. Avoid metaphors, idioms, sarcasm, and figurative expressions (no *"keep an eye on"*, *"in the loop"*, *"peace of mind"*).
-- **No contractions or abbreviations:**
-  - Write **do not**, **cannot**, **will not**, **you will**, **it is** — never *don't*, *can't*, *won't*, *you'll*, *it's*.
-  - Write **for example**, **that means**, **and more** — never *e.g.*, *i.e.*, *etc.*, or *approx.*.
-  - Avoid acronyms unless they are much better known than the full name (such as **NHS**, **UK**, **GP**). If you must use an acronym, write it out in full and explain it the first time.
-- **Handle essential Hard Words clearly:** If a real-world word cannot be avoided (such as **consent**, **advocate**, **blood test**, **Direct Debit**), put it in **bold** on first use, explain it immediately in the next sentence in plain words, and include it in **What these words mean**.
-- **Numbers, dates, times, and amounts:**
-  - Always use **digits** for numbers (`5`, `12`, `30`), never words (*five*, *twelve*).
-  - Avoid percentages, fractions, decimals, and Roman numerals where possible. Use concrete comparisons like `3 out of 4 people`, `most people`, or `a few people`. Keep exact figures only when legally or financially required (such as `£45` or `£12.50`).
-  - Write full dates with the day of the week: `Monday 14 May 2026`. Never write `14/05/2026` or ordinals like `14th`.
-  - Always use the **12-hour clock** with the time of day: `2:30 in the afternoon`, `9:15 in the morning`. Never write `14:30` or `09:15 hrs`.
-- **Simple punctuation only:**
-  - Use full stops and question marks.
-  - Avoid semicolons (`;`), em-dashes (`—`), slashes (`and/or`), nested brackets, ellipses (`...`), and footnotes.
-  - Use bullet points for lists of 3 or more items, with one short idea per bullet.
-  - Avoid vague references (*"see above"*, *"the former"*, *"this"* without a noun). Repeat the noun so every sentence makes sense on its own.
+Use respectful photography or clear illustrations suited to the reader's age and preferences. Reuse the same asset for the same meaning, without forcing one generic image onto different concepts. A simple chart or table is acceptable when it explains the information better and is clearly labelled and explained.
 
-### Step 4: Pair Every Text Block with Supporting Visuals
+In the production pack, record an image ID, search keywords, visual brief, and intended alternative text. Use licensed assets appropriately. If images are absent, say that placeholders are not completed image support. Generate images only when requested and tools are available; see [imagery guidance](./REFERENCE.md#6-imagery-and-symbol-specification).
 
-Easy Read relies on **paired meaning**: every text chunk sits beside an image that directly illustrates its main idea.
+For digital output, write alt text according to the image's purpose and context. Use `alt=""` if the image adds no information beyond adjacent text and is not interactive. Do not infer invisible details such as morning or afternoon from an analogue clock.
 
-- **Position:** Place the picture on the **left** and the matching text on the **right**.
-- **Literal and concrete:** Show the real person, object, or action described in that block. Never use decorative filler art, abstract icons, complex charts, or confusing road maps.
-- **Adult, inclusive, respectful style:** Specify **Photosymbols-style** imagery or clear, uncluttered real-world photographs on a plain light background. Include diverse ages, ethnicities, genders, and visible disabilities naturally. Never use childish cartoons, clip-art mascots, or text overlaid on top of images.
-- **Reuse symbols consistently:** Assign a reusable ID (`IMG-01`, `IMG-02`, ...) to every image and **reuse the exact same ID** every time the same concept appears (for example, the same calendar image for dates, the same phone image for calling).
-- **For every image block, specify:**
-  1. `Image ID` (e.g., `IMG-01`)
-  2. `Photosymbols / Search Keywords` (short keywords for Mencap/Photosymbols or photo libraries)
-  3. `Visual Brief / Generation Prompt` (concrete subject, action, expression, plain white/cream background, no text in image)
-  4. `Alt Text` (concise screen-reader description of what the image shows)
-- If the user asks you to generate actual images and an image-generation tool is available in the session, follow the Easy Read art-direction formula in [REFERENCE.md](./REFERENCE.md#imagery-and-symbol-specification) and keep generated images clean, adult, and text-free.
+### 5. Apply and verify the layout
 
-### Step 5: Apply Layout, Typography, Print, and Digital Accessibility Standards
+Use large, left-aligned sans-serif text, generous spacing, short blocks, and restrained bold emphasis. For print, start at 14–16pt or larger as needed, with matte paper and sufficient opacity. Treat these as practical defaults to test with readers. Prefer plain white or cream backgrounds and strong contrast; accommodate individual preferences rather than imposing a blanket colour ban.
 
-Include or apply these layout requirements (and use the HTML/CSS template in [REFERENCE.md](./REFERENCE.md#htmlcss-print-ready-and-accessible-template) when building HTML/printable output):
+For digital output, use semantic headings, descriptive links, and a meaningful DOM order. Avoid HTML tables for page layout. Allow reflow and text resizing, including long links or contact details. Label interactive form controls; print write-in boxes alone are not digital inputs.
 
-- **Font:** Clean sans-serif typeface (`Arial`, `Helvetica`, `Verdana`, `Tahoma`, or `Atkinson Hyperlegible`). Never serif or decorative fonts.
-- **Size and spacing:** Minimum **14pt** body text (**16pt** recommended), generous line spacing (`1.5` to `1.6`), and `30%` to `40%` white space on the page.
-- **Alignment:** Strictly **left-aligned** (`text-align: left`). Never justify text and never hyphenate words across line breaks.
-- **Emphasis:** Use **bold** sparingly for key words, dates, actions, or Hard Words. **Never** use *italics*, <u>underlining</u> (except for web links), or ALL CAPS.
-- **Contrast and colour:** Black or near-black text (`#111111`) on plain white (`#FFFFFF`) or soft cream (`#FFFDF5`). Never put white text on coloured backgrounds, never use green paper or green backgrounds, and never place text over images.
-- **Print standards:** A4 or A5 booklet layout, **matte or uncoated paper only** (never glossy), thick enough to prevent show-through (`100–120 gsm`), explicit **write-in boxes** instead of blank lines on forms, and clear page numbering (`Page 1 of 4`).
-- **Digital standards:** Use semantic HTML headings (`<h1>`, `<h2>`) and CSS Grid (not layout `<table>` elements for layout in HTML) so screen readers read picture-then-text cleanly, provide `alt` text on all images, and write descriptive link text (never *"click here"*).
+Inspect the actual deliverable for overflow, image/text pairing, legibility, page breaks, and missing assets. For HTML, check keyboard use, focus visibility, contrast, headings, image alternatives, text spacing, and reflow at a 320 CSS-pixel viewport or equivalent zoom. For print/PDF, inspect rendered pages and add verified page numbers where useful. Report unperformed checks instead of claiming conformance.
 
-### Step 6: Run Self-Audit and Produce the Co-Production Review Pack
+### 6. Check meaning and prepare human review
 
-Before finishing, audit every block of your Easy Read output against this check:
-- Does every sentence express only **one idea** in **8–15 words**?
-- Is every sentence on its **own line**, with **1–3 sentences** per `Picture | Words` row?
-- Are there **zero contractions**, **zero abbreviations**, **zero 24-hour times**, **zero ordinals**, and **zero unexplained Hard Words**?
-- Does every `Picture` cell reuse its `IMG-XX` ID consistently and avoid text-in-image or abstract concepts?
-- Are all high-stakes facts (dates, doses, money, deadlines, rights) preserved accurately?
+Compare the source and rewrite for each important fact, condition, choice, and consequence. Check that every reader action is supported and every missing detail is visible to the editor. Then review language, images, and layout for comprehension, rather than enforcing a word-count score.
 
-Always include the **Co-Production & Human Review Pack** at the end so human reviewers and people with a learning disability can verify and approve the draft.
-
----
-
-## Required Output Template (Default Markdown Package)
-
-Use this structure for the default Easy Read output:
-
-```markdown
-> **DRAFT — FOR HUMAN REVIEW AND CO-PRODUCTION**
-> This Easy Read draft was created with AI support. Before sharing or publishing, a subject-matter expert must check all facts, and people with a learning disability should test and approve it.
-
-# [Clear, Plain Title]
-
-## What this is about
-| Picture | Words |
-|---|---|
-| **IMG-01** — [Short label]<br>**Keywords:** [keywords]<br>**Brief:** [clear visual brief, plain background, no text]<br>**Alt text:** [concise alt text] | [Sentence 1 about what this document is.]<br>[Sentence 2 about who it is for or why it matters.] |
-
-## [Section Heading — Clear Action or Topic]
-| Picture | Words |
-|---|---|
-| **IMG-02** — [Short label]<br>**Keywords:** [keywords]<br>**Brief:** [clear visual brief]<br>**Alt text:** [concise alt text] | [One idea per sentence.]<br>[One sentence per line.] |
-
-## What these words mean
-| Picture | Words |
-|---|---|
-| **IMG-XX** — [Concept] | **[Hard word]**<br>[Simple 1–2 sentence explanation in everyday words.] |
-
-## Who to contact
-| Picture | Words |
-|---|---|
-| **IMG-XX** — [Phone / Help] | [Who to contact, phone number, opening hours in 12-hour format, email or address.] |
-
----
-
-## Visual & Symbol Consistency Key
-| Image ID | Concept | Reuse Count | Keywords | Visual Brief Summary |
-|---|---|---|---|---|
-| `IMG-01` | ... | ... | ... | ... |
-
-## Co-Production & Human Review Pack
-### 1. Accuracy & Omissions Log (For Subject-Matter Expert Review)
-- **High-stakes facts preserved:** [list critical dates, amounts, medical/legal instructions]
-- **Details simplified or omitted:** [list bureaucratic/secondary details left out and confirm whether any must be restored]
-- **Missing information to fill in:** [list any `[Add ...]` placeholders, or state `None`]
-
-### 2. Layout & Production Checklist
-- [ ] Sans-serif font at 14pt–16pt minimum, left-aligned, no hyphenation
-- [ ] Bold only for emphasis (no italics, underlining, or ALL CAPS)
-- [ ] High contrast (black text on white/cream; no green paper; matte paper if printed)
-- [ ] Real photos or Photosymbols placed on the left of each matching text block
-
-### 3. Co-Production Testing Questions (For Review with People with a Learning Disability)
-1. [Comprehension check question — e.g. "After reading this, what day and time is your appointment?"]
-2. [Action check question — e.g. "What do you need to bring with you?"]
-3. [Clarity/wording check — e.g. "Were any words or pictures confusing, unhelpful, or missing?"]
-```
-
----
-
-## Quick Dos and Don'ts
-
-### Dos
-- **Do** keep sentences to 8–15 words with one idea per sentence.
-- **Do** use an adult, respectful, direct tone (**you** and **we**).
-- **Do** reuse the exact same words and the exact same image IDs for recurring concepts.
-- **Do** put every Hard Word in **bold**, explain it simply, and list it in **What these words mean**.
-- **Do** keep all critical safety, medical, financial, and legal facts accurate and flag omissions transparently.
-
-### Don'ts
-- **Don't** talk down to readers or use childish cartoons and babyish phrasing.
-- **Don't** use contractions (*don't*, *you'll*), abbreviations (*e.g.*, *etc.*), 24-hour times, or spelled-out numbers.
-- **Don't** use italics, underlining for emphasis, ALL CAPS, justified text, or text over images.
-- **Don't** use abstract charts, metaphors, idioms, or decorative filler images.
-- **Don't** present an unreviewed AI draft as final — always include the Draft notice and Co-Production Review Pack.
-
-## Related Documents
-
-- [REFERENCE.md](./REFERENCE.md) — standards background, Easy Read vs Plain English, extended word replacement table, imagery specification, full accessible HTML/CSS print-ready template, and co-production testing protocol.
-- [EXAMPLES.md](./EXAMPLES.md) — complete worked Easy Read conversions (NHS appointment letter, council payment notice, housing/tenancy rights, digital privacy notice, and an Easy Read audit & rewrite).
-- [README.md](./README.md) — overview, before-and-after summary, and installation guide.
+Keep reader-facing text separate from editorial material. Include a proportionate accuracy/omissions note and concrete review questions where useful. Ask readers what they would do, when, and why; avoid leading questions that suggest the answer. Use the [co-production protocol](./REFERENCE.md#8-co-production-and-user-testing-protocol) for publication work. Retain draft status until factual and reader checks have actually passed.
