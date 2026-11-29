@@ -62,16 +62,19 @@ function loadWordList() {
 	const end = text.indexOf("## 5.", start);
 	if (start < 0 || end < 0) return [];
 	const entries = [];
-	for (const line of text.slice(start, end).split("\n")) {
+	const rows = text.slice(start, end).split("\n");
+	rows.forEach((line, index) => {
 		const cells = line.split("|").map((c) => c.trim());
-		if (cells.length < 4 || !cells[1] || /^-+$/.test(cells[1]) || /complex word/i.test(cells[1])) continue;
+		// A table's header row is the row directly above its |---| separator.
+		const isHeader = /^\s*\|\s*:?-{3,}/.test(rows[index + 1] || "");
+		if (cells.length < 4 || !cells[1] || /^:?-+:?$/.test(cells[1]) || isHeader) return;
 		const suggestion = cells[2].replace(/\*\*/g, "");
 		for (let term of cells[1].split("/")) {
 			term = term.replace(/\(.*?\)/g, "").trim();
 			if (term.length < 3) continue;
 			entries.push({ term, suggestion });
 		}
-	}
+	});
 	return entries;
 }
 
@@ -110,13 +113,16 @@ const RE = {
 		`\\b(${WEEKDAYS.join("|")}),?\\s+(${MONTHS.join("|")})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b`,
 		"gi",
 	),
-	abbreviation: /(?:\be\.g\.|\bi\.e\.|\betc\b\.?|\bapprox\.|\bN\.B\.|\bincl\.|\bw\/c\b|\bc\/o\b|\btel\.|\bno\.(?=\s*\d))/gi,
+	abbreviation: /(?:\be\.g\.|\bi\.e\.|\betc\b\.?|\bapprox\.|\bN\.B\.|\bincl\.|\bw\/c\b|\bc\/o\b|\btel\.|\bno\.(?=\s*\d)|\bN\/A\b|\bASAP\b|(?<=\s)(?:&amp;|&)(?=\s))/gi,
 	italicMd: /(?<![*\w\\])\*(?!\*|\s)([^*\n]*?[^*\s])\*(?![*\w])|(?<![_\w])_(?!_|\s)([^_\n]*?[^_\s])_(?![_\w])/g,
 	italicHtml: /<(?:em|i)(?:\s[^>]*)?>/gi,
 	allCaps: /\b[A-Z][A-Z'’]{1,}(?:\s+[A-Z][A-Z'’]{1,}){1,}\b/g,
 	semicolon: /;/g,
 	slash: /\b(?:and\/or|or\/and|he\/she|s\/he)\b/gi,
 	ellipsis: /\.\.\.|…/g,
+	dash: /—|\s–\s/g,
+	bracket: /\([^)]*\)/g,
+	doubleNegative: /\bnot\s+(?:un(?:usual|common|likely|reasonable|important|helpful)|in(?:frequent|significant|correct)|im(?:possible|probable))\b/gi,
 	vague: /\b(?:see (?:above|below|overleaf)|the (?:former|latter)|as (?:mentioned|stated|noted) (?:above|earlier|before|previously)|aforementioned|the above)\b/gi,
 	numberWord: /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/gi,
 	imageId: /\bIMG-\d+\b/g,
@@ -132,6 +138,9 @@ const ABBREVIATIONS = [
 	[/^approx\.$/i, "Write “about”."],
 	[/^no\.$/i, "Write “number”."],
 	[/^tel\.$/i, "Write “phone”."],
+	[/^N\/A$/i, "Write “does not apply” or “you do not need to fill this in”."],
+	[/^ASAP$/i, "Write “as soon as you can”, or the date if the source gives one."],
+	[/^&(?:amp;)?$/i, "Write “and”."],
 ];
 const abbreviationAdvice = (s) => (ABBREVIATIONS.find(([re]) => re.test(s)) || [null, "Write the words in full."])[1];
 
@@ -283,6 +292,9 @@ function checkFile(path) {
 		each(RE.semicolon, (m, c) => add(number, c, "note", "punctuation", "Split at the semicolon into 2 sentences.", ";"));
 		each(RE.slash, (m, c) => add(number, c, "note", "punctuation", "Say each option in words instead of using a slash.", m[0]));
 		each(RE.ellipsis, (m, c) => add(number, c, "note", "punctuation", "Avoid ellipses.", m[0]));
+		each(RE.dash, (m, c) => add(number, c, "note", "punctuation", "Use a full stop or a comma instead of a dash.", m[0].trim()));
+		each(RE.bracket, (m, c) => add(number, c, "note", "punctuation", "Could the words in brackets be their own sentence?", m[0].length > 40 ? `${m[0].slice(0, 37)}…` : m[0]));
+		each(RE.doubleNegative, (m, c) => add(number, c, "note", "double-negative", "Say it positively, such as “common” instead of “not unusual”.", m[0]));
 		each(RE.vague, (m, c) => add(number, c, "warn", "vague-reference", "Repeat the noun so the block makes sense on its own.", m[0]));
 		each(RE.imageId, (m, c) => add(number, c, "warn", "production-id", "Image IDs belong in the production notes, not the reader text.", m[0]));
 		each(RE.placeholder, () => placeholders++);

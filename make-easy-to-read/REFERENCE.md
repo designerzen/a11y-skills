@@ -126,6 +126,49 @@ These are contextual examples, not automatic substitutions. Check what the term 
 | Third party | Another person or company |
 | Two-factor authentication | A second check to prove it is you, like a code on your phone |
 
+### Idioms and Figures of Speech
+
+Readers may take these literally. Say what the source actually means. If the source gives a date or time, use it instead of a vague phrase.
+
+| Idiom or Figure of Speech | Literal Easy Read Wording |
+|---|---|
+| At your earliest convenience | As soon as you can, or the date the source gives |
+| Bear with us | Please wait |
+| Drop us a line | Write to us or email us |
+| Flag up | Tell us about |
+| Get back to you | Reply to you |
+| Give us a ring / give us a call | Phone us |
+| Going forward | From now on |
+| In due course | Later; give the date if the source says when |
+| In the loop | Told what is happening |
+| Keep an eye on | Check often |
+| On the same page | Agree |
+| Peace of mind | Say what the reader will know, without promising a feeling |
+| Pop in / pop along | Come to |
+| Reach out / touch base | Contact |
+| Rule of thumb | Usual rule |
+| Under the weather | Unwell |
+| Up to speed | Know what is happening |
+
+### Sentence, Punctuation, and Emphasis Patterns
+
+These are the patterns behind the rules in [SKILL.md step 3](./SKILL.md#3-write-clear-easy-read-language). Each one is a default to apply with judgement; the meaning of the source always comes first.
+
+- **One main idea per sentence.** `Bring your letter and arrive 15 minutes early because parking is limited.` becomes `Bring your letter.` / `Arrive 15 minutes early.` / `There are not many parking spaces.` Keep a condition with its action: `If the light is red, wait outside.` stays as one sentence.
+- **Active voice.** `Your form will be checked by our team.` becomes `Our team will check your form.`
+- **Positive instructions, explicit prohibitions.** `Do not forget your letter.` becomes `Bring your letter.` Keep a real prohibition as **do not**: `Do not eat after 8:30 in the morning.`
+- **No double negatives.** `It is not unusual to feel tired.` becomes `It is common to feel tired.` `You cannot come unless you are not ill.` becomes `Do not come if you are ill.`
+- **No vague references.** `Send it to the address above.` becomes `Send your form to [repeat the address].` Replace a bare `this` or `it` with the noun when a block could be read on its own: `This change means you can pay online.`
+- **Abbreviations and symbols.** `e.g.` → `for example`. `i.e.` → `that means`, or a new sentence. `etc.` → list the items. `approx.` → `about`. `&` → `and`. `N/A` → `does not apply` or `you do not need to fill this in`. `ASAP` → `as soon as you can`. `tel.` → `phone`. `no.` → `number`. Keep `%` when the source uses it, and explain it, such as `12 out of 100 people`.
+- **Semicolons.** Split into 2 sentences.
+- **Dashes used as punctuation** (`—` or `–` between words). Use a full stop or a comma. Keep dashes in ranges only when they are clear, and prefer words: `9:00 in the morning to 5:00 in the afternoon`.
+- **Brackets.** Put the information in its own sentence. Never nest brackets.
+- **Slashes.** `and/or` becomes `or` with `or both` when both are allowed. Say each option in words.
+- **Ellipses and footnotes.** Remove ellipses. Put footnote information in the text or in **What these words mean**.
+- **Emphasis.** Use **bold** sparingly for key words, dates, amounts, and actions. Do not use italics, underlining (except for links), capital letters, or colour alone to show importance.
+- **Line and page breaks.** Do not hyphenate words across lines or justify text. Do not split a sentence across a page or column. Keep a number with its unit or time words where possible, such as `£12.50` and `2:30 in the afternoon` (use a non-breaking space in HTML if needed).
+- **Lists.** Use a bulleted list for 3 or more parallel items, with one short idea per bullet. Number the steps when the order matters.
+
 ---
 
 ## 5. Detailed Rules for Numbers, Dates, Times, Money, and Locations
@@ -294,7 +337,7 @@ Use only the sections the task needs. The reader draft and editorial material sh
 [Related sentence, keeping any condition clear.]
 ```
 
-Add a glossary, contents, and contact details only when useful. With actual images, write context-appropriate alt text in the image markup. Do not print production IDs or generation prompts in the reader draft.
+A useful default order is: title, **What this is about**, the main sections in the order the reader needs them, **What these words mean**, and **Who to contact**. Add a glossary and contact details only when useful and supported by the source. Add contents when readers need to find their way, for example in a document with 4 or more sections or more than 4 pages. With actual images, write context-appropriate alt text in the image markup. Do not print production IDs or generation prompts in the reader draft.
 
 ### Production pack (when needed)
 
@@ -350,7 +393,7 @@ Examples include a diagnosis, a death, an eviction, a safeguarding concern, debt
 - Ask one question per block, written as a direct question.
 - Say which questions are optional. Do not make a question look required when it is not.
 - Show answer choices as labelled tick boxes. Add “I do not know” only if the source accepts it.
-- Leave writing space large enough for handwriting. Use labelled inputs for digital forms, with help inside the question.
+- Use write-in boxes large enough for handwriting, not blank lines. Use labelled inputs for digital forms, with help inside the question.
 - Explain what signing means before a signature box, using only what the source supports.
 - End with what to do with the finished form: where to send it, how, and by when.
 - For digital forms, explain errors in words next to the question, and let readers check and change answers before sending.

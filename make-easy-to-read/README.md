@@ -2,7 +2,7 @@
 
 An Agent Skill that converts complex documents, letters, policies, web pages, and instructions into accessible **Easy Read** format.
 
-Version **1.2** draws on [Mencap](https://www.mencap.org.uk/easy-read), [Inclusion Europe](https://inclusion-europe.eu/wp-content/uploads/2017/06/EN_Information_for_all.pdf), and relevant digital accessibility guidance. It uses AI-assisted drafting with human factual review and testing by intended readers. It is independent of the Google DeepMind Easy Read Co-Creator Tool.
+Version **1.3** draws on [Mencap](https://www.mencap.org.uk/easy-read), [Inclusion Europe](https://inclusion-europe.eu/wp-content/uploads/2017/06/EN_Information_for_all.pdf), and relevant digital accessibility guidance. It uses AI-assisted drafting with human factual review and testing by intended readers. It is independent of the Google DeepMind Easy Read Co-Creator Tool.
 
 ## What this skill does
 
@@ -38,7 +38,7 @@ Below is a short hospital letter excerpt run through the [`make-easy-to-read`](.
 
 ### After — production storyboard excerpt
 
-> **DRAFT — FOR HUMAN REVIEW AND CO-PRODUCTION**
+> Draft. This version needs people to check it.
 
 | Picture | Words |
 |---|---|
@@ -66,7 +66,7 @@ Below is a short hospital letter excerpt run through the [`make-easy-to-read`](.
 | File | Purpose |
 |---|---|
 | [`SKILL.md`](./SKILL.md) | The skill itself — scope, deliverable choices, meaning preservation, conversion workflow, final check, and special cases. |
-| [`REFERENCE.md`](./REFERENCE.md) | Extended reference — sources, Easy Read vs Plain English, 60+ word replacements, number and date rules, imagery specification, WCAG 2.2 AAA targets, co-production protocol, output templates, and special cases (difficult news, forms, consent, other languages). |
+| [`REFERENCE.md`](./REFERENCE.md) | Extended reference — sources, Easy Read vs Plain English, 60+ word replacements, idioms, sentence and punctuation patterns, number and date rules, imagery specification, WCAG 2.2 AAA targets, co-production protocol, output templates, and special cases (difficult news, forms, consent, other languages). |
 | [`EXAMPLES.md`](./EXAMPLES.md) | Complete end-to-end Easy Read examples (hospital letter, council bill, housing notice, privacy notice, and draft audit) and behavioural checks. |
 | [`templates/easy-read.html`](./templates/easy-read.html) | Lean HTML/print document starter built to meet the AAA criteria a static document controls. |
 | [`templates/easy-read-form.html`](./templates/easy-read-form.html) | Dedicated HTML/print form starter with accessible choice targets, error summary, and print-safe fields. |

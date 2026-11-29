@@ -1,5 +1,26 @@
 # Changelog — make-easy-to-read
 
+## 1.3
+
+Finishes the three fixes 1.2 started for the parts of 1.1 that went too far: lost concrete guidance, examples that broke the skill's own rules, and a narrow trigger description.
+
+### Added
+
+- REFERENCE.md section 4: an idioms table with literal replacements, and sentence, punctuation, and emphasis patterns with before and after examples (active voice, double negatives, vague references, abbreviations and symbols, dashes, brackets, slashes, footnotes, emphasis, line and page breaks, lists).
+- SKILL.md: concrete rules restored from 1.0 as defaults: no dashes used as punctuation or brackets, no italics, underlining, or capitals for emphasis, no double negatives, no text over pictures, no justified or hyphenated text, example fonts, write-in boxes on forms, a default section order, and when to add contents.
+- Lint script: notes for dashes, brackets, and double negatives; warnings for “N/A”, “ASAP”, and “&”; idioms from the new table. Table header rows are no longer read as terms.
+- 2 evals and behavioural checks: idioms made literal, and a casual trigger phrase.
+
+### Changed
+
+- The description adds the trigger phrases people use (“Easy Read translation”, “make this easy to read”, “simplify for people with learning disabilities”, Mencap or Inclusion Europe style) and the document types the skill covers.
+
+### Fixed in the examples
+
+- The housing notice used “they” for the electrician and switched from “Oakfield Lettings” to “us” mid-section; it now names both. The £60 condition now reads as one missed-visit condition.
+- The Council Tax contact block now says “our Revenues and Benefits Team”, matching “we” elsewhere.
+- The README storyboard used the 1.0 capitalised draft banner; it now uses the current draft notice.
+
 ## 1.2
 
 Keeps the meaning-first approach of 1.1, restores useful concrete guidance that 1.1 removed, and fixes examples that contradicted the skill's own rules.

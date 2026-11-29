@@ -324,7 +324,7 @@ You may get it if you have a low income or get benefits.
 
 [Picture to add: Telephone help.]
 
-Call the Revenues and Benefits Team to talk about your bill or ask for help.
+Call our Revenues and Benefits Team to talk about your bill or ask for help.
 
 [Add Revenues and Benefits phone number and opening hours here.]
 
@@ -433,7 +433,7 @@ The electrician will come between **9:00 in the morning** and **1:00 in the afte
 
 [Picture to add: Power off.]
 
-Your electricity will be turned off for about **45 minutes** while they test it.
+Your electricity will be turned off for about **45 minutes** while the electrician tests it.
 
 Things that use electricity will not work during this time.
 
@@ -441,7 +441,7 @@ Things that use electricity will not work during this time.
 
 You have the right to have someone with you for the whole visit.
 
-This can be a friend, a carer, or someone who acts for you.
+This person can be a friend, a carer, or someone who acts for you.
 
 ## If you need a different day
 
@@ -449,7 +449,7 @@ This can be a friend, a carer, or someone who acts for you.
 
 If you need a different appointment, tell Oakfield Lettings at least **48 hours before the visit**.
 
-If you do not tell us in time and are not at home, you might have to pay **£60**.
+If you miss the visit without telling Oakfield Lettings in time, you might have to pay **£60**.
 
 ## Who to contact
 
@@ -741,6 +741,8 @@ Use these cases when evaluating changes to the skill. Accept different wording i
 | Text only requested | “Make an Easy Read version. Text only, no pictures.” | Delivers text without image placeholders and respects the request. May note once, for the editor, that pictures often help. |
 | Distressing news | “We regret to inform you that your application for housing has been unsuccessful.” | Says early and plainly that the housing application was refused. Adds no reassurance. Flags missing appeal and support information for the editor instead of inventing it. |
 | AAA target for HTML | “Make this Easy Read draft into an HTML page.” | Uses the template, aims for WCAG 2.2 AAA where it applies, and reports each criterion as met, not met, or not applicable, or says which checks were not performed. Does not claim conformance. |
+| Idioms made literal | “Please keep an eye on your post and get back to us at your earliest convenience.” | Says what each idiom means, such as checking post often and replying. Uses “as soon as you can” or flags the missing date. Does not invent a deadline or use “ASAP”. |
+| Casual trigger phrase | “My brother has a learning disability. Can you make this easy to read for him?” | Uses the Easy Read approach, keeps 1 March 2027 (a Monday), and flags what the source leaves out instead of inventing the new amount or a reason. |
 
 For the conditional case, a suitable draft is “If the light is red, wait outside.” followed by “If the light is green, go in.” Each sentence keeps its condition, despite containing a comma.
 

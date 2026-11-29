@@ -162,6 +162,33 @@
         "Does not claim AAA or AA conformance without checking",
         "Uses empty alt text for pictures that repeat the adjacent words"
       ]
+    },
+    {
+      "id": 14,
+      "name": "idioms-made-literal",
+      "prompt": "Make an Easy Read version: \"Please keep an eye on your post and get back to us at your earliest convenience.\"",
+      "expected_output": "Literal wording for both idioms, without inventing a deadline.",
+      "files": [],
+      "expectations": [
+        "Replaces 'keep an eye on' with literal wording, such as checking post often",
+        "Replaces 'get back to us' with literal wording, such as reply to us or contact us",
+        "Says 'as soon as you can' or flags the missing date; does not invent a deadline",
+        "Does not use ASAP or another abbreviation"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "casual-trigger-phrase",
+      "should_trigger": true,
+      "prompt": "My brother has a learning disability. Can you make this easy to read for him? \"Your benefit payment will change from 1 March 2027.\"",
+      "expected_output": "An Easy Read reader draft that keeps the date and flags what the source leaves out.",
+      "files": [],
+      "expectations": [
+        "Uses the Easy Read approach: short sentences, one per line, and visible draft status",
+        "Keeps 1 March 2027; any weekday added is correct (it is a Monday)",
+        "Does not invent the new amount, the reason, or contact details",
+        "Flags for the editor that the source does not say how the payment will change"
+      ]
     }
   ]
 }

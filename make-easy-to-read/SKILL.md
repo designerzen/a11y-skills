@@ -1,10 +1,10 @@
 ---
 name: make-easy-to-read
-description: Create, convert, or audit Easy Read (easy-to-read) information for people with a learning disability or intellectual disability, using short sentences, supporting pictures, preserved meaning, and human review. Use when someone asks for an Easy Read version, an easy-to-read document, accessible information for people with learning disabilities, or a review of an Easy Read draft, including letters, forms, notices, policies, and web pages. For general plain-language editing, dyslexia-friendly formatting alone, or children's reading levels, use plain-language guidance instead.
+description: Create, convert, or audit Easy Read (easy-to-read) information for people with a learning disability or intellectual disability, using short sentences, supporting pictures, preserved meaning, and human review. Use when someone asks for an Easy Read version or translation, asks to make something easy to read or simplify it for people with learning disabilities, wants accessible information in the style of Mencap or Inclusion Europe, or wants an Easy Read draft reviewed or fixed. Covers appointment and hospital letters, health advice, council, benefit, and housing letters, bills, consent forms, forms, policies, privacy notices, instructions, event guides, and web pages, including HTML or print output. For general plain-language editing, dyslexia-friendly formatting alone, or children's reading levels, use plain-language guidance instead.
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Make Easy to Read
@@ -47,22 +47,23 @@ Compute weekdays and date or time arithmetic with code when a tool is available,
 
 Start with a clear title and a short explanation of the document. Put urgent actions and deadlines near the start. Organise the rest in chronological or task order. Use headings that say what the reader will find, such as **What you must do now**.
 
-Remove repetition and background material only after checking that it does not affect rights, conditions, or decisions. Keep reference codes the reader needs to quote. Add contents, a glossary, and contact details only when useful and supported by the source. Do not manufacture a contact section for a self-contained notice.
+Remove repetition and background material only after checking that it does not affect rights, conditions, or decisions. Keep reference codes the reader needs to quote. A useful default order is: title, **What this is about**, the main sections, **What these words mean**, and **Who to contact**. Add a glossary and contact details only when useful and supported by the source; do not manufacture a contact section for a self-contained notice. Add contents when readers need to find their way, for example in a document with 4 or more sections or more than 4 pages.
 
 ### 3. Write clear Easy Read language
 
 - Use short sentences, usually under 15 words, with one main idea. There is no minimum length. Keep a condition or reason with its action when this makes the meaning clearer; do not split mechanically at “and”, “but”, or “because”.
 - Start each sentence on a new line, or use a separate paragraph in HTML. Aim for 1–3 short sentences per visual block. Split longer blocks at meaningful boundaries.
 - **Keep the strength of every obligation and choice.** A requirement stays **must** or **do not**; never soften it to **should**. Keep **may**, **can**, and **might** as choices or possibilities. When the source joins conditions with “or” or “unless”, keep every alternative: if any one of several actions avoids a consequence, say so.
-- Use everyday, concrete words. Treat [word replacements](./REFERENCE.md#4-extended-plain-word-and-phrase-replacements) as contextual examples, not automatic substitutions. Avoid idioms and metaphors such as “keep an eye on” or “in the loop”.
+- Use everyday, concrete words. Treat [word replacements](./REFERENCE.md#4-extended-plain-word-and-phrase-replacements) as contextual examples, not automatic substitutions. Avoid idioms and metaphors such as “keep an eye on” or “in the loop”; say what they literally mean. See [idioms and sentence patterns](./REFERENCE.md#idioms-and-figures-of-speech).
 - **Use the same word, and the same explanation, for the same thing every time.** If you explain a term twice, use the same wording. Do not use one word for two different things, such as “form” for both an application and an identity document.
-- Address the reader as **you**. Use **we** only when the organisation speaking is clear. Prefer active voice and positive instructions, while keeping necessary warnings and prohibitions explicit.
-- Prefer full forms such as **do not** and **you will**. Write **for example** rather than “e.g.”, and avoid “etc.”. Keep familiar or necessary names and acronyms where helpful, explaining them on first use when needed.
+- Address the reader as **you**. Use **we** only when the organisation speaking is clear. Prefer active voice and positive instructions, while keeping necessary warnings and prohibitions explicit. Avoid double negatives such as “not unusual”.
+- Prefer full forms such as **do not** and **you will**. Write **for example** rather than “e.g.”, **that means** rather than “i.e.”, and **about** rather than “approx.”; list the items instead of writing “etc.”. Keep familiar or necessary names and acronyms where helpful, explaining them on first use when needed.
 - **Keep labels exactly as readers will see them:** signs, room names, floor names such as **Level 2**, interface labels such as **Settings**, reference numbers, and product names. Explain them nearby if needed instead of renaming them.
 - Keep essential specialist terms in bold on first use and explain them nearby. Add a glossary when readers need to find definitions again; avoid unnecessary duplication in short texts. Explain every word a reader needs to act, including words such as “prescribed”.
 - Prefer digits and unambiguous dates such as **Thursday 14 May 2026**. Prefer 12-hour times with words such as **2:30 in the afternoon**, unless the audience or task needs another format. See the [detailed rules](./REFERENCE.md#5-detailed-rules-for-numbers-dates-times-money-and-locations), including midday, midnight, and deadlines.
 - Preserve important exact quantities, including medical risks, research results, decimals, and fractions. For example, **12%** can be explained as **12 out of 100 people** when that denominator matches the source. Do not replace it with “a few people”.
-- Use full stops and question marks. Avoid semicolons, slashes such as “and/or”, ellipses, nested brackets, and footnotes. Use a bulleted list for 3 or more parallel items.
+- Use full stops and question marks. Avoid semicolons, dashes used as punctuation, slashes such as “and/or”, ellipses, brackets, and footnotes; put the information in its own sentence instead. Use a bulleted list for 3 or more parallel items, and number steps when the order matters.
+- Use **bold** sparingly for key words, dates, amounts, and actions. Do not use italics, underlining (except for links), or capital letters for emphasis.
 - Avoid vague references such as “see above”, “the former”, or a bare “this”. Repeat the noun so each block makes sense on its own.
 
 ### 4. Choose images that support understanding
@@ -73,11 +74,11 @@ Use respectful photography or clear illustrations suited to the reader's age and
 
 In the production pack, record an image ID, search keywords, visual brief, and intended alternative text. Use licensed assets appropriately. If images are absent, say that placeholders are not completed image support. Generate images only when requested and tools are available; see [imagery guidance](./REFERENCE.md#6-imagery-and-symbol-specification).
 
-For digital output, write alt text according to the image's purpose. In Easy Read the picture usually repeats the words beside it, so `alt=""` is often correct; write descriptive alt only when the picture adds information the words do not give. Never put words a reader needs inside a picture. Do not infer invisible details such as morning or afternoon from an analogue clock.
+For digital output, write alt text according to the image's purpose. In Easy Read the picture usually repeats the words beside it, so `alt=""` is often correct; write descriptive alt only when the picture adds information the words do not give. Never put words a reader needs inside a picture, and never place text over a picture. Do not infer invisible details such as morning or afternoon from an analogue clock.
 
 ### 5. Apply and verify the layout
 
-Use large, left-aligned sans-serif text, generous spacing, short blocks, and restrained bold emphasis. For print, start at 14–16pt or larger as needed, with matte paper and sufficient opacity. Treat these as practical defaults to test with readers. Prefer plain white or cream backgrounds with text contrast of at least 7:1; accommodate individual preferences rather than imposing a blanket colour ban.
+Use large, left-aligned sans-serif text (for example Arial, Verdana, or Atkinson Hyperlegible), generous spacing, short blocks, and restrained bold emphasis. Do not justify text, hyphenate words across lines, or split a sentence across a page or column. For print, start at 14–16pt or larger as needed, with matte paper and sufficient opacity. Treat these as practical defaults to test with readers. Prefer plain white or cream backgrounds with text contrast of at least 7:1; accommodate individual preferences rather than imposing a blanket colour ban.
 
 For digital output, use semantic headings, descriptive links that make sense out of context, and a meaningful DOM order. Avoid HTML tables for page layout. Respect the reader's own text size and colour settings. Allow reflow and text resizing, including long links or contact details. Label interactive form controls and make them at least 44 by 44 CSS pixels; print write-in boxes alone are not digital inputs.
 
@@ -104,6 +105,6 @@ Keep reader-facing text separate from editorial material. Include a proportionat
 Read [special cases](./REFERENCE.md#10-special-cases) in full when one applies.
 
 - **Difficult or distressing news** (diagnosis, bereavement, eviction, safeguarding, debt): state the news early, plainly, and kindly. Do not hide it behind euphemism or reassure beyond the source. Say what happens next and where to get support, if the source gives it.
-- **Forms:** ask one question per block, show answer choices as tick boxes with clear labels, say which questions are optional, and leave room to write.
+- **Forms:** ask one question per block, show answer choices as tick boxes with clear labels, say which questions are optional, and use write-in boxes rather than blank lines.
 - **Consent and legally significant documents:** do not present the Easy Read version as the authoritative text unless the source says so. Flag for the editor which version is legally binding and whether the reader needs support to give informed consent.
 - **Other languages and national standards:** follow the target language's own Easy-to-Read conventions (for example Leichte Sprache, FALC, or Lectura Fácil) and local date and time formats. Do not add the Inclusion Europe Easy-to-Read logo unless the organisation confirms it may use it.
