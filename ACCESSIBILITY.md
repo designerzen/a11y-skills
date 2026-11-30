@@ -1,5 +1,15 @@
 # Accessibility
 
+## Quick summary
+
+We aim to remove barriers in these skills, their documentation, and the [GitHub Pages guide](https://designerzen.github.io/a11y-skills/). Our Web Content Accessibility Guidelines (WCAG) 2.2 target is Level AAA, with Level AA as the minimum requirement for contributions. **These are targets, not a verified conformance claim.** No complete accessibility evaluation is documented.
+
+[Report an accessibility barrier](https://github.com/designerzen/a11y-skills/issues/new). A short description is enough. You do not need to disclose a disability, cite a standard, or provide screenshots. You can also request a clearer explanation or an alternative format through an issue. Do not include personal or medical information in a public report.
+
+The repository maintainer, [@designerzen](https://github.com/designerzen), owns this page and accessibility triage. See [known limitations](#known-limitations-and-accessibility-debt), [testing and supported environments](#testing-and-ci-guardrails), and [how reports are handled](#reporting-accessibility-issues-and-resolution-process).
+
+## About this page
+
 This manifest defines the accessibility commitment, target standards, engineering and authoring guardrails, testing expectations, known limitations, and issue-reporting process for the **Accessibility Skills Repository (`a11y-skills`)**.
 
 Based on the open [`mgifford/ACCESSIBILITY.md`](https://github.com/mgifford/ACCESSIBILITY.md) specification, this document serves both **human contributors** and **artificial intelligence (AI) coding agents** working in this repository. Like `SECURITY.md` or `AGENTS.md`, it establishes a clear, verifiable project agreement: AI assistants and human authors must treat accessibility requirements as non-negotiable engineering and content quality criteria, never fabricate compliance or test results, and log known gaps honestly.
@@ -14,12 +24,12 @@ Based on the open [`mgifford/ACCESSIBILITY.md`](https://github.com/mgifford/ACCE
 | **Repository** | [`designerzen/a11y-skills`](https://github.com/designerzen/a11y-skills) |
 | **Accessibility Owner** | Repository Maintainer (`@designerzen`, Accessibility Lead role) |
 | **Public Contact & Issue Tracker** | [GitHub Issues for `designerzen/a11y-skills`](https://github.com/designerzen/a11y-skills/issues) |
-| **Private Contact Channel** | Private security or maintainer contact via GitHub profile `@designerzen` (disability disclosure is never required) |
+| **Private Contact Channel** | No dedicated private accessibility reporting channel is currently documented. Do not use security reporting for general accessibility issues. |
 | **Primary Target Standard** | **Web Content Accessibility Guidelines (WCAG) 2.2 Level AAA** (with **WCAG 2.2 Level AA** as the strict non-negotiable minimum floor) |
 | **Authoring & Agent Standard** | **Authoring Tool Accessibility Guidelines (ATAG) 2.0 Level AAA** (treating Agent Skills and templates as authoring guidance) |
 | **Additional Standards & Frameworks** | **W3C Cognitive and Learning Disabilities Accessibility Task Force (COGA)** guidance, **Mencap Easy Read** (*Make it Clear*), **Inclusion Europe (*Information for All*)**, **Social Model of Disability**, **RIX Inclusive Research Principles**, **UK Equality Act 2010**, **EN 301 549**, and the **Agent Skills Specification** (`agentskills.io`) |
-| **Last Reviewed** | `2026-11-29` |
-| **Next Review Due** | `2027-05-29` (biannually, or whenever a new skill or build-pipeline change is introduced) |
+| **Last Reviewed** | `2026-11-30` (documentation review; not a conformance evaluation) |
+| **Next Review Due** | `2027-05-30` (every six months, or whenever a new skill or build-pipeline change is introduced) |
 
 ---
 
@@ -51,6 +61,7 @@ We commit to:
   - Any future skill directories added to this repository
 - Repository root documentation ([`README.MD`](./README.MD) and `ACCESSIBILITY.md`).
 - The automated GitHub Pages explanation page builder and workflow ([`.github/workflows/build-explanation.mjs`](./.github/workflows/build-explanation.mjs), [`.github/workflows/build-explanation.yml`](./.github/workflows/build-explanation.yml), and generated `dist/index.html`).
+- The standalone Easy Read [document template](./make-easy-to-read/templates/easy-read.html), [form template](./make-easy-to-read/templates/easy-read-form.html), and [draft checker](./make-easy-to-read/scripts/check-easy-read.mjs).
 
 ### Out of Scope
 
@@ -128,7 +139,16 @@ We separate **current repository checks** from **target automated CI guardrails*
 ### Current Checks
 
 - Automated build of `README.MD` into standalone HTML (`dist/index.html`) via [`.github/workflows/build-explanation.yml`](./.github/workflows/build-explanation.yml) and [`.github/workflows/build-explanation.mjs`](./.github/workflows/build-explanation.mjs).
-- Manual and scripted verification of `agentskills.io` YAML frontmatter, sequential heading structure, Easy Read rule compliance, and relative Markdown link resolution before merging.
+- The [Easy Read draft checker](./make-easy-to-read/scripts/check-easy-read.mjs) can flag wording and date issues when run locally. It does not verify factual accuracy or accessibility conformance.
+- Frontmatter, heading structure, and relative links need contributor review; the current workflow does not enforce these checks or run on pull requests.
+
+### Environments and Test Coverage
+
+Documentation is distributed as Markdown on GitHub and as generated HTML on GitHub Pages. Easy Read templates produce standalone HTML intended for browser viewing and printing. AI client support depends on the client in which a skill is installed.
+
+Keyboard access, screen-reader use, zoom, narrow viewports, light and dark themes, forced colours, and reduced motion are intended requirements. No versioned browser, operating system, or assistive technology test matrix is currently documented for the guide or templates. Examples such as NVDA, VoiceOver, and Orca in the protocol below are proposed test tools, not verified support claims.
+
+For each evaluation, record the date, source commit, user task, output format, operating system, browser and assistive technology versions, steps, results, and remaining barriers. Test reading the guide, following installation instructions, opening skill references, and reading or completing an Easy Read document or form. Record print output separately from browser output.
 
 ### Target Automated CI Guardrails (Planned)
 
@@ -141,7 +161,7 @@ To bring CI enforcement to best-in-class WCAG 2.2 AAA standards, we plan to add 
 
 ### Manual and Assistive Technology Testing Protocol
 
-Automated tools detect less than half of WCAG criteria. Before closing accessibility issues or promoting major HTML/template updates:
+Automated checks cover only part of accessibility evaluation. Before closing accessibility issues or promoting major HTML/template updates:
 
 1. **Keyboard-only walkthrough:** Navigate every interactive control using `Tab`, `Shift+Tab`, `Enter`, `Space`, and `Escape`; confirm the skip link works and focus is always clearly visible.
 2. **Screen-reader spot check:** Test rendered HTML with at least one desktop or mobile screen reader (such as NonVisual Desktop Access (NVDA), Apple VoiceOver, or Orca) to verify heading navigation, landmark regions, and link announcements.
@@ -174,7 +194,7 @@ In keeping with `mgifford/ACCESSIBILITY.md` transparency rules, the table below 
 | **Debt-02** | [`.github/workflows/build-explanation.mjs`](./.github/workflows/build-explanation.mjs) | Previous page template lacked explicit forced-colours and reduced-motion rules and a character-based prose width. | WCAG 1.4.8 (AAA), 2.3.3 (AAA) | Implemented 2026-11-29 — added preference rules, 72ch page width, no hyphenation, wrapping code, section navigation, and a focusable skip target. Manual verification is tracked in Debt-06. |
 | **Debt-03** | [`.github/workflows/build-explanation.yml`](./.github/workflows/build-explanation.yml) | CI currently builds HTML but does not yet run automated `axe-core`, HTML validation, or broken-link checks on pull requests. | CI Guardrails | Open — add automated PR accessibility check workflow. |
 | **Debt-04** | [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) & [`social-model-of-disability/README.md`](./social-model-of-disability/README.md) | Contains legacy broken links referencing `./description.md` (instead of `./REFERENCE.md`), a leftover template placeholder line at the top of `SKILL.MD`, and uppercase `SKILL.MD` filename casing. | Usability / Skill Spec | Open — fix internal links, remove leftover template line, and align filename casing if compatible with existing installs. |
-| **Debt-05** | [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) | Version 1 has not yet undergone formal co-production testing with a group of people with a learning disability. | Mencap / Co-Production Best Practice | Mitigated — mandatory Draft banner and Co-Production Review Pack included; co-production review planned before v1.1. |
+| **Debt-05** | [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) | No completed co-production evaluation with people with a learning disability is documented. | Easy Read / Co-Production Best Practice | Open — skills require draft status and factual and reader review; these safeguards do not replace completed co-production testing. Review date not yet scheduled. |
 | **Debt-06** | GitHub Pages guide | The revised page has passed build, link, heading, and colour-token checks. Keyboard, screen-reader, 200% text resize, 400% zoom, and preference-mode behaviour have not yet been manually verified. | Manual accessibility verification | Open — complete the manual testing protocol before claiming conformance. |
 
 ---
@@ -186,7 +206,10 @@ If you encounter an accessibility barrier anywhere in this repository, its skill
 ### How to Report
 
 - **Public issue:** Open a new issue on the [GitHub Issues tracker for `designerzen/a11y-skills`](https://github.com/designerzen/a11y-skills/issues).
-- **Private contact:** If you prefer not to post publicly, reach out directly to `@designerzen` via GitHub maintainer contact details.
+- **Private contact:** No dedicated private accessibility reporting channel is currently documented. Please leave sensitive information out of public reports.
+- **Alternative formats and reporting barriers:** You can request another format or describe difficulty using GitHub Issues in an issue or an existing discussion with the maintainer. A separate reporting route for people unable to use GitHub is not yet documented; this is a known limitation owned by the maintainer and due for review at the next page review.
+
+If you can, include the affected page or file, the task you were trying to complete, what happened, and what you expected. Device, browser, and assistive technology details are optional. A reporter does not need to diagnose or fix the problem.
 
 ### Zero-Barrier Reporting Commitments
 
@@ -195,14 +218,20 @@ If you encounter an accessibility barrier anywhere in this repository, its skill
 - **No technical jargon required:** You do not need to cite WCAG success criterion numbers or use developer terminology.
 - **Easy Read & plain language welcome:** Feel free to report issues in plain language or Easy Read format.
 
-### Severity Triage and Response Targets
+### Severity Triage and Follow-Up
 
-| Severity | Definition | Target Acknowledgement | Target Resolution |
-|---|---|---|---|
-| **Critical** | Completely blocks access to core repository content, skills, or navigation via keyboard or assistive technology, or causes a safety/harm risk in generated guidance. | Within **2 business days** | Immediate hotfix / highest priority (**≤7 days**) |
-| **High** | Major barrier making a key document, template, or workflow very difficult to read, navigate, or operate (including WCAG Level A/AA failures). | Within **3 business days** | Next patch release (**≤14 days**) |
-| **Medium** | Barrier that creates friction or fails WCAG Level AAA enhancements where a workaround exists (for example, sub-7:1 link contrast or missing glossary link). | Within **5 business days** | Planned minor release (**≤30 days**) |
-| **Low / Enhancement** | Minor polish, wording improvements, or best-practice refinements beyond AAA. | Within **7 business days** | Scheduled backlog / next review cycle |
+| Severity | User impact |
+|---|---|
+| **Critical** | A core task is blocked with no reasonable accessible alternative, or guidance creates a safety risk. |
+| **High** | A major task is blocked or requires an unreliable or burdensome workaround. |
+| **Medium** | A task remains possible but causes substantial difficulty, confusion, or loss of information. |
+| **Low / Enhancement** | Limited impact; the task remains understandable and operable. |
+
+Severity follows user impact, not the WCAG level of a criterion. The maintainer triages reports, asks for clarification where needed, and records status, workarounds, and follow-up in the issue. No guaranteed acknowledgement or resolution times are established. A fix should be verified against the reported task before closing the issue; record any testing still needed.
+
+### Maintaining This Page
+
+The maintainer reviews this page at least every six months and when skills, templates, the build pipeline, reporting routes, or accessibility requirements change. Update known limitations when a barrier is found or resolved. Include testing evidence and untested areas in contributions. This page is kept at the repository root for [GitHub's accessibility page discovery](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-an-accessibility-page-to-your-repository); avoid adding a second page in `.github`, which would take precedence.
 
 ---
 

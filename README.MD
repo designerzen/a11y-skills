@@ -96,7 +96,7 @@ It flags wording and date issues for review. It cannot check that a draft preser
 
 [Report a problem or suggest an improvement](https://github.com/designerzen/a11y-skills/issues). Describe what happened and what you expected. You do not need to disclose a disability or provide a screenshot.
 
-For a skill change, include an example request and the result you expected. Follow the [accessibility requirements and known limitations](./ACCESSIBILITY.md).
+For a skill change, include an example request and the result you expected. Read our [accessibility page](./ACCESSIBILITY.md) for priorities, testing coverage, known barriers, contributor requirements, and how to report an accessibility issue or request another format.
 
 ## About this project
 
