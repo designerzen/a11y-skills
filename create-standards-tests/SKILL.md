@@ -1,0 +1,146 @@
+---
+name: create-standards-tests
+description: Audit web accessibility against selectable standards (defaulting to WCAG 2.2 Level AA, with options for WCAG 2.2 A/AAA, WCAG 2.1 A/AA/AAA, Section 508, EN 301 549, ADA/EAA mappings, and best practices) using Playwright MCP and replayable @playwright/test suites. Discovers violations across user-directed journeys and interactions across desktop, mobile reflow (320px), dark mode, forced colours, and reduced motion; generates one red-to-green regression test per unique violation titled after the violation; runs a second keyboard-only and Accessibility Tree (screen-reader simulation) pass; and produces concise, accessible HTML reports with standard links, annotated screenshots, and fixes. Use when asked to audit a website for accessibility, generate Playwright accessibility tests, check WCAG or Section 508 or EN 301 549 compliance, or test keyboard and screen-reader barriers.
+license: AGPL-3.0-or-later
+metadata:
+  author: designerzen
+  version: "1.0"
+---
+
+# Create Standards Tests
+
+Audit a website for accessibility barriers and turn every finding into a replayable Playwright regression test and a concise, accessible HTML report.
+
+This skill supports accessibility work; it does not certify legal or standards conformance. Automated tools and Accessibility Tree checks catch real barriers quickly, but they never replace manual verification or testing with disabled people using real assistive technology.
+
+## Essential principles
+
+- **Confirm scope and steps upfront.** Before opening a browser or writing files, ask the user to confirm the target URL, standard, credentials handling, crawl limits, and which steps they want to run. Once confirmed, execute the selected steps without extra pauses unless blocked.
+- **Default to WCAG 2.2 Level AA.** Always let the user choose from the supported standards menu, defaulting to the latest stable **WCAG 2.2 Level AA** when they do not specify one.
+- **Be concise.** Keep reports, test titles, descriptions, and remediation notes tight, scannable, and free of filler. Every line should help someone understand, reproduce, or fix a barrier.
+- **Never fabricate evidence.** Never invent test runs, pass/fail counts, screenshots, conformance claims, or real screen-reader results. Label criteria that automation cannot verify as **Needs human review**.
+- **Protect secrets and live sites.** Never hardcode passwords, tokens, or personal data in `.spec.ts` files, traces, JSON findings, or HTML reports. Stay read-only unless the user explicitly approves form submissions or state-changing actions.
+- **Make the audit output accessible.** Generated HTML reports must target WCAG 2.2 Level AAA (with Level AA as the minimum floor), including semantic landmarks, high contrast, dark/light/forced-colours support, keyboard operability, and descriptive image `alt` text.
+
+## Step 0: Upfront confirmation checklist
+
+Before beginning any audit work, present a concise upfront checklist and wait for the user's choices:
+
+1. **Target and journey:** Confirm the starting URL, same-origin scope, page cap (default **20 pages**), and any specific user flows (for example, sign in, open dashboard, complete search).
+2. **Standard (default: WCAG 2.2 Level AA):** Let the user select one or more from:
+   - `WCAG 2.2` — Level A, **Level AA (default)**, or Level AAA
+   - `WCAG 2.1` — Level A, Level AA, or Level AAA
+   - `Section 508` (US Revised 508)
+   - `EN 301 549` (EU ICT standard; maps to WCAG 2.1/2.2 AA plus non-web/document notes)
+   - `ADA Title II / III` and `European Accessibility Act (EAA)` (mapped to WCAG 2.1/2.2 AA)
+   - `Best practice` (WAI-ARIA Authoring Practices and semantic best practices)
+3. **Authentication and safety:** Confirm whether credentials are needed (supplied via environment variables or a gitignored `.env` file, never committed), confirm whether the target is staging or production, and confirm read-only mode (no destructive clicks such as delete, purchase, cancel, or send).
+4. **Steps to run (ask the user to confirm each):**
+   - [ ] **Step 1 — Automated discovery and scan:** Explore the site via Playwright MCP across the default environment matrix (desktop `1280×800`, mobile reflow `320×568`, dark mode, forced colours, and reduced motion).
+   - [ ] **Step 2 — Replayable Playwright regression tests:** Scaffold a self-contained audit folder (`a11y-audit/`), save shared auth (`storageState`), generate one failing red-to-green `test()` per unique violation per page/state titled after the violation, and run `npx playwright test` to verify failures reproduce.
+   - [ ] **Step 3 — Automated HTML report:** Capture redacted, highlighted screenshots and generate `index.html` plus per-page HTML files with standard links, test references, and concise fixes.
+   - [ ] **Step 4 — Keyboard-only and Accessibility Tree (screen-reader simulation) round:** Navigate every flow using keyboard controls only and inspect the Accessibility Tree / ARIA snapshots as a blind-navigation simulation, generating replayable regression tests for each barrier found.
+   - [ ] **Step 5 — Keyboard and screen-reader HTML index:** Generate `assistive-tech.html` and linked per-page logs in the exact same concise format as the automated report, including human assistive-technology verification notes.
+
+After the user confirms their choices, run all selected steps straight through without pausing again unless you hit a blocker (such as MFA, a CAPTCHA, a missing dependency, or an unexpected destructive action).
+
+## Safety, credentials, and crawl guardrails
+
+Read [safety and credential hygiene](./REFERENCE.md#2-safety-credentials-and-crawl-boundaries) before testing authenticated or live sites.
+
+- **Credentials:** Store usernames and passwords only in environment variables (for example `A11Y_USER`, `A11Y_PASS`) or a gitignored `.env` file inside the audit folder. Never echo secrets in chat, `.spec.ts` files, `findings.json`, or HTML reports. Add `.env`, `auth/`, and `.auth/` to `.gitignore`.
+- **CAPTCHA, MFA, and SSO:** Never bypass CAPTCHAs, anti-bot gates, or MFA. Pause and ask the user to authenticate interactively or supply a staging test account/session.
+- **Read-only by default:** Never click controls that create, modify, publish, pay, cancel, or delete real data unless the user explicitly approves those actions on a test or staging environment.
+- **Crawl bounds:** Stay on the target origin, deduplicate URLs by normalised path (ignoring volatile query parameters unless route-significant), and stop at the agreed page cap (default 20 pages). Log skipped URLs honestly.
+- **Screenshot redaction:** Mask password fields, tokens, emails, and visible personal data before taking screenshots.
+
+## Step 1: Automated discovery and scan
+
+Use **Playwright MCP** (`browser_navigate`, `browser_snapshot`, `browser_click`, `browser_fill_form`, `browser_evaluate`, `browser_resize`, `browser_take_screenshot`) as the primary discovery tool. If Playwright MCP is unavailable in the environment, state this clearly and fall back to local Playwright CLI scripts in the audit folder.
+
+1. **Follow the user's journey first**, recording every route, modal, tab panel, accordion, drawer, validation state, and interactive transition encountered along the way.
+2. **If asked to review every page**, discover internal same-origin navigation links from the entry and post-login pages up to the page cap, avoiding logout links and destructive actions.
+3. **Test the full default environment matrix on every audited page/state:**
+   - Desktop (`1280×800`, light scheme)
+   - Mobile reflow (`320×568`, checking WCAG 1.4.10 horizontal overflow, clipped text, and target spacing)
+   - Dark mode (`prefers-color-scheme: dark`)
+   - Forced colours (`forced-colors: active` / Windows High Contrast)
+   - Reduced motion (`prefers-reduced-motion: reduce`, checking whether animations/auto-play honour the preference)
+4. **Run standards checks:** Run `axe-core` configured with the tags for the user's selected standard (see [standards matrix](./REFERENCE.md#1-standards-matrix-and-coverage-boundaries)) plus targeted programmatic checks for reflow overflow, reduced-motion compliance, forced-colours visibility, target size (`24×24` AA / `44×44` AAA), and focus visibility.
+5. **Track non-automatable criteria:** For every selected standard (especially WCAG AAA, EN 301 549, and COGA-adjacent rules), list criteria that automation cannot verify under **Needs human review** instead of marking them passed.
+
+## Step 2: Generate replayable Playwright regression tests
+
+Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's application repository stays clean. Start from [`templates/playwright.config.ts`](./templates/playwright.config.ts) and [`templates/a11y-helpers.ts`](./templates/a11y-helpers.ts).
+
+1. **Shared authentication (`storageState`):** When login is required, create a `setup` project (`tests/auth.setup.ts`) that reads credentials from `process.env`, signs in once, and writes `.auth/user.json` (gitignored). All audit projects reuse this `storageState`.
+2. **One regression test per unique violation per page/state:**
+   - Group tests by page or journey (`tests/automated/<page-slug>.spec.ts`).
+   - Give every `test()` a title that **is the violation itself**, prefixed with the standard criterion:
+     ```ts
+     test('WCAG 1.4.3 — Insufficient colour contrast on Submit button', async ({ page }) => { ... });
+     ```
+   - Write each test as a **red-to-green regression test**: it navigates to the exact URL/state (applying the relevant viewport/emulation), targets the failing rule or condition, and asserts the accessible expectation so it **fails today** and **passes once the barrier is fixed**.
+   - Avoid brittle selectors (`nth-child`, auto-generated CSS hashes). Prefer accessible locators (`getByRole`, `getByLabel`, `getByText`) when present, or stable semantic/ID/attribute selectors when missing labels are the violation itself.
+3. **Verify replayability:** Run `npx playwright test` (or report clearly if installation/network is blocked) to confirm the generated tests execute cleanly and reproduce the logged failures. Never report a test as run if you did not execute it.
+
+## Step 3: Capture annotated screenshots and build the automated HTML report
+
+1. **Annotated screenshots:** For each logged violation, use `captureAnnotatedIssue()` from [`templates/a11y-helpers.ts`](./templates/a11y-helpers.ts) (or equivalent Playwright MCP evaluation):
+   - Mask sensitive inputs and PII before capture.
+   - Scroll the element into view, apply a temporary high-contrast highlight outline and badge, capture a cropped element-plus-context PNG under `a11y-audit/report/assets/`, and remove the temporary overlay immediately.
+   - Generate concise, descriptive `alt` text explaining what the screenshot shows and where the barrier is (never generic `"screenshot"`).
+2. **Write structured findings:** Save findings to `a11y-audit/findings-automated.json` matching the schema in [REFERENCE.md](./REFERENCE.md#7-findings-json-schema).
+3. **Generate HTML reports:** Run the bundled generator script (Node 18+, zero dependencies):
+   ```sh
+   node scripts/generate-report.mjs \
+     --automated a11y-audit/findings-automated.json \
+     --out a11y-audit/report
+   ```
+   This produces:
+   - `a11y-audit/report/index.html` — concise automated audit index
+   - `a11y-audit/report/pages/<page-slug>.html` — concise per-page violation logs
+4. **Conciseness bar for every violation entry:**
+   - **Title:** Identical to the Playwright `test()` title.
+   - **Standard link:** Exact official criterion URL (W3C WCAG Understanding doc, Section 508, or EN 301 549 reference).
+   - **Description:** 1–2 plain sentences explaining the user barrier.
+   - **Evidence:** Affected selector, environment tags (for example `320px`, `dark`, `forced-colors`), and annotated screenshot with descriptive `alt` text.
+   - **Fix:** 1–3 tight bullets or a minimal code change.
+   - **Replay test:** Exact test file path, test title, and copy-paste `npx playwright test -g "..."` command.
+
+## Step 4: Keyboard-only and Accessibility Tree (screen-reader simulation) round
+
+Playwright cannot natively drive NVDA, JAWS, or VoiceOver speech output. Frame this pass honestly as a **real keyboard-only test + Accessibility Tree / ARIA snapshot blind-navigation simulation**, and include human assistive-technology verification notes.
+
+Execute every audited page and user journey **without using a pointer** (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Arrow` keys, `Escape`) while inspecting the Accessibility Tree (`browser_snapshot` / ARIA snapshot):
+
+1. **Skip links and landmarks:** Confirm a working skip link is the first focusable control, landmarks (`banner`, `navigation`, `main`, `contentinfo`) are distinct, and `<main>` receives focus cleanly.
+2. **Reading and focus order:** Verify `Tab` order matches logical reading order, every interactive element is reachable, no invisible or inert elements trap focus, and focus never disappears (`body` fallback) after closing modals, menus, or changing routes.
+3. **Visible focus indicator:** Verify focus appearance meets contrast and visibility requirements across light, dark, and `forced-colors` modes, and is never obscured by sticky headers/footers (WCAG 2.4.11 / 2.4.13).
+4. **Programmatic semantics (blind-navigation check):** Using the Accessibility Tree alone (ignoring visual cues), verify that every control has an accurate accessible name, role, and state (`aria-expanded`, `aria-checked`, `aria-current`, `aria-invalid`); headings form a logical outline with one `<h1>`; form errors and dynamic updates are programmatically associated or announced via live regions (`role="alert"` / `aria-live`); and no information relies solely on visual position or colour.
+5. **Interactive widget patterns:** Check dialogs (focus enters, traps cleanly, `Escape` closes, focus returns to trigger), menus, tabs, disclosures, and comboboxes against WAI-ARIA keyboard expectations.
+6. **Generate replayable Playwright tests:** Save one red-to-green regression `test()` per barrier under `tests/assistive-tech/<page-slug>.spec.ts`, titled after the violation, and run them to verify reproducibility.
+
+## Step 5: Build the keyboard and screen-reader HTML index
+
+1. Save Round 2 findings to `a11y-audit/findings-assistive-tech.json` (with `"round": "assistive-tech"`), including a concise `humanAtNotes` list noting what still requires verification in NVDA, VoiceOver, JAWS, TalkBack, or Orca.
+2. Regenerate the report with both rounds so both index pages cross-link cleanly and share the exact same layout and styling:
+   ```sh
+   node scripts/generate-report.mjs \
+     --automated a11y-audit/findings-automated.json \
+     --assistive-tech a11y-audit/findings-assistive-tech.json \
+     --out a11y-audit/report
+   ```
+   This adds `a11y-audit/report/assistive-tech.html` and linked `pages/at-<page-slug>.html` files alongside `index.html`.
+
+## Final check before finishing
+
+Before summarising results for the user, confirm:
+
+- Only user-approved steps were executed, and the chosen standard (default WCAG 2.2 AA) was applied consistently.
+- No credentials, tokens, or PII appear in `.spec.ts`, JSON findings, screenshots, or HTML reports.
+- Every violation title matches its generated Playwright `test()` title, links to the official standard criterion, includes a concise fix, and has an annotated screenshot with descriptive `alt` text (or explicitly states why a screenshot was not applicable).
+- All five environment checks (desktop `1280×800`, mobile `320×568`, dark mode, forced colours, reduced motion) were run or any skipped environment is explicitly reported.
+- Automated results, simulated Accessibility Tree / keyboard findings, and **Needs human review** items are kept clearly separate, with zero fabricated conformance claims.
+
+Read [REFERENCE.md](./REFERENCE.md) for the complete standards matrix, official criterion links, test patterns, and JSON schema. Read [EXAMPLES.md](./EXAMPLES.md) for worked end-to-end examples.

@@ -28,8 +28,8 @@ Based on the open [`mgifford/ACCESSIBILITY.md`](https://github.com/mgifford/ACCE
 | **Primary Target Standard** | **Web Content Accessibility Guidelines (WCAG) 2.2 Level AAA** (with **WCAG 2.2 Level AA** as the strict non-negotiable minimum floor) |
 | **Authoring & Agent Standard** | **Authoring Tool Accessibility Guidelines (ATAG) 2.0 Level AAA** (treating Agent Skills and templates as authoring guidance) |
 | **Additional Standards & Frameworks** | **W3C Cognitive and Learning Disabilities Accessibility Task Force (COGA)** guidance, **Mencap Easy Read** (*Make it Clear*), **Inclusion Europe (*Information for All*)**, **Social Model of Disability**, **RIX Inclusive Research Principles**, **UK Equality Act 2010**, **EN 301 549**, and the **Agent Skills Specification** (`agentskills.io`) |
-| **Last Reviewed** | `2026-11-30` (documentation review; not a conformance evaluation) |
-| **Next Review Due** | `2027-05-30` (every six months, or whenever a new skill or build-pipeline change is introduced) |
+| **Last Reviewed** | `2026-12-08` (documentation review; not a conformance evaluation) |
+| **Next Review Due** | `2027-06-08` (every six months, or whenever a new skill or build-pipeline change is introduced) |
 
 ---
 
@@ -58,10 +58,12 @@ We commit to:
 - All Agent Skill packages and their supporting documentation, references, templates, and examples:
   - [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) and its companion files
   - [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) and its companion files (including its HTML/CSS print-ready template in [`make-easy-to-read/REFERENCE.md`](./make-easy-to-read/REFERENCE.md))
+  - [`create-standards-tests/SKILL.md`](./create-standards-tests/SKILL.md) and its companion files (including its Playwright starter templates and HTML report generator [`create-standards-tests/scripts/generate-report.mjs`](./create-standards-tests/scripts/generate-report.mjs))
   - Any future skill directories added to this repository
 - Repository root documentation ([`README.MD`](./README.MD) and `ACCESSIBILITY.md`).
 - The automated GitHub Pages explanation page builder and workflow ([`.github/workflows/build-explanation.mjs`](./.github/workflows/build-explanation.mjs), [`.github/workflows/build-explanation.yml`](./.github/workflows/build-explanation.yml), and generated `dist/index.html`).
 - The standalone Easy Read [document template](./make-easy-to-read/templates/easy-read.html), [form template](./make-easy-to-read/templates/easy-read-form.html), and [draft checker](./make-easy-to-read/scripts/check-easy-read.mjs).
+- The `create-standards-tests` [HTML report stylesheet](./create-standards-tests/templates/report.css), [HTML report generator](./create-standards-tests/scripts/generate-report.mjs), and Playwright starter templates.
 
 ### Out of Scope
 
@@ -196,6 +198,7 @@ In keeping with `mgifford/ACCESSIBILITY.md` transparency rules, the table below 
 | **Debt-04** | [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) & [`social-model-of-disability/README.md`](./social-model-of-disability/README.md) | Contains legacy broken links referencing `./description.md` (instead of `./REFERENCE.md`), a leftover template placeholder line at the top of `SKILL.MD`, and uppercase `SKILL.MD` filename casing. | Usability / Skill Spec | Open — fix internal links, remove leftover template line, and align filename casing if compatible with existing installs. |
 | **Debt-05** | [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) | No completed co-production evaluation with people with a learning disability is documented. | Easy Read / Co-Production Best Practice | Open — skills require draft status and factual and reader review; these safeguards do not replace completed co-production testing. Review date not yet scheduled. |
 | **Debt-06** | GitHub Pages guide | The revised page has passed build, link, heading, and colour-token checks. Keyboard, screen-reader, 200% text resize, 400% zoom, and preference-mode behaviour have not yet been manually verified. | Manual accessibility verification | Open — complete the manual testing protocol before claiming conformance. |
+| **Debt-07** | [`create-standards-tests/scripts/generate-report.mjs`](./create-standards-tests/scripts/generate-report.mjs) & [`create-standards-tests/templates/report.css`](./create-standards-tests/templates/report.css) | Generated HTML audit reports pass static structure, heading, link, and contrast-token checks, but have not yet been manually verified across desktop/mobile screen readers (NVDA, VoiceOver, Orca), 400% zoom, and Windows High Contrast. | Manual accessibility verification | Open — complete the manual testing protocol on generated sample reports before claiming conformance. |
 
 ---
 

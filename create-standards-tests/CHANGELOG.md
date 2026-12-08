@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0 — 2026-12-08
+
+- Initial release of `create-standards-tests` Agent Skill.
+- Added selectable standards menu defaulting to WCAG 2.2 Level AA, with WCAG 2.2 A/AAA, WCAG 2.1 A/AA/AAA, Section 508, EN 301 549, ADA/EAA mappings, best-practice rules, and explicit **Needs human review** tracking.
+- Added single upfront confirmation checklist for scope, standard, safety, credentials, and opt-in steps.
+- Added default five-environment matrix: desktop (`1280×800`), mobile reflow (`320×568`), dark mode, forced colours, and reduced motion.
+- Added Playwright MCP discovery workflow with Playwright CLI fallback, shared `storageState` auth, strict secret/read-only safety guardrails, and red-to-green regression test templates (`templates/playwright.config.ts`, `templates/a11y-helpers.ts`).
+- Added keyboard-only and Accessibility Tree (screen-reader simulation) round with honest simulation disclosures and human assistive-technology verification notes.
+- Added zero-dependency WCAG 2.2 AAA-targeted HTML report generator (`scripts/generate-report.mjs` and `templates/report.css`) producing `index.html`, `assistive-tech.html`, and per-page violation logs with annotated screenshots.
+- Added `EXAMPLES.md`, `README.md`, and `evals/evals.json`.

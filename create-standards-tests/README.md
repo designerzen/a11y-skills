@@ -1,0 +1,74 @@
+# Create Standards Tests — Agent Skill
+
+An Agent Skill that audits web accessibility against selectable standards (defaulting to **WCAG 2.2 Level AA**), generates replayable **Playwright** red-to-green regression tests titled after each violation, runs a **keyboard-only and Accessibility Tree (screen-reader simulation)** round, and produces concise, WCAG 2.2 AAA-targeted HTML reports with standard links, annotated screenshots, and fixes.
+
+## What this skill does
+
+- Presents a single upfront checklist so you choose the target standard, safety limits, and which steps to run before any browser opens.
+- Supports **WCAG 2.2 (A/AA/AAA, default AA)**, **WCAG 2.1 (A/AA/AAA)**, **Section 508**, **EN 301 549**, **ADA/EAA mappings**, and **best practices**, while flagging non-automatable criteria honestly under **Needs human review**.
+- Uses **Playwright MCP** for interactive exploration, Accessibility Tree inspection, and screenshots (with a clean fallback to local Playwright CLI when MCP is unavailable).
+- Tests every audited page/state across five environments by default: **desktop (`1280×800`)**, **mobile reflow (`320×568`)**, **dark mode**, **forced colours**, and **reduced motion**.
+- Generates a self-contained `a11y-audit/` Playwright suite with shared authentication (`storageState`), strict credential hygiene (`.env` only, never hardcoded), and **one failing red-to-green regression test per unique violation per page/state** titled after the violation.
+- Runs a second **keyboard-only and Accessibility Tree** pass (honestly framed as a blind-navigation simulation rather than real NVDA/VoiceOver output) and outputs a matching `assistive-tech.html` index alongside `index.html`.
+- Bundles a zero-dependency Node 18+ HTML report generator with high-contrast light, dark, forced-colours, and reduced-motion styling.
+
+## When to use it
+
+- Auditing a web application or staging deployment against WCAG 2.2 AA, WCAG 2.2 AAA, Section 508, or EN 301 549.
+- Turning accessibility audit findings into replayable Playwright regression tests developers can run locally or in CI.
+- Checking keyboard operability, focus order, focus visibility, reflow at 320px, dark mode, forced colours, and Accessibility Tree semantics across authenticated user journeys.
+- Producing concise, non-cluttered HTML accessibility reports with annotated screenshots and official standard links.
+
+## Try asking
+
+```text
+Use the create-standards-tests skill to audit https://staging.example.org.
+Sign in with our staging account, review the dashboard and billing pages
+for WCAG 2.2 AAA issues, generate replayable Playwright tests, and run the
+keyboard and screen-reader simulation round.
+```
+
+## Generating an HTML report from findings JSON
+
+The bundled generator needs Node 18+ and zero external packages:
+
+```sh
+node create-standards-tests/scripts/generate-report.mjs \
+  --automated a11y-audit/findings-automated.json \
+  --assistive-tech a11y-audit/findings-assistive-tech.json \
+  --out a11y-audit/report
+```
+
+This writes `index.html` (automated audit), `assistive-tech.html` (keyboard & screen-reader simulation), `report.css`, and linked per-page HTML files under `pages/`.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| [`SKILL.md`](./SKILL.md) | Core skill instructions — upfront checklist, standards selection, safety guardrails, Playwright MCP discovery, red-to-green tests, keyboard/Accessibility Tree round, and HTML reports. |
+| [`REFERENCE.md`](./REFERENCE.md) | Extended reference — full standards matrix, `axe-core` tags, official WCAG URLs, non-automatable criteria, credential and crawl safety, environment matrix, keyboard/AT protocol, and findings JSON schema. |
+| [`EXAMPLES.md`](./EXAMPLES.md) | Worked examples — upfront confirmation prompt, shared auth setup, automated and keyboard/AT Playwright specs, and behavioural checks. |
+| [`templates/playwright.config.ts`](./templates/playwright.config.ts) | Starter Playwright config with shared auth (`storageState`) and all five default environment projects. |
+| [`templates/a11y-helpers.ts`](./templates/a11y-helpers.ts) | Reusable helpers for `axe-core` rule runs, 320px overflow, reduced-motion animations, obscured focus, and redacted annotated screenshots. |
+| [`templates/report.css`](./templates/report.css) | WCAG 2.2 AAA-targeted stylesheet (≥7:1 light and dark contrast, forced-colours, reduced-motion, 44px targets, zero JS). |
+| [`scripts/generate-report.mjs`](./scripts/generate-report.mjs) | Dependency-free Node 18+ HTML report generator for `index.html`, `assistive-tech.html`, and per-page logs. |
+| [`evals/evals.json`](./evals/evals.json) | Repeatable behavioural evaluation prompts and expectations. |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Version history. |
+
+## Installation
+
+Install the repository with the skills installer:
+
+```sh
+npx skills@latest add designerzen/a11y-skills
+```
+
+Or copy the entire `create-standards-tests/` directory into your assistant's skills folder (`.agents/skills/`, `~/.agents/skills/`, `~/.claude/skills/`, or `.github/skills/`).
+
+## Honest limits
+
+Automated checks and Playwright Accessibility Tree simulations do not certify standards conformance and cannot verify real screen-reader speech output (NVDA, JAWS, VoiceOver, TalkBack, Orca), caption accuracy, or lived-experience usability. Always pair generated reports with human review and testing with disabled users.
+
+## License
+
+Part of the `a11y-skills` repository under the GNU Affero General Public License v3.0. See [`../LICENSE`](../LICENSE).

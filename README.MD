@@ -1,6 +1,6 @@
 # Accessibility skills for AI assistants
 
-Help your AI assistant write more inclusive content and create Easy Read drafts. These two skills provide reusable instructions, examples, and references for everyday writing and design tasks.
+Help your AI assistant write more inclusive content, create Easy Read drafts, and build replayable web accessibility tests. These three skills provide reusable instructions, examples, scripts, and references for writing, design, and testing tasks.
 
 An **Agent Skill** is a folder of instructions that a compatible AI assistant can load when you need it.
 
@@ -24,6 +24,14 @@ Use this skill to turn complex information into an Easy Read draft for people wi
 
 For everyday requests to make writing clearer, plain language may be enough. Use Easy Read when the intended readers need its words-and-pictures format.
 
+### Create standards tests
+
+Use this skill to audit a website against selectable accessibility standards (defaulting to WCAG 2.2 Level AA), generate replayable Playwright regression tests titled after each violation, run a keyboard-only and Accessibility Tree (screen-reader simulation) round, and build concise HTML reports with standard links, annotated screenshots, and fixes.
+
+- **Useful for:** web accessibility audits, WCAG 2.2 AA/AAA, Section 508, EN 301 549, keyboard and focus checks, and replayable Playwright regression suites.
+- **Try asking:** “Use the create-standards-tests skill to audit https://staging.example.org for WCAG 2.2 AA issues, create replayable Playwright tests, and run the keyboard and screen-reader simulation round.”
+- [Standards testing guide](./create-standards-tests/README.md) · [Worked examples](./create-standards-tests/EXAMPLES.md) · [Skill instructions](./create-standards-tests/SKILL.md)
+
 ## Install
 
 ### With the skills installer
@@ -44,7 +52,7 @@ Follow the prompts to choose the skills, your AI assistant, and where to install
    git clone https://github.com/designerzen/a11y-skills.git
    ```
 
-2. Copy `social-model-of-disability`, `make-easy-to-read`, or both into your assistant’s skills folder. Copy the whole skill folder so its references, templates, and scripts stay together.
+2. Copy `social-model-of-disability`, `make-easy-to-read`, `create-standards-tests`, or all three into your assistant’s skills folder. Copy each whole skill folder so its references, templates, and scripts stay together.
 3. Follow your assistant’s instructions to load or refresh its skills. The [Agent Skills client directory](https://agentskills.io/clients) links to setup guidance for compatible tools.
 
 ## Try it
