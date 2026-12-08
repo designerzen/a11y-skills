@@ -4,7 +4,7 @@ description: Audit web accessibility against selectable standards (defaulting to
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Create Standards Tests
@@ -35,7 +35,9 @@ Before beginning any audit work, present a concise upfront checklist and wait fo
    - `EN 301 549` (EU ICT standard; maps to WCAG 2.1/2.2 AA plus non-web/document notes)
    - `ADA Title II / III` and `European Accessibility Act (EAA)` (mapped to WCAG 2.1/2.2 AA)
    - `Best practice` (WAI-ARIA Authoring Practices and semantic best practices)
-3. **Authentication and safety:** Confirm whether credentials are needed (supplied via environment variables or a gitignored `.env` file, never committed), confirm whether the target is staging or production, and confirm read-only mode (no destructive clicks such as delete, purchase, cancel, or send).
+3. **Authentication and safety:** Confirm whether credentials are needed, confirm whether the target is staging or production, and confirm read-only mode (no destructive clicks such as delete, purchase, cancel, or send). If login is required, instruct the user **not** to paste passwords in chat — offer either:
+   - **Option A (safest — zero-secret interactive login):** User runs `npx playwright codegen --save-storage=a11y-audit/.auth/user.json <login-url>`, signs in manually (supports MFA/SSO/CAPTCHA), and closes the browser.
+   - **Option B (headless CI / repeatable setup):** User writes a dedicated least-privilege staging account into a gitignored `a11y-audit/.env` (`A11Y_USER`, `A11Y_PASS`) and runs `tests/auth.setup.ts` locally so secrets stay out of chat and MCP tool calls.
 4. **Steps to run (ask the user to confirm each):**
    - [ ] **Step 1 — Automated discovery and scan:** Explore the site via Playwright MCP across the default environment matrix (desktop `1280×800`, mobile reflow `320×568`, dark mode, forced colours, and reduced motion).
    - [ ] **Step 2 — Replayable Playwright regression tests:** Scaffold a self-contained audit folder (`a11y-audit/`), save shared auth (`storageState`), generate one failing red-to-green `test()` per unique violation per page/state titled after the violation, and run `npx playwright test` to verify failures reproduce.
@@ -49,7 +51,7 @@ After the user confirms their choices, run all selected steps straight through w
 
 Read [safety and credential hygiene](./REFERENCE.md#2-safety-credentials-and-crawl-boundaries) before testing authenticated or live sites.
 
-- **Credentials:** Store usernames and passwords only in environment variables (for example `A11Y_USER`, `A11Y_PASS`) or a gitignored `.env` file inside the audit folder. Never echo secrets in chat, `.spec.ts` files, `findings.json`, or HTML reports. Add `.env`, `auth/`, and `.auth/` to `.gitignore`.
+- **Credentials and MCP safety:** Never ask the user to paste passwords into chat, and **never pass passwords through Playwright MCP tool calls** (`browser_fill_form` / `browser_type`), because tool arguments enter the conversation transcript. Prefer zero-secret interactive login (`npx playwright codegen --save-storage=a11y-audit/.auth/user.json <login-url>`) or local `tests/auth.setup.ts` reading `process.env` from a gitignored `.env` file. Keep `trace: "off"` and `video: "off"` during auth, add `.env` and `.auth/` to `.gitignore`, and remind the user to delete `.auth/user.json` after the audit. Never echo secrets in chat, `.spec.ts` files, `findings.json`, or HTML reports.
 - **CAPTCHA, MFA, and SSO:** Never bypass CAPTCHAs, anti-bot gates, or MFA. Pause and ask the user to authenticate interactively or supply a staging test account/session.
 - **Read-only by default:** Never click controls that create, modify, publish, pay, cancel, or delete real data unless the user explicitly approves those actions on a test or staging environment.
 - **Crawl bounds:** Stay on the target origin, deduplicate URLs by normalised path (ignoring volatile query parameters unless route-significant), and stop at the agreed page cap (default 20 pages). Log skipped URLs honestly.

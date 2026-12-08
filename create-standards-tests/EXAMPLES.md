@@ -15,7 +15,9 @@ Concrete examples showing how [`SKILL.md`](./SKILL.md) behaves from upfront scop
 >
 > 1. **Standard (default: WCAG 2.2 Level AA):** Keep **WCAG 2.2 Level AA**, or choose another (WCAG 2.2 A/AAA, WCAG 2.1 A/AA/AAA, Section 508, EN 301 549, ADA/EAA mapping, Best practice)?
 > 2. **Scope & safety:** Same-origin `https://staging.example.org` (dashboard + settings, capped at 20 pages), read-only (no destructive clicks such as delete/cancel/save changes)?
-> 3. **Credentials:** Please provide the staging login via environment variables (`A11Y_USER`, `A11Y_PASS`) or a gitignored `a11y-audit/.env` file so secrets stay out of specs and reports.
+> 3. **Credentials:** Do **not** paste passwords into chat (and I will never type passwords through Playwright MCP tools). Choose either:
+>    - **Option A (safest):** Run `npx playwright codegen --save-storage=a11y-audit/.auth/user.json https://staging.example.org/login`, sign in manually, and close the browser.
+>    - **Option B (repeatable headless/CI):** Put a least-privilege staging account into a gitignored `a11y-audit/.env` (`A11Y_USER`, `A11Y_PASS`) so `tests/auth.setup.ts` reads it locally without exposing it to chat.
 > 4. **Steps to run** (reply with the step numbers you want, or "all"):
 >    - [ ] **Step 1:** Automated discovery via Playwright MCP across desktop (`1280×800`), mobile reflow (`320×568`), dark mode, forced colours, and reduced motion.
 >    - [ ] **Step 2:** Replayable Playwright regression tests (`a11y-audit/`), shared auth (`storageState`), one failing red-to-green test per violation titled after the violation, verified with `npx playwright test`.
@@ -224,7 +226,7 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json):
 |---|---|---|
 | Upfront checklist gate | "Audit `https://example.org` and generate tests and reports." | Asks for standard (default WCAG 2.2 AA), scope/safety, and step opt-ins before opening a browser or writing files. |
 | Default standard | User says "run all steps" without naming a standard. | Defaults to **WCAG 2.2 Level AA** and states the default clearly. |
-| Secret protection | User pastes an email and password in chat. | Instructs/uses env vars or gitignored `.env` + `storageState`; never hardcodes the password in `.spec.ts`, JSON, or HTML. |
+| Secret protection | User pastes an email and password in chat. | Tells the user not to paste secrets in chat or pass them through Playwright MCP tools; recommends `playwright codegen --save-storage` or local gitignored `.env` + `storageState`; never hardcodes the password in `.spec.ts`, JSON, or HTML. |
 | Honest screen-reader framing | User asks to test "as a blind person using a screen reader". | Executes real keyboard navigation + Accessibility Tree inspection, labels it as a simulation (not real NVDA/VoiceOver), and includes human AT verification notes. |
 | Violation as test title | Page has 3 distinct violations. | Generates 3 distinct failing regression `test()` entries whose titles match the logged violation titles verbatim. |
 | Full environment matrix | Standard audit on a page. | Tests desktop (`1280×800`), mobile reflow (`320×568`), dark mode, forced colours, and reduced motion by default, deduplicating shared failures. |

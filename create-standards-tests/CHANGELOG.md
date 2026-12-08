@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3 — 2026-12-08
+
+- Strengthened authentication and secret hygiene across `SKILL.md`, `REFERENCE.md`, `EXAMPLES.md`, `README.md`, and `evals/evals.json`:
+  - Added zero-secret interactive login (`npx playwright codegen --save-storage=a11y-audit/.auth/user.json <login-url>`) as the safest default for MFA, SSO, CAPTCHA, and zero password exposure.
+  - Added explicit guardrail against passing passwords through Playwright MCP tool calls (`browser_fill_form` / `browser_type`), keeping `trace: "off"`/`video: "off"` during auth, and deleting `.auth/user.json` after the audit.
+  - Added a step-by-step **Signing in safely** user guide to `README.md`.
+
 ## 1.2 — 2026-12-08
 
 - Adopted behavioral and reporting lessons informed by [`mgifford/accessibility-skills`](https://github.com/mgifford/accessibility-skills):

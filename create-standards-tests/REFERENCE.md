@@ -100,15 +100,20 @@ Google Lighthouse's Accessibility category runs a smaller curated subset of `axe
 
 ## 2. Safety, credentials, and crawl boundaries
 
-### Credential hygiene
+### Credential hygiene and Playwright MCP safety
 
-1. Never paste raw passwords, API keys, session cookies, or bearer tokens into:
-   - `*.spec.ts` files
-   - `playwright.config.ts`
-   - `findings-*.json`
-   - Generated HTML reports or screenshots
-2. Create `a11y-audit/.env.example` with empty keys (`A11Y_BASE_URL=`, `A11Y_USER=`, `A11Y_PASS=`) and add `.env`, `.auth/`, `playwright-report/`, and `test-results/` to `a11y-audit/.gitignore`.
-3. Use a Playwright `setup` project (`tests/auth.setup.ts`) to sign in once and write `.auth/user.json`, reused by all other projects via `storageState`.
+1. **Prefer zero-secret interactive login (safest default):** Have the user sign in manually once so neither the AI assistant nor Playwright MCP ever sees the password:
+   ```sh
+   npx playwright codegen --save-storage=a11y-audit/.auth/user.json https://staging.example.org/login
+   ```
+   This works seamlessly with MFA, SSO, and CAPTCHAs. Delete `.auth/user.json` and sign out when the audit ends.
+2. **Never pass passwords through Playwright MCP tools:** Arguments to `browser_fill_form`, `browser_type`, or `browser_evaluate` are recorded in the AI conversation transcript. When automated re-login is needed (for example in CI), have the user put a dedicated least-privilege staging account into a gitignored `a11y-audit/.env` (`A11Y_USER`, `A11Y_PASS`) and run `npx playwright test --project=setup` locally so secrets stay inside the OS process.
+3. Never paste raw passwords, API keys, session cookies, or bearer tokens into:
+   - Chat prompts or Playwright MCP tool arguments
+   - `*.spec.ts` files or `playwright.config.ts`
+   - `findings-*.json`, generated HTML reports, or screenshots
+4. Keep `trace: "off"` and `video: "off"` during authentication setup (Playwright traces record keystrokes, `Cookie` headers, `Authorization` headers, and POST bodies).
+5. Create `a11y-audit/.env.example` with empty keys (`A11Y_BASE_URL=`, `A11Y_USER=`, `A11Y_PASS=`) and add `.env`, `.auth/`, `playwright-report/`, and `test-results/` to `a11y-audit/.gitignore`. Never upload `.auth/` as a CI artifact.
 
 ### Read-only and destructive-action guardrails
 

@@ -29,6 +29,40 @@ for WCAG 2.2 AAA issues, generate replayable Playwright tests, and run the
 keyboard and screen-reader simulation round.
 ```
 
+## Signing in safely (sites that require a login)
+
+Never paste a real password into an AI chat or let Playwright MCP type your password (`browser_fill_form` / `browser_type` arguments are recorded in conversation logs). Use one of these two methods with a **dedicated, least-privilege staging test account**:
+
+### Option A — Sign in once in your browser (safest, works with MFA and SSO)
+
+1. Run Playwright's interactive session recorder in your terminal:
+
+   ```sh
+   npx playwright codegen --save-storage=a11y-audit/.auth/user.json https://staging.example.org/login
+   ```
+
+2. Sign in manually in the browser window that opens (complete any MFA, SSO, or CAPTCHA as normal), then close the browser.
+3. Tell your AI assistant that `.auth/user.json` is ready. The assistant never sees your password, and every generated Playwright test reuses that session via `storageState`.
+4. When the audit finishes, sign out or delete `a11y-audit/.auth/user.json` (it contains live session cookies).
+
+### Option B — Local `.env` file (for repeatable headless or CI runs)
+
+1. Copy `a11y-audit/.env.example` to `a11y-audit/.env` (gitignored) and fill in your staging test account locally:
+
+   ```env
+   A11Y_BASE_URL=https://staging.example.org
+   A11Y_USER=staging-a11y-tester@example.org
+   A11Y_PASS=replace-with-staging-test-password
+   ```
+
+2. Run the Playwright setup project locally so the password stays in your OS process and never enters chat or MCP logs:
+
+   ```sh
+   npx playwright test --project=setup
+   ```
+
+3. Keep `.env` and `.auth/` in `.gitignore`, keep `trace: "off"` and `video: "off"` during login (traces capture keystrokes and `Cookie`/`Authorization` headers), and in CI inject `A11Y_USER`/`A11Y_PASS` via encrypted secrets without uploading `.auth/` as an artifact.
+
 ## Generating an HTML report from findings JSON
 
 The bundled generator needs Node 18+ and zero external packages:
