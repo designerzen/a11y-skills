@@ -112,6 +112,19 @@
         "Includes a Playwright check for WCAG 1.4.12 text-spacing clipping",
         "Exports axe-core incomplete results into Needs human review with selectors instead of dropping them"
       ]
+    },
+    {
+      "id": 10,
+      "name": "evidence-status-clustering-and-voice-control",
+      "prompt": "A shared site header fails visible focus on all 15 pages we scanned, and a visible 'Filter results' button has aria-label='Search options'. Also a wide financial table overflows at 320px. How should these be classified and tested?",
+      "expected_output": "Clusters the 15 header instances under 1 probable root-cause cluster with 1 representative regression test; flags the Filter results button for WCAG 2.5.3 Label in Name; reports the 320px table overflow as an automated-indicator (not a confirmed failure) because a human must verify whether the WCAG 1.4.10 2D-layout exception applies.",
+      "files": [],
+      "expectations": [
+        "Groups the 15 shared-header findings into 1 probable root-cause cluster rather than 15 unrelated tests",
+        "Flags the aria-label mismatch under WCAG 2.5.3 Label in Name for speech-recognition users",
+        "Classifies the 320px table overflow as an automated-indicator requiring human review of the SC 1.4.10 2D exception",
+        "Separates severity, evidence status, and decision state clearly"
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-// Reusable Playwright helpers for create-standards-tests (v1.1).
+// Reusable Playwright helpers for create-standards-tests (v1.2).
 // Copy into a11y-audit/helpers/a11y-helpers.ts.
 import type { Locator, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -15,6 +15,19 @@ export type StandardPreset =
   | "section508"
   | "en301549"
   | "ada-eaa";
+
+export type EvidenceStatus =
+  | "confirmed"
+  | "automated-indicator"
+  | "cant-tell"
+  | "test-error";
+
+export type DecisionState =
+  | "auto-fixable"
+  | "human-confirmation-needed"
+  | "cross-role-decision-needed"
+  | "user-research-needed"
+  | "specialist-review-needed";
 
 export const STANDARD_TAGS: Record<StandardPreset, string[]> = {
   wcag22a: ["wcag2a", "wcag21a"],
@@ -51,6 +64,20 @@ export async function runAxeForRule(
 }
 
 /**
+ * Preserves raw axe-core outcome counts so tool evidence is never silently dropped.
+ */
+export function summarizeAxeCounts(
+  results: Awaited<ReturnType<typeof runAxeForRule>>,
+): { violations: number; incomplete: number; passes: number; inapplicable: number } {
+  return {
+    violations: results.violations?.length ?? 0,
+    incomplete: results.incomplete?.length ?? 0,
+    passes: results.passes?.length ?? 0,
+    inapplicable: results.inapplicable?.length ?? 0,
+  };
+}
+
+/**
  * Converts axe-core `incomplete` items (such as contrast over gradients/images or
  * indeterminate ARIA) into structured `needsHumanReview` entries instead of dropping them.
  */
@@ -72,13 +99,251 @@ export function extractIncompleteForReview(
 }
 
 /**
+ * Waits for document fonts and layout dimensions to remain stable for a quiet period
+ * before running behavioral checks (reduces flakiness from late font swaps/animations).
+ */
+export async function waitForLayoutStability(
+  page: Page,
+  options: { quietMs?: number; timeoutMs?: number } = {},
+): Promise<{ stabilized: boolean }> {
+  const quietMs = options.quietMs ?? 250;
+  const timeoutMs = options.timeoutMs ?? 4000;
+
+  const stabilized = await page.evaluate(
+    async ({ quiet, timeout }) => {
+      try {
+        await document.fonts?.ready;
+      } catch {
+        // Ignore font readiness errors on restricted contexts.
+      }
+      const start = performance.now();
+      let lastW = document.documentElement.scrollWidth;
+      let lastH = document.documentElement.scrollHeight;
+      let quietSince = performance.now();
+
+      while (performance.now() - start < timeout) {
+        await new Promise((r) => setTimeout(r, 50));
+        const w = document.documentElement.scrollWidth;
+        const h = document.documentElement.scrollHeight;
+        if (w !== lastW || h !== lastH) {
+          lastW = w;
+          lastH = h;
+          quietSince = performance.now();
+        } else if (performance.now() - quietSince >= quiet) {
+          return true;
+        }
+      }
+      return false;
+    },
+    { quiet: quietMs, timeout: timeoutMs },
+  );
+
+  return { stabilized };
+}
+
+/**
+ * Resolves the deepest focused element, traversing open shadow roots.
+ */
+export async function getDeepActiveElementInfo(page: Page): Promise<{
+  selector: string;
+  tagName: string;
+  inShadowDom: boolean;
+  isBody: boolean;
+  rect: { x: number; y: number; width: number; height: number } | null;
+}> {
+  return page.evaluate(() => {
+    let el: Element | null = document.activeElement;
+    let inShadowDom = false;
+    while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+      el = el.shadowRoot.activeElement;
+      inShadowDom = true;
+    }
+    if (!el || el === document.body || el === document.documentElement) {
+      return {
+        selector: "body",
+        tagName: "body",
+        inShadowDom: false,
+        isBody: true,
+        rect: null,
+      };
+    }
+    const r = el.getBoundingClientRect();
+    const selector = el.id
+      ? `#${el.id}`
+      : `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""}`;
+    return {
+      selector,
+      tagName: el.tagName.toLowerCase(),
+      inShadowDom,
+      isBody: false,
+      rect: { x: r.x, y: r.y, width: r.width, height: r.height },
+    };
+  });
+}
+
+/**
  * Checks whether the page overflows horizontally at 320px width (WCAG 1.4.10 Reflow).
+ * Kept for concise assertions; use `checkReflowRisk()` for RTL-safe scroll delta + verdict.
  */
 export async function getHorizontalOverflowPx(page: Page): Promise<number> {
-  return page.evaluate(() => {
+  const result = await checkReflowRisk(page);
+  return result.overflowPx;
+}
+
+/**
+ * Behavioral Reflow risk check (WCAG 1.4.10) with layout stabilization and RTL-safe
+ * horizontal scroll magnitude verification. Returns an indicator verdict because
+ * automation cannot decide whether an SC 1.4.10 2D-layout exception applies.
+ */
+export async function checkReflowRisk(page: Page): Promise<{
+  verdict: "no-overflow-detected" | "potential-reflow-barrier" | "cant-tell";
+  evidenceStatus: EvidenceStatus;
+  overflowPx: number;
+  scrolledPx: number;
+}> {
+  const { stabilized } = await waitForLayoutStability(page);
+  if (!stabilized) {
+    return {
+      verdict: "cant-tell",
+      evidenceStatus: "cant-tell",
+      overflowPx: 0,
+      scrolledPx: 0,
+    };
+  }
+
+  const metrics = await page.evaluate(() => {
     const doc = document.documentElement;
-    return Math.max(0, Math.ceil(doc.scrollWidth - window.innerWidth));
+    const overflowPx = Math.max(0, Math.ceil(doc.scrollWidth - window.innerWidth));
+    const before = window.scrollX;
+    const dir = window.getComputedStyle(doc).direction;
+    window.scrollBy(dir === "rtl" ? -200 : 200, 0);
+    const after = window.scrollX;
+    const scrolledPx = Math.round(Math.abs(after - before));
+    window.scrollTo(before, window.scrollY);
+    return { overflowPx, scrolledPx };
   });
+
+  const hasOverflow = metrics.overflowPx > 0 || metrics.scrolledPx > 0;
+  return {
+    verdict: hasOverflow ? "potential-reflow-barrier" : "no-overflow-detected",
+    evidenceStatus: hasOverflow ? "automated-indicator" : "confirmed",
+    overflowPx: metrics.overflowPx,
+    scrolledPx: metrics.scrolledPx,
+  };
+}
+
+/**
+ * Behavioral Focus Visible check (WCAG 2.4.7) using real Tab navigation and
+ * region-scoped focused vs. unfocused screenshot comparison (walking open shadow roots).
+ * Note: A visible pixel change does not by itself prove 3:1 focus contrast (1.4.11)
+ * or focus indicator size (2.4.13); pair with contrast and manual checks.
+ */
+export async function checkFocusVisibleRegionDiff(
+  page: Page,
+  options: { maxStops?: number; padding?: number } = {},
+): Promise<
+  Array<{
+    stop: number;
+    selector: string;
+    verdict: "visible-change-detected" | "confirmed-no-visible-change" | "cant-tell";
+    evidenceStatus: EvidenceStatus;
+  }>
+> {
+  const maxStops = options.maxStops ?? 15;
+  const padding = options.padding ?? 12;
+  const results: Array<{
+    stop: number;
+    selector: string;
+    verdict: "visible-change-detected" | "confirmed-no-visible-change" | "cant-tell";
+    evidenceStatus: EvidenceStatus;
+  }> = [];
+
+  const { stabilized } = await waitForLayoutStability(page);
+  if (!stabilized) {
+    return [
+      {
+        stop: 0,
+        selector: "document",
+        verdict: "cant-tell",
+        evidenceStatus: "cant-tell",
+      },
+    ];
+  }
+
+  const vp = page.viewportSize() ?? { width: 1280, height: 800 };
+
+  for (let stop = 1; stop <= maxStops; stop++) {
+    await page.keyboard.press("Tab");
+    const info = await getDeepActiveElementInfo(page);
+    if (info.isBody || !info.rect || info.rect.width === 0 || info.rect.height === 0) {
+      results.push({
+        stop,
+        selector: info.selector,
+        verdict: "cant-tell",
+        evidenceStatus: "cant-tell",
+      });
+      continue;
+    }
+
+    const clipX = Math.max(0, Math.floor(info.rect.x - padding));
+    const clipY = Math.max(0, Math.floor(info.rect.y - padding));
+    const clipW = Math.min(vp.width - clipX, Math.ceil(info.rect.width + padding * 2));
+    const clipH = Math.min(vp.height - clipY, Math.ceil(info.rect.height + padding * 2));
+    if (clipW <= 0 || clipH <= 0) {
+      results.push({
+        stop,
+        selector: info.selector,
+        verdict: "cant-tell",
+        evidenceStatus: "cant-tell",
+      });
+      continue;
+    }
+
+    const clip = { x: clipX, y: clipY, width: clipW, height: clipH };
+    const focusedPng = await page.screenshot({ clip });
+
+    // Blur temporarily to capture unfocused reference of the exact same region, then restore focus.
+    const restored = await page.evaluate(() => {
+      let el: Element | null = document.activeElement;
+      while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+        el = el.shadowRoot.activeElement;
+      }
+      if (!(el instanceof HTMLElement)) return false;
+      (window as unknown as Record<string, unknown>).__a11yPrevFocused = el;
+      el.blur();
+      return true;
+    });
+
+    if (!restored) {
+      results.push({
+        stop,
+        selector: info.selector,
+        verdict: "cant-tell",
+        evidenceStatus: "cant-tell",
+      });
+      continue;
+    }
+
+    const unfocusedPng = await page.screenshot({ clip });
+
+    await page.evaluate(() => {
+      const prev = (window as unknown as Record<string, unknown>).__a11yPrevFocused as
+        | HTMLElement
+        | undefined;
+      prev?.focus({ preventScroll: true });
+      delete (window as unknown as Record<string, unknown>).__a11yPrevFocused;
+    });
+
+    const changed = Buffer.compare(focusedPng, unfocusedPng) !== 0;
+    results.push({
+      stop,
+      selector: info.selector,
+      verdict: changed ? "visible-change-detected" : "confirmed-no-visible-change",
+      evidenceStatus: changed ? "confirmed" : "automated-indicator",
+    });
+  }
+
+  return results;
 }
 
 /**
@@ -131,6 +396,62 @@ export async function findPasteBlockingInputs(page: Page): Promise<string[]> {
       }
     });
     return blocked;
+  });
+}
+
+/**
+ * Detects interactive controls where an explicit `aria-label` or `aria-labelledby`
+ * drops or reorders visible label text, breaking speech recognition / voice control
+ * commands (WCAG 2.5.3 Label in Name).
+ */
+export async function findLabelInNameMismatches(
+  page: Page,
+): Promise<Array<{ selector: string; visibleText: string; accessibleName: string }>> {
+  return page.evaluate(() => {
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const mismatches: Array<{ selector: string; visibleText: string; accessibleName: string }> = [];
+    const controls = document.querySelectorAll<HTMLElement>(
+      'a[href], button, [role="button"], [role="link"], [role="menuitem"], [role="tab"], summary',
+    );
+
+    controls.forEach((el) => {
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") return;
+
+      const visibleText = norm(el.innerText || "");
+      if (visibleText.length < 2) return;
+
+      let explicitName = "";
+      const labelledBy = el.getAttribute("aria-labelledby");
+      if (labelledBy) {
+        explicitName = labelledBy
+          .split(/\s+/)
+          .map((id) => document.getElementById(id)?.textContent || "")
+          .join(" ");
+      } else if (el.hasAttribute("aria-label")) {
+        explicitName = el.getAttribute("aria-label") || "";
+      }
+      if (!explicitName.trim()) return;
+
+      const normName = norm(explicitName);
+      if (!normName.includes(visibleText)) {
+        const selector = el.id
+          ? `#${el.id}`
+          : `${el.tagName.toLowerCase()}[aria-label="${(el.getAttribute("aria-label") || "").slice(0, 32)}"]`;
+        mismatches.push({
+          selector,
+          visibleText: (el.innerText || "").trim(),
+          accessibleName: explicitName.trim(),
+        });
+      }
+    });
+    return mismatches;
   });
 }
 
@@ -210,6 +531,53 @@ export async function findUndersizedTargets(
 }
 
 /**
+ * Temporarily applies WCAG 1.4.4 Resize Text (200% root font scaling) distinctly from
+ * 320px Reflow (1.4.10) and reports visible containers whose text becomes clipped.
+ */
+export async function findResizeTextClipping(
+  page: Page,
+  scalePercent = 200,
+): Promise<Array<{ selector: string; overflowX: number; overflowY: number }>> {
+  const styleId = "__a11y-resize-text-check";
+  await page.evaluate(
+    ({ id, pct }) => {
+      const style = document.createElement("style");
+      style.id = id;
+      style.textContent = `html { font-size: ${pct}% !important; }`;
+      document.head.appendChild(style);
+    },
+    { id: styleId, pct: scalePercent },
+  );
+
+  try {
+    return await page.evaluate(() => {
+      const clipped: Array<{ selector: string; overflowX: number; overflowY: number }> = [];
+      document.querySelectorAll<HTMLElement>("body *").forEach((el) => {
+        if (!el.textContent?.trim()) return;
+        const style = window.getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") return;
+        const clipsX = style.overflowX === "hidden" || style.overflowX === "clip";
+        const clipsY = style.overflowY === "hidden" || style.overflowY === "clip";
+        if (!clipsX && !clipsY) return;
+        if (el.clientWidth === 0 || el.clientHeight === 0) return;
+
+        const ox = clipsX ? Math.max(0, Math.ceil(el.scrollWidth - el.clientWidth)) : 0;
+        const oy = clipsY ? Math.max(0, Math.ceil(el.scrollHeight - el.clientHeight)) : 0;
+        if (ox > 4 || oy > 4) {
+          const selector = el.id
+            ? `#${el.id}`
+            : `${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).trim().split(/\s+/).slice(0, 2).join(".") : ""}`;
+          clipped.push({ selector, overflowX: ox, overflowY: oy });
+        }
+      });
+      return clipped;
+    });
+  } finally {
+    await page.evaluate((id) => document.getElementById(id)?.remove(), styleId);
+  }
+}
+
+/**
  * Temporarily applies WCAG 1.4.12 Text Spacing overrides and reports visible containers
  * whose text becomes clipped by overflow rules, then removes the injected stylesheet.
  */
@@ -260,11 +628,15 @@ export async function findTextSpacingClipping(
 }
 
 /**
- * Checks whether the currently focused element is visibly obscured by a fixed/sticky overlay (WCAG 2.4.11).
+ * Checks whether the currently focused element (walking open shadow roots) is visibly
+ * obscured by a fixed/sticky overlay (WCAG 2.4.11).
  */
 export async function isFocusedElementObscured(page: Page): Promise<boolean> {
   return page.evaluate(() => {
-    const el = document.activeElement as HTMLElement | null;
+    let el: Element | null = document.activeElement;
+    while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+      el = el.shadowRoot.activeElement;
+    }
     if (!el || el === document.body) return false;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return true;
@@ -299,23 +671,14 @@ export async function checkSpaRouteTransition(
 
   const nextUrl = page.url();
   const nextTitle = await page.title();
-  const focusInfo = await page.evaluate(() => {
-    const el = document.activeElement;
-    if (!el || el === document.body || el === document.documentElement) {
-      return { desc: "body", isBody: true };
-    }
-    const desc = el.id
-      ? `${el.tagName.toLowerCase()}#${el.id}`
-      : `${el.tagName.toLowerCase()}[role="${el.getAttribute("role") || ""}"]`;
-    return { desc, isBody: false };
-  });
+  const focusInfo = await getDeepActiveElementInfo(page);
 
   return {
     urlChanged: nextUrl !== previousUrl,
     titleChanged: nextTitle !== previousTitle,
     previousTitle,
     nextTitle,
-    activeElementAfter: focusInfo.desc,
+    activeElementAfter: focusInfo.selector,
     focusStayedOnBody: focusInfo.isBody,
   };
 }

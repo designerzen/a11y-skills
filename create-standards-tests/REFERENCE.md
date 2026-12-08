@@ -83,10 +83,15 @@ Google Lighthouse's Accessibility category runs a smaller curated subset of `axe
 
 | Helper | Criterion / Impact | What it catches |
 |---|---|---|
+| `waitForLayoutStability(page)` & `getDeepActiveElementInfo(page)` | Behavioral reliability | Waits for `document.fonts.ready` + stable layout dimensions before measurements and resolves focus through open shadow roots. |
+| `checkReflowRisk(page)` | WCAG 1.4.10 (AA) | RTL-safe 320px horizontal overflow + scroll delta returning `no-overflow-detected`, `potential-reflow-barrier` (`automated-indicator`), or `cant-tell`. |
+| `findResizeTextClipping(page, 200)` | WCAG 1.4.4 (AA) | Clipped containers at 200% root text resize (tested distinctly from 320px Reflow). |
+| `checkFocusVisibleRegionDiff(page)` | WCAG 2.4.7 (A) | Real `Tab` press + padded focused vs. unfocused region screenshot comparison (open shadow-root aware). Pixel change still requires contrast (`1.4.11`) and size (`2.4.13`) review. |
+| `findLabelInNameMismatches(page)` | WCAG 2.5.3 (A) | Interactive controls where `aria-label` or `aria-labelledby` omits or reorders visible text, breaking speech recognition / voice control. |
 | `findPasteBlockingInputs(page)` | WCAG 3.3.8 (AA) | Password, email, and text inputs calling `preventDefault()` on `paste`, blocking password managers and assistive input tools. |
 | `findUndersizedTargets(page, { minPx })` | WCAG 2.5.8 (AA `24px`) / 2.5.5 (AAA `44px`) | Interactive controls smaller than the target threshold (excluding inline prose links and supporting the AA spacing exception). |
-| `extractIncompleteForReview(results)` | All selected standards | Harvests `axe-core` `results.incomplete` items (for example contrast over gradients/photos or ambiguous ARIA) into `needsHumanReview` instead of dropping them. |
-| `findTextSpacingClipping(page)` | WCAG 1.4.12 (AA) / 1.4.4 (AA) | Text containers with `overflow: hidden`/`clip` that truncate text when WCAG 1.4.12 line/letter/word/paragraph spacing overrides are applied. |
+| `summarizeAxeCounts(results)` & `extractIncompleteForReview(results)` | All selected standards | Preserves raw `violations`/`incomplete`/`passes`/`inapplicable` counts and harvests `results.incomplete` items into `needsHumanReview` instead of dropping them. |
+| `findTextSpacingClipping(page)` | WCAG 1.4.12 (AA) | Text containers with `overflow: hidden`/`clip` that truncate text when WCAG 1.4.12 line/letter/word/paragraph spacing overrides are applied. |
 | `checkSpaRouteTransition(page, trigger)` | WCAG 2.4.2 (A) / 2.4.3 (A) | Single-page-app route transitions that fail to update `document.title` or leave keyboard focus stranded on `body`. |
 | `measureLayoutShift(page)` | Cognitive / magnifier / motor barrier | Unexpected layout shifts (`CLS > 0.1` without recent user input) that cause mis-clicks or lost reading position. |
 | `findBrokenImages(page)` & `attachConsoleErrorCollector(page)` | WCAG 1.1.1 / widget reliability | Visible `<img>` elements with `naturalWidth === 0` and uncaught runtime/console errors triggered during keyboard or page interaction. |
@@ -264,6 +269,7 @@ Both `findings-automated.json` and `findings-assistive-tech.json` use the same c
     ],
     "pagesAudited": 4,
     "pageCap": 20,
+    "axeCounts": { "violations": 2, "incomplete": 1, "passes": 41, "inapplicable": 18 },
     "skippedUrls": [
       { "url": "https://staging.example.org/account/delete", "reason": "Destructive action skipped (read-only mode)" }
     ],
@@ -291,6 +297,10 @@ Both `findings-automated.json` and `findings-assistive-tech.json` use the same c
           "id": "login-contrast-submit",
           "title": "WCAG 1.4.3 — Insufficient colour contrast on Sign in button in dark mode",
           "severity": "serious",
+          "evidenceStatus": "confirmed",
+          "decisionState": "auto-fixable",
+          "rootCauseCluster": "Shared primary button token (.btn-primary)",
+          "affectedInstances": 4,
           "criterion": "WCAG 1.4.3 Contrast (Minimum) (AA)",
           "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
           "environments": ["dark-mode"],
@@ -312,14 +322,27 @@ Both `findings-automated.json` and `findings-assistive-tech.json` use the same c
 }
 ```
 
-### Severity scale
+### Severity, evidence status, and decision states
 
-Align severity with user impact (matching [`../ACCESSIBILITY.md`](../ACCESSIBILITY.md)):
+Keep these three axes separate — never infer one from another:
 
-- `critical` — Core task is completely blocked with no accessible workaround, or creates a safety/trap risk.
-- `serious` — Major task is blocked or requires a severe, unreliable workaround.
-- `moderate` — Task remains possible but causes substantial confusion, friction, or lost context.
-- `minor` — Limited impact; task remains understandable and operable.
+- **Severity (user impact, matching [`../ACCESSIBILITY.md`](../ACCESSIBILITY.md)):**
+  - `critical` — Core task is completely blocked with no accessible workaround, or creates a safety/trap risk.
+  - `serious` — Major task is blocked or requires a severe, unreliable workaround.
+  - `moderate` — Task remains possible but causes substantial confusion, friction, or lost context.
+  - `minor` — Limited impact; task remains understandable and operable.
+- **Evidence status (how strong the automated/behavioral observation is):**
+  - `confirmed` — Preconditions were met to confirm the failure for this tested instance (still not a full SC conformance claim).
+  - `automated-indicator` — Strong signal correlated with a barrier, but an SC exception or context check still requires human review (for example, 320px overflow on a data table under SC 1.4.10).
+  - `cant-tell` — Check could not reach a reliable verdict (unstable layout, cross-origin iframe, dynamic animation).
+  - `test-error` — The check itself failed to execute.
+- **Decision state (who needs to be involved to resolve it):**
+  - `auto-fixable` — Unambiguous technical fix with low risk (for example missing `lang`, duplicate ID, token contrast).
+  - `human-confirmation-needed` — Clear rule requiring human check of intent/context (for example alt text accuracy).
+  - `cross-role-decision-needed` — Multiple valid design, content, or engineering trade-offs (for example chart alternatives or navigation structure).
+  - `user-research-needed` — Uncertain user impact requiring testing with disabled people.
+  - `specialist-review-needed` — Complex domain or assistive-technology edge case requiring specialist input.
+- **Root-cause clustering (`rootCauseCluster`, `affectedInstances`):** Group shared-component defects (such as a header or button token repeated across 20 pages) under one probable cluster so reports highlight systemic fixes instead of repeating identical failures.
 
 ---
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2 — 2026-12-08
+
+- Adopted behavioral and reporting lessons informed by [`mgifford/accessibility-skills`](https://github.com/mgifford/accessibility-skills):
+  - Added `evidenceStatus` (`confirmed`, `automated-indicator`, `cant-tell`, `test-error`), `decisionState` (`auto-fixable` through `user-research-needed`), raw `axeCounts`, and `rootCauseCluster` / `affectedInstances` grouping to the findings schema and `scripts/generate-report.mjs`.
+  - Added `waitForLayoutStability`, `getDeepActiveElementInfo` (open shadow-root traversal), `checkReflowRisk` (RTL-safe scroll delta + `automated-indicator` verdict), `findResizeTextClipping` (distinct WCAG 1.4.4 200% text resize check), `checkFocusVisibleRegionDiff` (WCAG 2.4.7 real `Tab` region screenshot diff), `findLabelInNameMismatches` (WCAG 2.5.3 speech recognition / voice control), and `summarizeAxeCounts` to `templates/a11y-helpers.ts`.
+  - Refined `SKILL.md` and `REFERENCE.md` for barrier-first reporting and non-monolithic framing of disabled users.
+  - Added eval `#10` covering evidence status separation, root-cause clustering, and WCAG 2.5.3 voice-control mismatches.
+
 ## 1.1 — 2026-12-08
 
 - Added seven Lighthouse-inspired programmatic issue-catching helpers directly into `templates/a11y-helpers.ts` (avoiding Lighthouse's smaller `axe-core` subset and misleading 0–100 score):

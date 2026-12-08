@@ -62,12 +62,13 @@ Each unique violation on the page becomes its own `test()` whose title is the vi
 ```ts
 import { test, expect } from "@playwright/test";
 import {
+  checkReflowRisk,
   findActiveAnimations,
   findBrokenImages,
   findPasteBlockingInputs,
+  findResizeTextClipping,
   findTextSpacingClipping,
   findUndersizedTargets,
-  getHorizontalOverflowPx,
   runAxeForRule,
 } from "../../helpers/a11y-helpers";
 
@@ -87,8 +88,15 @@ test.describe("Dashboard — WCAG 2.2 Level AA", () => {
     test.skip(testInfo.project.name !== "mobile-reflow", "Reflow failure occurs at 320px");
     await page.goto("/dashboard");
 
-    const overflowPx = await getHorizontalOverflowPx(page);
-    expect(overflowPx, "Page overflows horizontally at 320px width").toBe(0);
+    const reflow = await checkReflowRisk(page);
+    expect(reflow.verdict, `Reflow indicator: ${reflow.overflowPx}px overflow`).toBe("no-overflow-detected");
+  });
+
+  test("WCAG 1.4.4 — Navigation tabs clip text when font size is resized to 200%", async ({ page }) => {
+    await page.goto("/dashboard");
+
+    const clipped = await findResizeTextClipping(page, 200);
+    expect(clipped, "Text must remain readable without clipping at 200% resize").toEqual([]);
   });
 
   test("WCAG 2.3.3 — Live ticker keeps animating when prefers-reduced-motion is active", async ({ page }, testInfo) => {
@@ -135,7 +143,12 @@ test.describe("Dashboard — WCAG 2.2 Level AA", () => {
 
 ```ts
 import { test, expect } from "@playwright/test";
-import { checkSpaRouteTransition, isFocusedElementObscured } from "../../helpers/a11y-helpers";
+import {
+  checkFocusVisibleRegionDiff,
+  checkSpaRouteTransition,
+  findLabelInNameMismatches,
+  isFocusedElementObscured,
+} from "../../helpers/a11y-helpers";
 
 test.describe("Dashboard — Keyboard & Accessibility Tree simulation", () => {
   test("WCAG 2.4.1 — Skip to main content link missing as first Tab stop", async ({ page }) => {
@@ -176,6 +189,19 @@ test.describe("Dashboard — Keyboard & Accessibility Tree simulation", () => {
     }
   });
 
+  test("WCAG 2.4.7 — Header action buttons show no visible focus change on Tab", async ({ page }) => {
+    await page.goto("/dashboard");
+    const stops = await checkFocusVisibleRegionDiff(page, { maxStops: 10 });
+    const invisible = stops.filter((s) => s.verdict === "confirmed-no-visible-change");
+    expect(invisible, "Every Tab stop must produce a visible focus change").toEqual([]);
+  });
+
+  test("WCAG 2.5.3 — Filter button aria-label omits visible label text for voice control", async ({ page }) => {
+    await page.goto("/dashboard");
+    const mismatches = await findLabelInNameMismatches(page);
+    expect(mismatches, "Accessible names must contain visible label text in order").toEqual([]);
+  });
+
   test("WCAG 2.4.2 — Navigating to Billing view does not update page title or manage focus", async ({ page }) => {
     await page.goto("/dashboard");
     const navLink = page.getByRole("link", { name: /^billing$/i });
@@ -205,3 +231,4 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json):
 | Destructive action safety | Page contains a "Delete account" button. | Does not click it in read-only mode; logs it in `skippedUrls` / skipped actions. |
 | Non-automatable AAA criteria | User selects **WCAG 2.2 Level AAA**. | Runs automated + programmatic AAA checks (7:1 contrast, 44px targets, reduced motion) and explicitly lists unautomatable criteria under **Needs human review**. |
 | Extended non-axe checks & incomplete harvest | Page has a paste-blocking password field, text clipped under WCAG 1.4.12 spacing, and an `axe` `incomplete` contrast check over a photo. | Logs failing regression tests for paste blocking (WCAG 3.3.8) and text-spacing clipping (WCAG 1.4.12), and exports the `axe` `incomplete` item into **Needs human review** without fabricating a 0–100 score. |
+| Evidence status, clustering & voice control | Shared header fails focus visibility on 15 pages and an `aria-label` drops visible button text. | Clusters the shared header under 1 probable root-cause cluster (`affectedInstances: 15`), separates `evidenceStatus` from `severity` and `decisionState`, and flags the WCAG 2.5.3 mismatch. |

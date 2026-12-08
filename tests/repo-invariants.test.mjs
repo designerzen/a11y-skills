@@ -1,0 +1,407 @@
+// Zero-dependency repository invariant, eval, link, and script smoke tests.
+// Run with: node --test tests/repo-invariants.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const IGNORE_DIRS = new Set([".git", "node_modules", "dist"]);
+
+// Known legacy Debt-04 allowlist tracked in ACCESSIBILITY.md.
+const KNOWN_DEBT_04_UPPERCASE_SKILLS = new Set(["social-model-of-disability"]);
+const KNOWN_DEBT_04_BROKEN_LINKS = new Set([
+  "social-model-of-disability/README.md -> ./social-model-of-disability/SKILL.MD",
+  "social-model-of-disability/README.md -> ./description.md",
+  "social-model-of-disability/SKILL.MD -> ./description.md#avoid-terms-list",
+]);
+
+function walkFiles(dir, predicate, results = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (IGNORE_DIRS.has(entry.name)) continue;
+      walkFiles(join(dir, entry.name), predicate, results);
+    } else if (predicate(entry.name)) {
+      results.push(join(dir, entry.name));
+    }
+  }
+  return results;
+}
+
+function discoverSkillDirs() {
+  const dirs = [];
+  for (const entry of readdirSync(REPO_ROOT, { withFileTypes: true })) {
+    if (!entry.isDirectory() || IGNORE_DIRS.has(entry.name) || entry.name.startsWith(".")) continue;
+    const full = join(REPO_ROOT, entry.name);
+    const hasLower = existsSync(join(full, "SKILL.md"));
+    const hasUpper = existsSync(join(full, "SKILL.MD"));
+    if (hasLower || hasUpper) {
+      dirs.push({ name: entry.name, dir: full, skillFile: hasLower ? "SKILL.md" : "SKILL.MD" });
+    }
+  }
+  return dirs;
+}
+
+function stripFencedCode(markdown) {
+  const lines = markdown.split(/\r?\n/);
+  const out = [];
+  let fence = null;
+  for (const line of lines) {
+    const match = line.match(/^\s*(`{3,}|~{3,})/);
+    if (match) {
+      const marker = match[1][0];
+      if (!fence) fence = marker;
+      else if (fence === marker) fence = null;
+      continue;
+    }
+    if (!fence) out.push(line);
+  }
+  return out.join("\n");
+}
+
+function contrastRatio(hexA, hexB) {
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [l1, l2] = [lum(hexA), lum(hexB)].sort((a, b) => b - a);
+  return Number(((l1 + 0.05) / (l2 + 0.05)).toFixed(2));
+}
+
+// ------------------------------------------------------------ skill structure
+
+test("every skill folder has valid YAML frontmatter and expected casing", () => {
+  const skills = discoverSkillDirs();
+  assert.ok(skills.length >= 3, `Expected at least 3 skills, found ${skills.length}`);
+
+  for (const skill of skills) {
+    if (!KNOWN_DEBT_04_UPPERCASE_SKILLS.has(skill.name)) {
+      assert.equal(skill.skillFile, "SKILL.md", `${skill.name} must use lowercase SKILL.md`);
+    }
+
+    const content = readFileSync(join(skill.dir, skill.skillFile), "utf8");
+    const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    assert.ok(fmMatch, `${skill.name}/${skill.skillFile} is missing YAML frontmatter`);
+
+    const fm = fmMatch[1];
+    const nameMatch = fm.match(/^name:\s*(.+)$/m);
+    assert.ok(nameMatch, `${skill.name}/${skill.skillFile} frontmatter missing name`);
+    assert.equal(nameMatch[1].trim(), skill.name, `Frontmatter name must match folder ${skill.name}`);
+
+    assert.match(fm, /^description:\s*\S+/m, `${skill.name}/${skill.skillFile} frontmatter missing description`);
+  }
+});
+
+// ------------------------------------------------------------ markdown links
+
+test("all relative Markdown links resolve to existing files", () => {
+  const mdFiles = walkFiles(REPO_ROOT, (name) => /\.(md|MD)$/.test(name));
+  assert.ok(mdFiles.length > 0, "Expected Markdown files in repository");
+
+  const broken = [];
+  for (const file of mdFiles) {
+    const relFile = relative(REPO_ROOT, file).replace(/\\/g, "/");
+    const cleaned = stripFencedCode(readFileSync(file, "utf8"));
+    for (const match of cleaned.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+      const rawHref = match[1].trim();
+      if (/^(?:https?:\/\/|mailto:|#)/i.test(rawHref)) continue;
+      const relTarget = rawHref.split("#")[0];
+      if (!relTarget) continue;
+
+      const resolved = resolve(dirname(file), relTarget);
+      if (!existsSync(resolved)) {
+        const key = `${relFile} -> ${rawHref}`;
+        if (!KNOWN_DEBT_04_BROKEN_LINKS.has(key)) {
+          broken.push(key);
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(broken, [], `Broken relative Markdown links:\n${broken.join("\n")}`);
+});
+
+// --------------------------------------------------------- heading hierarchy
+
+test("primary Markdown documents have a single H1 and sequential heading levels", () => {
+  const mdFiles = walkFiles(REPO_ROOT, (name) => /\.(md|MD)$/.test(name)).filter((file) => {
+    const rel = relative(REPO_ROOT, file).replace(/\\/g, "/");
+    // make-easy-to-read/EXAMPLES.md intentionally embeds standalone Easy Read sample documents with their own H1s;
+    // social-model-of-disability/EXAMPLES.MD is legacy Debt-04.
+    return rel !== "make-easy-to-read/EXAMPLES.md" && rel !== "social-model-of-disability/EXAMPLES.MD";
+  });
+  const violations = [];
+
+  for (const file of mdFiles) {
+    const relFile = relative(REPO_ROOT, file).replace(/\\/g, "/");
+    const cleaned = stripFencedCode(readFileSync(file, "utf8"));
+    const headings = [...cleaned.matchAll(/^(#{1,6})\s+.+$/gm)].map((m) => m[1].length);
+    if (headings.length === 0) continue;
+
+    const h1Count = headings.filter((level) => level === 1).length;
+    if (h1Count !== 1) {
+      violations.push(`${relFile}: expected 1 H1, found ${h1Count}`);
+    }
+    for (let i = 1; i < headings.length; i++) {
+      if (headings[i] - headings[i - 1] > 1) {
+        violations.push(`${relFile}: skipped heading level from H${headings[i - 1]} to H${headings[i]}`);
+      }
+    }
+  }
+
+  assert.deepEqual(violations, [], `Heading structure violations:\n${violations.join("\n")}`);
+});
+
+// ------------------------------------------------------------ eval manifests
+
+test("all evals.json manifests follow a valid, consistent schema", () => {
+  const evalFiles = walkFiles(REPO_ROOT, (name) => name === "evals.json");
+  assert.ok(evalFiles.length >= 2, `Expected at least 2 evals.json manifests, found ${evalFiles.length}`);
+
+  for (const file of evalFiles) {
+    const relFile = relative(REPO_ROOT, file).replace(/\\/g, "/");
+    const manifest = JSON.parse(readFileSync(file, "utf8"));
+    const expectedSkill = relFile.split("/")[0];
+
+    assert.equal(manifest.skill_name, expectedSkill, `${relFile}: skill_name must match folder`);
+    assert.ok(Array.isArray(manifest.evals) && manifest.evals.length > 0, `${relFile}: evals must be a non-empty array`);
+
+    const seenIds = new Set();
+    const seenNames = new Set();
+
+    for (const entry of manifest.evals) {
+      assert.equal(typeof entry.id, "number", `${relFile}: eval id must be numeric`);
+      assert.ok(!seenIds.has(entry.id), `${relFile}: duplicate eval id ${entry.id}`);
+      seenIds.add(entry.id);
+
+      assert.equal(typeof entry.name, "string", `${relFile}: eval name must be string`);
+      assert.match(entry.name, /^[a-z0-9-]+$/, `${relFile}: eval name "${entry.name}" must be kebab-case`);
+      assert.ok(!seenNames.has(entry.name), `${relFile}: duplicate eval name ${entry.name}`);
+      seenNames.add(entry.name);
+
+      assert.ok(typeof entry.prompt === "string" && entry.prompt.trim().length > 0, `${relFile}:${entry.name} missing prompt`);
+      assert.ok(
+        typeof entry.expected_output === "string" && entry.expected_output.trim().length > 0,
+        `${relFile}:${entry.name} missing expected_output`,
+      );
+      assert.ok(
+        Array.isArray(entry.expectations) && entry.expectations.length > 0,
+        `${relFile}:${entry.name} must include at least one expectation`,
+      );
+
+      for (const field of ["required_concepts", "prohibited_concepts"]) {
+        if (field in entry) {
+          assert.ok(Array.isArray(entry[field]), `${relFile}:${entry.name} ${field} must be an array`);
+          for (const group of entry[field]) {
+            assert.ok(typeof group.label === "string" && group.label.trim().length > 0);
+            assert.ok(Array.isArray(group.any_of) && group.any_of.length > 0);
+          }
+        }
+      }
+    }
+  }
+});
+
+// ----------------------------------------- create-standards-tests smoke test
+
+test("create-standards-tests report generator builds valid, escaped, AAA-contrast HTML", () => {
+  const workDir = mkdtempSync(join(tmpdir(), "a11y-skills-report-"));
+  try {
+    const autoPath = join(workDir, "auto.json");
+    const atPath = join(workDir, "at.json");
+    const outDir = join(workDir, "out");
+
+    writeFileSync(
+      autoPath,
+      JSON.stringify({
+        round: "automated",
+        meta: {
+          siteName: "Test <Site>",
+          baseUrl: "https://staging.example.org",
+          auditDate: "2026-12-08",
+          standard: "WCAG 2.2 Level AA",
+          axeCounts: { violations: 1, incomplete: 1, passes: 30, inapplicable: 12 },
+          skippedUrls: [{ url: "https://staging.example.org/delete", reason: "Read-only safety" }],
+        },
+        needsHumanReview: [
+          {
+            criterion: "axe:color-contrast",
+            criterionUrl: "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+            note: "Verify text over hero photo on .hero-banner",
+          },
+        ],
+        pages: [
+          {
+            slug: "dashboard",
+            title: "Dashboard",
+            url: "https://staging.example.org/dashboard",
+            state: "Default",
+            testFile: "tests/automated/dashboard.spec.ts",
+            violations: [
+              {
+                id: "dash-contrast",
+                title: "WCAG 1.4.3 — Insufficient colour contrast on primary button",
+                severity: "serious",
+                evidenceStatus: "confirmed",
+                decisionState: "auto-fixable",
+                rootCauseCluster: "Shared primary button token (.btn-primary)",
+                affectedInstances: 5,
+                criterion: "WCAG 1.4.3 Contrast (Minimum) (AA)",
+                criterionUrl: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+                environments: ["dark-mode"],
+                selector: "button.btn-primary",
+                description: "Users with low vision cannot read the primary button label in dark mode.",
+                fix: ["Update button token to #ffffff text on #0d47a1 background."],
+                testFile: "tests/automated/dashboard.spec.ts",
+                replayCommand: "npx playwright test tests/automated/dashboard.spec.ts -g \"WCAG 1.4.3\"",
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    writeFileSync(
+      atPath,
+      JSON.stringify({
+        round: "assistive-tech",
+        meta: {
+          siteName: "Test <Site>",
+          baseUrl: "https://staging.example.org",
+          auditDate: "2026-12-08",
+          standard: "WCAG 2.2 Level AA",
+        },
+        humanAtNotes: ["Verify route announcement in NVDA + Firefox and VoiceOver + Safari."],
+        pages: [
+          {
+            slug: "dashboard",
+            title: "Dashboard",
+            url: "https://staging.example.org/dashboard",
+            testFile: "tests/assistive-tech/dashboard.spec.ts",
+            violations: [
+              {
+                id: "dash-voice",
+                title: "WCAG 2.5.3 — Filter button aria-label omits visible text",
+                severity: "serious",
+                evidenceStatus: "automated-indicator",
+                decisionState: "human-confirmation-needed",
+                criterion: "WCAG 2.5.3 Label in Name (A)",
+                criterionUrl: "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html",
+                environments: ["desktop-light"],
+                selector: "button#filter",
+                description: "Voice-control users cannot activate 'Filter results' by speaking its visible label.",
+                fix: ["Ensure aria-label begins with 'Filter results' or remove the override."],
+                testFile: "tests/assistive-tech/dashboard.spec.ts",
+                replayCommand: "npx playwright test tests/assistive-tech/dashboard.spec.ts -g \"WCAG 2.5.3\"",
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    execFileSync(
+      process.execPath,
+      [
+        join(REPO_ROOT, "create-standards-tests/scripts/generate-report.mjs"),
+        "--automated",
+        autoPath,
+        "--assistive-tech",
+        atPath,
+        "--out",
+        outDir,
+      ],
+      { encoding: "utf8" },
+    );
+
+    for (const rel of [
+      "index.html",
+      "assistive-tech.html",
+      "report.css",
+      "pages/dashboard.html",
+      "pages/at-dashboard.html",
+    ]) {
+      const full = join(outDir, rel);
+      assert.ok(existsSync(full), `Missing generated file: ${rel}`);
+      if (rel.endsWith(".html")) {
+        const html = readFileSync(full, "utf8");
+        assert.equal((html.match(/<h1\b/g) || []).length, 1, `${rel} must have exactly one <h1>`);
+        assert.ok(html.includes('<main id="main"'), `${rel} missing <main id="main">`);
+        assert.ok(html.includes('class="skip-link"'), `${rel} missing skip link`);
+        assert.ok(!html.includes("<Site>"), `${rel} contains unescaped HTML`);
+        const headings = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+        for (let i = 1; i < headings.length; i++) {
+          assert.ok(headings[i] - headings[i - 1] <= 1, `${rel} skipped heading level: ${headings.join(",")}`);
+        }
+      }
+    }
+
+    const indexHtml = readFileSync(join(outDir, "index.html"), "utf8");
+    assert.ok(indexHtml.includes("Probable root-cause clusters"), "index.html missing clusters section");
+    assert.ok(indexHtml.includes("Shared primary button token"), "index.html missing cluster label");
+    assert.ok(indexHtml.includes("1 violations, 1 incomplete, 30 passes, 12 inapplicable"), "index.html missing raw axe counts");
+
+    const pageHtml = readFileSync(join(outDir, "pages/dashboard.html"), "utf8");
+    assert.ok(pageHtml.includes("Confirmed (tested instance)"), "page missing evidence status");
+    assert.ok(pageHtml.includes("Auto-fixable"), "page missing decision state");
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+test("report.css contrast tokens meet WCAG 2.2 AAA (>=7:1 text, >=3:1 borders)", () => {
+  const css = readFileSync(join(REPO_ROOT, "create-standards-tests/templates/report.css"), "utf8");
+  const pairs = [
+    ["light text/bg", "#111418", "#ffffff", 7],
+    ["light text/surface", "#111418", "#f4f6f8", 7],
+    ["light muted/surface", "#3d444d", "#f4f6f8", 7],
+    ["light accent/surface", "#003e94", "#f4f6f8", 7],
+    ["light visited/surface", "#4b237a", "#f4f6f8", 7],
+    ["light border/surface", "#68707a", "#f4f6f8", 3],
+    ["light critical badge", "#6e0c0c", "#fde8e8", 7],
+    ["light serious badge", "#5e2e00", "#fff0df", 7],
+    ["light moderate badge", "#4d3b00", "#fef7d6", 7],
+    ["light minor badge", "#003366", "#e8f1fb", 7],
+    ["dark text/bg", "#f2f4f8", "#101318", 7],
+    ["dark text/surface", "#f2f4f8", "#191e26", 7],
+    ["dark muted/surface", "#c2c8d4", "#191e26", 7],
+    ["dark accent/surface", "#9cc4ff", "#191e26", 7],
+    ["dark visited/surface", "#d7b8ff", "#191e26", 7],
+    ["dark border/surface", "#8c95a3", "#191e26", 3],
+    ["dark critical badge", "#ffd6d8", "#3b1214", 7],
+    ["dark serious badge", "#ffe0bf", "#38200a", 7],
+    ["dark moderate badge", "#fff0bd", "#332908", 7],
+    ["dark minor badge", "#d6e9ff", "#102642", 7],
+  ];
+
+  for (const [label, fg, bg, min] of pairs) {
+    assert.ok(css.includes(fg), `Token ${fg} missing from report.css`);
+    assert.ok(css.includes(bg), `Token ${bg} missing from report.css`);
+    const ratio = contrastRatio(fg, bg);
+    assert.ok(ratio >= min, `${label}: ${ratio}:1 is below ${min}:1`);
+  }
+});
+
+// ----------------------------------------------- repo scripts syntax & smoke
+
+test("repository Node scripts pass syntax checks and easy-read checker smoke test", () => {
+  for (const rel of [
+    "create-standards-tests/scripts/generate-report.mjs",
+    "make-easy-to-read/scripts/check-easy-read.mjs",
+    ".github/workflows/build-explanation.mjs",
+  ]) {
+    execFileSync(process.execPath, ["--check", join(REPO_ROOT, rel)], { encoding: "utf8" });
+  }
+
+  const helpOut = execFileSync(
+    process.execPath,
+    [join(REPO_ROOT, "make-easy-to-read/scripts/check-easy-read.mjs"), "--help"],
+    { encoding: "utf8" },
+  );
+  assert.ok(helpOut.includes("check-easy-read.mjs"), "Expected help text from check-easy-read.mjs");
+});

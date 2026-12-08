@@ -61,6 +61,21 @@ const SEVERITY_LABELS = {
   minor: "Minor",
 };
 
+const EVIDENCE_LABELS = {
+  confirmed: "Confirmed (tested instance)",
+  "automated-indicator": "Automated indicator (needs review)",
+  "cant-tell": "Can't tell (needs manual check)",
+  "test-error": "Test error",
+};
+
+const DECISION_LABELS = {
+  "auto-fixable": "Auto-fixable",
+  "human-confirmation-needed": "Human confirmation needed",
+  "cross-role-decision-needed": "Cross-role design/content decision",
+  "user-research-needed": "User research with disabled people needed",
+  "specialist-review-needed": "Specialist review needed",
+};
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;",
@@ -97,13 +112,45 @@ function normaliseSeverity(value) {
   return SEVERITY_ORDER.includes(key) ? key : "moderate";
 }
 
-function countBySeverity(pages) {
-  const counts = { total: 0, critical: 0, serious: 0, moderate: 0, minor: 0 };
+function summarizeFindings(pages) {
+  const counts = {
+    total: 0,
+    instances: 0,
+    critical: 0,
+    serious: 0,
+    moderate: 0,
+    minor: 0,
+    clusters: new Map(),
+  };
+
   for (const page of pages) {
+    const pageLabel = page.title || page.slug || page.url || "Page";
     for (const v of page.violations || []) {
       const sev = normaliseSeverity(v.severity);
+      const inst = Number.isInteger(v.affectedInstances) && v.affectedInstances > 0 ? v.affectedInstances : 1;
       counts[sev]++;
       counts.total++;
+      counts.instances += inst;
+
+      if (v.rootCauseCluster) {
+        const key = String(v.rootCauseCluster).trim();
+        if (!counts.clusters.has(key)) {
+          counts.clusters.set(key, {
+            cluster: key,
+            findings: 0,
+            instances: 0,
+            pages: new Set(),
+            highestSeverity: sev,
+          });
+        }
+        const entry = counts.clusters.get(key);
+        entry.findings++;
+        entry.instances += inst;
+        entry.pages.add(pageLabel);
+        if (SEVERITY_ORDER.indexOf(sev) < SEVERITY_ORDER.indexOf(entry.highestSeverity)) {
+          entry.highestSeverity = sev;
+        }
+      }
     }
   }
   return counts;
@@ -163,6 +210,11 @@ function renderLayout({ title, heading, subtitle, cssHref, navLinks, mainHtml, f
 function renderViolationCard(v, index, assetPrefix) {
   const sev = normaliseSeverity(v.severity);
   const sevLabel = SEVERITY_LABELS[sev];
+  const evidenceKey = String(v.evidenceStatus || "").toLowerCase();
+  const evidenceLabel = EVIDENCE_LABELS[evidenceKey] || null;
+  const decisionKey = String(v.decisionState || "").toLowerCase();
+  const decisionLabel = DECISION_LABELS[decisionKey] || null;
+
   const criterionHref = safeHref(v.criterionUrl);
   const criterionHtml = criterionHref
     ? `<a href="${escapeHtml(criterionHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(v.criterion || v.criterionUrl)}</a>`
@@ -201,6 +253,7 @@ function renderViolationCard(v, index, assetPrefix) {
   return `<article class="violation-card" aria-labelledby="${escapeHtml(cardId)}">
         <div class="violation-head">
           <span class="badge badge-${sev}">${sevLabel}</span>
+          ${evidenceLabel ? `<span class="pill">${escapeHtml(evidenceLabel)}</span>` : ""}
           <h3 id="${escapeHtml(cardId)}">${escapeHtml(v.title)}</h3>
         </div>
         ${envs}
@@ -211,6 +264,22 @@ function renderViolationCard(v, index, assetPrefix) {
             <dt>Standard reference</dt>
             <dd>${criterionHtml}</dd>
           </div>
+          ${
+            decisionLabel
+              ? `<div>
+            <dt>Decision state</dt>
+            <dd>${escapeHtml(decisionLabel)}</dd>
+          </div>`
+              : ""
+          }
+          ${
+            v.rootCauseCluster
+              ? `<div>
+            <dt>Probable root-cause cluster</dt>
+            <dd>${escapeHtml(v.rootCauseCluster)}${Number.isInteger(v.affectedInstances) && v.affectedInstances > 1 ? ` (${v.affectedInstances} affected instances)` : ""}</dd>
+          </div>`
+              : ""
+          }
           ${
             v.selector
               ? `<div>
@@ -241,7 +310,8 @@ function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir })
   const siteName = meta.siteName || meta.baseUrl || "Audited site";
   const standard = meta.standard || "WCAG 2.2 Level AA";
   const pages = data.pages || [];
-  const counts = countBySeverity(pages);
+  const counts = summarizeFindings(pages);
+  const clusterList = [...counts.clusters.values()];
 
   const indexNav = [];
   if (hasAutomated) {
@@ -256,17 +326,23 @@ function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir })
   }
 
   const defaultDisclaimer = isAt
-    ? "Keyboard-only navigation was executed in a real browser, paired with Playwright Accessibility Tree / ARIA snapshot inspection as a screen-reader simulation. This does not replicate real NVDA, JAWS, VoiceOver, or TalkBack speech output and does not certify conformance."
-    : "Automated standards checks detect programmatic barriers only. They cannot verify all accessibility criteria or replace manual inspection and testing with disabled people.";
+    ? "Keyboard-only navigation was executed in a real browser, paired with Playwright Accessibility Tree / ARIA snapshot inspection as a screen-reader simulation. This does not simulate lived experience, does not replicate real NVDA, JAWS, VoiceOver, or TalkBack speech output, and does not certify conformance."
+    : "Automated and behavioral checks produce evidence, not conformance decisions. They cannot verify all accessibility criteria or replace manual inspection and testing with disabled people.";
 
   const noticeHtml = `<section class="notice" aria-label="Scope and verification notice">
-        <p><strong>${isAt ? "Simulation notice:" : "Coverage notice:"}</strong> ${escapeHtml(meta.disclaimer || defaultDisclaimer)}</p>
+        <p><strong>${isAt ? "Simulation notice:" : "Evidence notice:"}</strong> ${escapeHtml(meta.disclaimer || defaultDisclaimer)}</p>
       </section>`;
+
+  const axeCountsText = meta.axeCounts
+    ? `${meta.axeCounts.violations ?? 0} violations, ${meta.axeCounts.incomplete ?? 0} incomplete, ${meta.axeCounts.passes ?? 0} passes, ${meta.axeCounts.inapplicable ?? 0} inapplicable`
+    : null;
 
   const summaryHtml = `<section aria-labelledby="summary-heading">
         <h2 id="summary-heading">Summary</h2>
         <div class="summary-grid">
-          <div class="stat"><span class="stat-label">Total issues</span><span class="stat-value">${counts.total}</span></div>
+          <div class="stat"><span class="stat-label">Unique findings</span><span class="stat-value">${counts.total}</span></div>
+          ${counts.instances !== counts.total ? `<div class="stat"><span class="stat-label">Affected instances</span><span class="stat-value">${counts.instances}</span></div>` : ""}
+          ${clusterList.length ? `<div class="stat"><span class="stat-label">Root-cause clusters</span><span class="stat-value">${clusterList.length}</span></div>` : ""}
           <div class="stat"><span class="stat-label">Critical</span><span class="stat-value">${counts.critical}</span></div>
           <div class="stat"><span class="stat-label">Serious</span><span class="stat-value">${counts.serious}</span></div>
           <div class="stat"><span class="stat-label">Moderate</span><span class="stat-value">${counts.moderate}</span></div>
@@ -279,13 +355,46 @@ function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir })
           <div><dt>Audit date</dt><dd>${escapeHtml(meta.auditDate || "Not recorded")}</dd></div>
           <div><dt>Tooling</dt><dd>${escapeHtml(meta.toolMode || "Playwright MCP + @playwright/test")}</dd></div>
           <div><dt>Environments</dt><dd>${escapeHtml((meta.environmentsTested || []).join(", ") || "Desktop, 320px reflow, dark, forced-colors, reduced-motion")}</dd></div>
+          ${axeCountsText ? `<div><dt>Raw axe-core counts</dt><dd>${escapeHtml(axeCountsText)}</dd></div>` : ""}
         </dl>
       </section>`;
+
+  const clustersHtml = clusterList.length
+    ? `<section aria-labelledby="clusters-heading">
+        <h2 id="clusters-heading">Probable root-cause clusters</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Shared component / cluster</th>
+                <th scope="col">Highest severity</th>
+                <th scope="col">Unique findings</th>
+                <th scope="col">Affected instances</th>
+                <th scope="col">Affected pages</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${clusterList
+                .map(
+                  (c) => `<tr>
+                <td>${escapeHtml(c.cluster)}</td>
+                <td><span class="badge badge-${c.highestSeverity}">${SEVERITY_LABELS[c.highestSeverity]}</span></td>
+                <td>${c.findings}</td>
+                <td>${c.instances}</td>
+                <td>${escapeHtml([...c.pages].join(", "))}</td>
+              </tr>`,
+                )
+                .join("\n")}
+            </tbody>
+          </table>
+        </div>
+      </section>`
+    : "";
 
   const pageRows = pages
     .map((page) => {
       const slug = `${pagePrefix}${slugify(page.slug || page.title || page.url)}`;
-      const c = countBySeverity([page]);
+      const c = summarizeFindings([page]);
       const stateText = page.state ? ` — ${page.state}` : "";
       return `<tr>
               <td><a href="pages/${escapeHtml(slug)}.html">${escapeHtml(page.title || slug)}${escapeHtml(stateText)}</a></td>
@@ -366,11 +475,11 @@ function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir })
     heading: isAt
       ? `Keyboard & screen-reader simulation: ${siteName}`
       : `Automated accessibility audit: ${siteName}`,
-    subtitle: `${standard} · ${counts.total} issue${counts.total === 1 ? "" : "s"} across ${pages.length} page${pages.length === 1 ? "" : "s"}`,
+    subtitle: `${standard} · ${counts.total} unique finding${counts.total === 1 ? "" : "s"} across ${pages.length} page${pages.length === 1 ? "" : "s"}`,
     cssHref: "report.css",
     navLinks: indexNav,
-    mainHtml: `${noticeHtml}\n${summaryHtml}\n${pagesTableHtml}\n${reviewHtml}\n${atNotesHtml}\n${skippedHtml}`,
-    footerText: `Generated by create-standards-tests. Automated and simulated findings require human review and testing with disabled users.`,
+    mainHtml: `${noticeHtml}\n${summaryHtml}\n${clustersHtml}\n${pagesTableHtml}\n${reviewHtml}\n${atNotesHtml}\n${skippedHtml}`,
+    footerText: `Generated by create-standards-tests. Automated and simulated findings are evidence for human review and testing with disabled users, not conformance certification.`,
   });
 
   writeFileSync(join(outDir, indexFilename), indexHtml, "utf8");

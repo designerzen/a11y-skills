@@ -4,7 +4,7 @@ description: Audit web accessibility against selectable standards (defaulting to
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Create Standards Tests
@@ -18,7 +18,8 @@ This skill supports accessibility work; it does not certify legal or standards c
 - **Confirm scope and steps upfront.** Before opening a browser or writing files, ask the user to confirm the target URL, standard, credentials handling, crawl limits, and which steps they want to run. Once confirmed, execute the selected steps without extra pauses unless blocked.
 - **Default to WCAG 2.2 Level AA.** Always let the user choose from the supported standards menu, defaulting to the latest stable **WCAG 2.2 Level AA** when they do not specify one.
 - **Be concise.** Keep reports, test titles, descriptions, and remediation notes tight, scannable, and free of filler. Every line should help someone understand, reproduce, or fix a barrier.
-- **Never fabricate evidence.** Never invent test runs, pass/fail counts, screenshots, conformance claims, or real screen-reader results. Label criteria that automation cannot verify as **Needs human review**.
+- **Never fabricate evidence.** Tool outputs and behavioral checks are **evidence, not conformance decisions**. Distinguish `confirmed` (for the tested instance), `automated-indicator` (needs review, for example a possible SC 1.4.10 exception), `cant-tell`, and `test-error` — never collapse them into a flat pass/fail score or claim conformance.
+- **Describe the barrier before the standard.** State what user task fails and under what conditions without assuming a medical diagnosis or treating any disability group as a monolith. Cluster shared-component defects (such as a broken header across 20 pages) under one probable root-cause cluster instead of flooding reports with duplicates.
 - **Protect secrets and live sites.** Never hardcode passwords, tokens, or personal data in `.spec.ts` files, traces, JSON findings, or HTML reports. Stay read-only unless the user explicitly approves form submissions or state-changing actions.
 - **Make the audit output accessible.** Generated HTML reports must target WCAG 2.2 Level AAA (with Level AA as the minimum floor), including semantic landmarks, high contrast, dark/light/forced-colours support, keyboard operability, and descriptive image `alt` text.
 
@@ -67,10 +68,10 @@ Use **Playwright MCP** (`browser_navigate`, `browser_snapshot`, `browser_click`,
    - Forced colours (`forced-colors: active` / Windows High Contrast)
    - Reduced motion (`prefers-reduced-motion: reduce`, checking whether animations/auto-play honour the preference)
 4. **Run standards checks and extended Playwright checks:**
-   - Run `axe-core` configured with the tags for the user's selected standard (see [standards matrix](./REFERENCE.md#1-standards-matrix-and-coverage-boundaries)).
+   - Run `axe-core` configured with the tags for the user's selected standard (see [standards matrix](./REFERENCE.md#1-standards-matrix-and-coverage-boundaries)) and preserve raw `violations`, `incomplete`, `passes`, and `inapplicable` counts.
    - Harvest `axe-core` `results.incomplete` items (for example contrast over gradients/images or ambiguous ARIA) directly into **Needs human review** with exact selectors rather than discarding them.
    - Run the extended programmatic checks in [`templates/a11y-helpers.ts`](./templates/a11y-helpers.ts) to catch barriers `axe-core` misses:
-     - **Reflow (`WCAG 1.4.10`):** horizontal overflow at `320px`.
+     - **Reflow (`WCAG 1.4.10`) vs. Resize Text (`WCAG 1.4.4`):** run `checkReflowRisk()` at `320px` (RTL-safe, after layout stabilization; report overflow as `automated-indicator` because automation cannot verify SC 1.4.10 2D exceptions) and `findResizeTextClipping()` at 200% text size separately — never conflate the two criteria.
      - **Target size and spacing (`WCAG 2.5.8` AA `24×24` / `2.5.5` AAA `44×44`):** undersized interactive controls (excluding inline prose links).
      - **Paste-blocking inputs (`WCAG 3.3.8`):** password, email, or text fields calling `preventDefault()` on `paste` events.
      - **Text spacing clipping (`WCAG 1.4.12`):** containers that clip text when WCAG text-spacing overrides are applied.
@@ -91,6 +92,7 @@ Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's app
      ```
    - Write each test as a **red-to-green regression test**: it navigates to the exact URL/state (applying the relevant viewport/emulation), targets the failing rule or condition, and asserts the accessible expectation so it **fails today** and **passes once the barrier is fixed**.
    - Avoid brittle selectors (`nth-child`, auto-generated CSS hashes). Prefer accessible locators (`getByRole`, `getByLabel`, `getByText`) when present, or stable semantic/ID/attribute selectors when missing labels are the violation itself.
+   - **Shared components:** When the same barrier comes from a shared shell component (such as a site-wide header or footer), record one representative regression test for that component and tag the finding with `rootCauseCluster` and `affectedInstances` rather than duplicating identical tests on every page.
 3. **Verify replayability:** Run `npx playwright test` (or report clearly if installation/network is blocked) to confirm the generated tests execute cleanly and reproduce the logged failures. Never report a test as run if you did not execute it.
 
 ## Step 3: Capture annotated screenshots and build the automated HTML report
@@ -111,22 +113,23 @@ Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's app
    - `a11y-audit/report/pages/<page-slug>.html` — concise per-page violation logs
 4. **Conciseness bar for every violation entry:**
    - **Title:** Identical to the Playwright `test()` title.
+   - **Classification:** Severity (user impact), `evidenceStatus` (`confirmed`, `automated-indicator`, `cant-tell`, or `test-error`), `decisionState` (`auto-fixable`, `human-confirmation-needed`, `cross-role-decision-needed`, or `user-research-needed`), and `rootCauseCluster` when shared across pages.
    - **Standard link:** Exact official criterion URL (W3C WCAG Understanding doc, Section 508, or EN 301 549 reference).
-   - **Description:** 1–2 plain sentences explaining the user barrier.
+   - **Description:** 1–2 plain sentences stating the **user barrier first**, then the technical cause.
    - **Evidence:** Affected selector, environment tags (for example `320px`, `dark`, `forced-colors`), and annotated screenshot with descriptive `alt` text.
    - **Fix:** 1–3 tight bullets or a minimal code change.
    - **Replay test:** Exact test file path, test title, and copy-paste `npx playwright test -g "..."` command.
 
 ## Step 4: Keyboard-only and Accessibility Tree (screen-reader simulation) round
 
-Playwright cannot natively drive NVDA, JAWS, or VoiceOver speech output. Frame this pass honestly as a **real keyboard-only test + Accessibility Tree / ARIA snapshot blind-navigation simulation**, and include human assistive-technology verification notes.
+Playwright cannot natively drive NVDA, JAWS, or VoiceOver speech output, and no AI or checklist can simulate lived experience or represent all disabled people as a monolith. Frame this pass honestly as a **real keyboard-only test + Accessibility Tree / ARIA snapshot simulation** identifying probable and reproducible barriers, paired with human assistive-technology verification notes.
 
 Execute every audited page and user journey **without using a pointer** (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Arrow` keys, `Escape`) while inspecting the Accessibility Tree (`browser_snapshot` / ARIA snapshot):
 
 1. **Skip links and landmarks:** Confirm a working skip link is the first focusable control, landmarks (`banner`, `navigation`, `main`, `contentinfo`) are distinct, and `<main>` receives focus cleanly.
-2. **Reading and focus order:** Verify `Tab` order matches logical reading order, every interactive element is reachable, no invisible or inert elements trap focus, and focus never disappears (`body` fallback) after closing modals, menus, or changing routes.
-3. **Visible focus indicator:** Verify focus appearance meets contrast and visibility requirements across light, dark, and `forced-colors` modes, and is never obscured by sticky headers/footers (WCAG 2.4.11 / 2.4.13).
-4. **Programmatic semantics (blind-navigation check):** Using the Accessibility Tree alone (ignoring visual cues), verify that every control has an accurate accessible name, role, and state (`aria-expanded`, `aria-checked`, `aria-current`, `aria-invalid`); headings form a logical outline with one `<h1>`; form errors and dynamic updates are programmatically associated or announced via live regions (`role="alert"` / `aria-live`); and no information relies solely on visual position or colour.
+2. **Reading and focus order:** Verify `Tab` order matches logical reading order, every interactive element is reachable (including through open shadow roots), no invisible or inert elements trap focus, and focus never disappears (`body` fallback) after closing modals, menus, or changing routes.
+3. **Visible and unobscured focus indicator:** Run `checkFocusVisibleRegionDiff()` (real `Tab` press + region-scoped focused vs. unfocused screenshot diff) to flag missing focus changes (`WCAG 2.4.7`), and verify focus is never obscured by sticky headers/footers (`WCAG 2.4.11`). Note that a pixel change still requires contrast (`1.4.11`) and size (`2.4.13`) review.
+4. **Programmatic semantics and voice control (`WCAG 2.5.3`):** Using the Accessibility Tree alone (ignoring visual cues), verify that every control has an accurate accessible name, role, and state (`aria-expanded`, `aria-checked`, `aria-current`, `aria-invalid`); run `findLabelInNameMismatches()` so visible labels remain intact inside accessible names for speech-recognition users (Dragon, Voice Control, Voice Access); verify headings form a logical outline with one `<h1>`; and check that form errors and status messages use `aria-describedby` / `aria-errormessage` or live regions (`role="alert"` / `aria-live`).
 5. **Interactive widgets and SPA route changes:** Check dialogs (focus enters, traps cleanly, `Escape` closes, focus returns to trigger), menus, tabs, disclosures, and comboboxes against WAI-ARIA keyboard expectations. On single-page apps, verify internal navigation updates `document.title` and moves focus (or announces via a live region) instead of stranding focus on `body` (`WCAG 2.4.2`, `2.4.3`).
 6. **Generate replayable Playwright tests:** Save one red-to-green regression `test()` per barrier under `tests/assistive-tech/<page-slug>.spec.ts`, titled after the violation, and run them to verify reproducibility.
 

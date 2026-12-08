@@ -337,6 +337,17 @@ td a {
   color: var(--min-text);
 }
 
+.pill {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
 .env-list {
   display: flex;
   flex-wrap: wrap;
@@ -442,6 +453,7 @@ footer {
 
 @media (forced-colors: active) {
   .badge,
+  .pill,
   .stat,
   .violation-card,
   .notice,

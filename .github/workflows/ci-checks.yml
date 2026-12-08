@@ -1,0 +1,29 @@
+name: Repository checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  invariants:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run repository invariant, link, eval, and smoke tests
+        run: node --test tests/repo-invariants.test.mjs
+
+      - name: Verify GitHub Pages explanation build
+        run: |
+          npm install --no-save marked@^14.0.0
+          node .github/workflows/build-explanation.mjs
