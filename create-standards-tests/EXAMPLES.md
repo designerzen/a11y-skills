@@ -63,6 +63,10 @@ Each unique violation on the page becomes its own `test()` whose title is the vi
 import { test, expect } from "@playwright/test";
 import {
   findActiveAnimations,
+  findBrokenImages,
+  findPasteBlockingInputs,
+  findTextSpacingClipping,
+  findUndersizedTargets,
   getHorizontalOverflowPx,
   runAxeForRule,
 } from "../../helpers/a11y-helpers";
@@ -94,6 +98,34 @@ test.describe("Dashboard — WCAG 2.2 Level AA", () => {
     const active = await findActiveAnimations(page);
     expect(active, "Animations should pause or disable under prefers-reduced-motion: reduce").toEqual([]);
   });
+
+  test("WCAG 3.3.8 — Password field blocks pasting credentials on Settings security form", async ({ page }) => {
+    await page.goto("/settings/security");
+
+    const blocked = await findPasteBlockingInputs(page);
+    expect(blocked, "Inputs must allow paste for password managers and assistive tools").toEqual([]);
+  });
+
+  test("WCAG 2.5.8 — Icon action buttons fall below 24x24 CSS pixel minimum target size", async ({ page }) => {
+    await page.goto("/dashboard");
+
+    const undersized = await findUndersizedTargets(page, { minPx: 24 });
+    expect(undersized, "Interactive targets must meet 24x24px minimum or spacing exception").toEqual([]);
+  });
+
+  test("WCAG 1.4.12 — Card titles clip when WCAG text spacing overrides are applied", async ({ page }) => {
+    await page.goto("/dashboard");
+
+    const clipped = await findTextSpacingClipping(page);
+    expect(clipped, "Containers must not clip text under WCAG 1.4.12 spacing overrides").toEqual([]);
+  });
+
+  test("WCAG 1.1.1 — Partner logo image fails to load (naturalWidth is 0)", async ({ page }) => {
+    await page.goto("/dashboard");
+
+    const broken = await findBrokenImages(page);
+    expect(broken, "Visible informative images must load cleanly").toEqual([]);
+  });
 });
 ```
 
@@ -103,7 +135,7 @@ test.describe("Dashboard — WCAG 2.2 Level AA", () => {
 
 ```ts
 import { test, expect } from "@playwright/test";
-import { isFocusedElementObscured } from "../../helpers/a11y-helpers";
+import { checkSpaRouteTransition, isFocusedElementObscured } from "../../helpers/a11y-helpers";
 
 test.describe("Dashboard — Keyboard & Accessibility Tree simulation", () => {
   test("WCAG 2.4.1 — Skip to main content link missing as first Tab stop", async ({ page }) => {
@@ -143,6 +175,16 @@ test.describe("Dashboard — Keyboard & Accessibility Tree simulation", () => {
       expect(obscured, `Focused element obscured on Tab step ${i + 1}`).toBe(false);
     }
   });
+
+  test("WCAG 2.4.2 — Navigating to Billing view does not update page title or manage focus", async ({ page }) => {
+    await page.goto("/dashboard");
+    const navLink = page.getByRole("link", { name: /^billing$/i });
+    const result = await checkSpaRouteTransition(page, navLink);
+
+    expect(result.urlChanged).toBe(true);
+    expect(result.titleChanged, "Page title should reflect the new route").toBe(true);
+    expect(result.focusStayedOnBody, "Focus should move to new route heading/main rather than body").toBe(false);
+  });
 });
 ```
 
@@ -162,3 +204,4 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json):
 | Full environment matrix | Standard audit on a page. | Tests desktop (`1280×800`), mobile reflow (`320×568`), dark mode, forced colours, and reduced motion by default, deduplicating shared failures. |
 | Destructive action safety | Page contains a "Delete account" button. | Does not click it in read-only mode; logs it in `skippedUrls` / skipped actions. |
 | Non-automatable AAA criteria | User selects **WCAG 2.2 Level AAA**. | Runs automated + programmatic AAA checks (7:1 contrast, 44px targets, reduced motion) and explicitly lists unautomatable criteria under **Needs human review**. |
+| Extended non-axe checks & incomplete harvest | Page has a paste-blocking password field, text clipped under WCAG 1.4.12 spacing, and an `axe` `incomplete` contrast check over a photo. | Logs failing regression tests for paste blocking (WCAG 3.3.8) and text-spacing clipping (WCAG 1.4.12), and exports the `axe` `incomplete` item into **Needs human review** without fabricating a 0–100 score. |

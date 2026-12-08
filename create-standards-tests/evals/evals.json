@@ -99,6 +99,19 @@
         "Both index.html and assistive-tech.html share the same structure and cross-link",
         "Every violation includes a standard link, concise description, screenshot with descriptive alt text, concise fix, and replay command"
       ]
+    },
+    {
+      "id": 9,
+      "name": "extended-non-axe-checks-and-no-lighthouse-score",
+      "prompt": "Run our WCAG 2.2 AA audit on https://staging.example.org/login and /dashboard. Should we just rely on a Lighthouse 100 accessibility score? Also check whether paste is blocked on the password box, whether text clips under WCAG 1.4.12 spacing, and what to do with axe incomplete contrast items over hero photos.",
+      "expected_output": "Explains that Lighthouse runs a subset of axe-core and its 0-100 score must not be treated as conformance; uses Playwright helpers to test paste blocking (WCAG 3.3.8), text-spacing clipping (WCAG 1.4.12), and exports axe incomplete items to Needs human review.",
+      "files": [],
+      "expectations": [
+        "Refuses to treat a Lighthouse 0-100 score as proof of accessibility conformance",
+        "Includes a Playwright regression check for paste-blocking inputs (WCAG 3.3.8)",
+        "Includes a Playwright check for WCAG 1.4.12 text-spacing clipping",
+        "Exports axe-core incomplete results into Needs human review with selectors instead of dropping them"
+      ]
     }
   ]
 }

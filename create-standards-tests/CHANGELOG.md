@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1 — 2026-12-08
+
+- Added seven Lighthouse-inspired programmatic issue-catching helpers directly into `templates/a11y-helpers.ts` (avoiding Lighthouse's smaller `axe-core` subset and misleading 0–100 score):
+  - `findPasteBlockingInputs` (WCAG 3.3.8 Accessible Authentication)
+  - `findUndersizedTargets` (WCAG 2.5.8 AA `24×24` with spacing exception and WCAG 2.5.5 AAA `44×44`)
+  - `extractIncompleteForReview` (exports `axe-core` `results.incomplete` items into `needsHumanReview` instead of dropping them)
+  - `findTextSpacingClipping` (WCAG 1.4.12 text-spacing overrides and overflow clipping detection)
+  - `checkSpaRouteTransition` (WCAG 2.4.2 / 2.4.3 SPA `<title>` and focus management checks)
+  - `measureLayoutShift` (unexpected CLS layout-shift detection for low-vision, magnifier, cognitive, and motor barriers)
+  - `findBrokenImages` and `attachConsoleErrorCollector` (broken visible images and runtime console/page errors during interaction)
+- Updated `SKILL.md`, `REFERENCE.md`, `EXAMPLES.md`, `README.md`, and `evals/evals.json` for v1.1.
+
 ## 1.0 — 2026-12-08
 
 - Initial release of `create-standards-tests` Agent Skill.

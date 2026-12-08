@@ -12,8 +12,8 @@ Automated engines such as `axe-core` reliably detect programmatic failures (typi
 
 | User selection | Default | `axe-core` tags | Extra Playwright programmatic checks | Primary official reference base |
 |---|---|---|---|---|
-| **WCAG 2.2 Level AA** | **Yes** | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` | Reflow at `320px` (1.4.10), target size `>=24x24` (2.5.8), focus not obscured (2.4.11), dark/forced-colours/reduced-motion | `https://www.w3.org/WAI/WCAG22/Understanding/` |
-| **WCAG 2.2 Level A** | No | `wcag2a`, `wcag21a` | Keyboard trap, skip link, page title, lang, form labels, reduced motion | `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **WCAG 2.2 Level AA** | **Yes** | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` | Reflow at `320px` (1.4.10), target size `>=24x24` + spacing (2.5.8), paste-blocking inputs (3.3.8), text-spacing clipping (1.4.12), focus not obscured (2.4.11), dark/forced-colours/reduced-motion, CLS > 0.1, broken images, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **WCAG 2.2 Level A** | No | `wcag2a`, `wcag21a` | Keyboard trap, skip link, page title, lang, form labels, broken images, reduced motion, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
 | **WCAG 2.2 Level AAA** | No | `wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22aa` | All AA checks + enhanced contrast `7:1` / `4.5:1` (1.4.6), target size `>=44x44` (2.5.5), link purpose in isolation (2.4.9), focus appearance (2.4.13), `prefers-reduced-motion` (2.3.3), line-width/alignment/no-justify (1.4.8) | `https://www.w3.org/WAI/WCAG22/Understanding/` |
 | **WCAG 2.1 Level A / AA / AAA** | No | `wcag2a` (+ `wcag21a`), + `wcag2aa`, `wcag21aa` (+ `wcag2aaa`) | Same as WCAG 2.2 minus 2.2-only criteria (2.4.11, 2.4.12, 2.4.13, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8, 3.3.9) | `https://www.w3.org/WAI/WCAG21/Understanding/` |
 | **Section 508 (US)** | No | `section508`, `wcag2a`, `wcag2aa` | WCAG 2.0 AA technical baseline + software/form/frame checks | `https://www.access-board.gov/ict/` |
@@ -76,6 +76,20 @@ Never mark these as "Passed" from automation alone. Include applicable items in 
 - **Timing, flashes, and motion triggers (2.2.x, 2.3.x):** Session timeouts, moving carousels, and flashing media.
 - **Cognitive clarity, plain language, reading level, and error helpfulness (3.1.3–3.1.5, 3.3.3, 3.3.4, 3.3.8):** Reading level, jargon definitions, and authentication alternatives.
 - **Real assistive-technology output:** Actual speech/braille behaviour in NVDA, JAWS, VoiceOver, TalkBack, and Orca, plus testing with disabled users.
+
+### Extended programmatic checks (beyond `axe-core` and Lighthouse)
+
+Google Lighthouse's Accessibility category runs a smaller curated subset of `axe-core` and produces a weighted 0–100 score that can falsely report `100` while failing WCAG 2.2 or keyboard operability. Rather than running Lighthouse for accessibility scoring, [`templates/a11y-helpers.ts`](./templates/a11y-helpers.ts) runs full `@axe-core/playwright` plus direct Playwright checks inspired by Lighthouse's non-axe audits:
+
+| Helper | Criterion / Impact | What it catches |
+|---|---|---|
+| `findPasteBlockingInputs(page)` | WCAG 3.3.8 (AA) | Password, email, and text inputs calling `preventDefault()` on `paste`, blocking password managers and assistive input tools. |
+| `findUndersizedTargets(page, { minPx })` | WCAG 2.5.8 (AA `24px`) / 2.5.5 (AAA `44px`) | Interactive controls smaller than the target threshold (excluding inline prose links and supporting the AA spacing exception). |
+| `extractIncompleteForReview(results)` | All selected standards | Harvests `axe-core` `results.incomplete` items (for example contrast over gradients/photos or ambiguous ARIA) into `needsHumanReview` instead of dropping them. |
+| `findTextSpacingClipping(page)` | WCAG 1.4.12 (AA) / 1.4.4 (AA) | Text containers with `overflow: hidden`/`clip` that truncate text when WCAG 1.4.12 line/letter/word/paragraph spacing overrides are applied. |
+| `checkSpaRouteTransition(page, trigger)` | WCAG 2.4.2 (A) / 2.4.3 (A) | Single-page-app route transitions that fail to update `document.title` or leave keyboard focus stranded on `body`. |
+| `measureLayoutShift(page)` | Cognitive / magnifier / motor barrier | Unexpected layout shifts (`CLS > 0.1` without recent user input) that cause mis-clicks or lost reading position. |
+| `findBrokenImages(page)` & `attachConsoleErrorCollector(page)` | WCAG 1.1.1 / widget reliability | Visible `<img>` elements with `naturalWidth === 0` and uncaught runtime/console errors triggered during keyboard or page interaction. |
 
 ---
 
@@ -221,6 +235,7 @@ Because Playwright does not drive NVDA, JAWS, or VoiceOver audio output, always 
    - Every button, link, and form control has a meaningful accessible name (flag bare `"button"`, `"link"`, `"Click here"`, `"Read more"`, icon-only controls, or mismatched label-in-name).
    - Toggle, accordion, tab, and menu controls expose state (`aria-expanded`, `aria-selected`, `aria-pressed`, `aria-current`).
    - Modals use `role="dialog"` + `aria-modal="true"`, trap focus while open, close on `Escape`, and restore focus to the opener.
+   - SPA route transitions update `document.title` and move focus cleanly (or announce the route change via a live region) instead of stranding focus on `body` (`checkSpaRouteTransition`).
    - Validation errors and toast/status messages are programmatically associated (`aria-describedby` / `aria-errormessage`) or placed in an `aria-live` / `role="alert"` region.
 5. **Human AT verification notes:** Record concrete checks a human tester should run in **NVDA (Windows/Firefox or Chrome)**, **VoiceOver (macOS/Safari and iOS)**, and **JAWS** (for example: live-region announcement timing, custom combobox pronunciation, virtual-cursor table navigation, and pronunciation of abbreviations/numbers).
 
