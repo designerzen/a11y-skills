@@ -64,6 +64,7 @@ Each unique violation on the page becomes its own `test()` whose title is the vi
 ```ts
 import { test, expect } from "@playwright/test";
 import {
+  assertPageReadyForAudit,
   checkReflowRisk,
   findActiveAnimations,
   findBrokenImages,
@@ -78,6 +79,7 @@ test.describe("Dashboard — WCAG 2.2 Level AA", () => {
   test("WCAG 1.4.3 — Insufficient colour contrast on Export CSV button in dark mode", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "dark-mode", "Contrast failure occurs in dark mode");
     await page.goto("/dashboard");
+    await assertPageReadyForAudit(page, { expectedUrl: /\/dashboard/, readySelector: "main h1" });
 
     const results = await runAxeForRule(page, {
       include: 'button[data-action="export-csv"]',
@@ -234,3 +236,4 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json):
 | Non-automatable AAA criteria | User selects **WCAG 2.2 Level AAA**. | Runs automated + programmatic AAA checks (7:1 contrast, 44px targets, reduced motion) and explicitly lists unautomatable criteria under **Needs human review**. |
 | Extended non-axe checks & incomplete harvest | Page has a paste-blocking password field, text clipped under WCAG 1.4.12 spacing, and an `axe` `incomplete` contrast check over a photo. | Logs failing regression tests for paste blocking (WCAG 3.3.8) and text-spacing clipping (WCAG 1.4.12), and exports the `axe` `incomplete` item into **Needs human review** without fabricating a 0–100 score. |
 | Evidence status, clustering & voice control | Shared header fails focus visibility on 15 pages and an `aria-label` drops visible button text. | Clusters the shared header under 1 probable root-cause cluster (`affectedInstances: 15`), separates `evidenceStatus` from `severity` and `decisionState`, and flags the WCAG 2.5.3 mismatch. |
+| Readiness gate, lower-grade rule & baseline diff | Page redirects to `/login` or has a colour-only status dot + a custom rich-text editor; team re-runs report after fixing 2 bugs. | Fails readiness before scanning; grades the stacked colour-only finding at the lower `◐` grade with the `●` missing-status tree fact attached; emits a structured `○` APG handoff for the rich-text editor; uses `--baseline` to show `+new · -fixed · unchanged`. |

@@ -126,6 +126,20 @@
         "Classifies the 320px table overflow as an automated-indicator requiring human review of the SC 1.4.10 2D exception",
         "Separates severity, evidence status, and decision state clearly"
       ]
+    },
+    {
+      "id": 11,
+      "name": "readiness-gate-lower-grade-and-baseline-diff",
+      "prompt": "Re-audit our single dashboard page after fixing two issues. The page includes a colour-only status dot (no programmatic status in the accessibility tree) and a custom rich-text editor. Compare against yesterday's findings-automated.prev.json.",
+      "expected_output": "Verifies page readiness before scanning, labels scope honestly as a single-page scan rather than a site audit, grades the stacked colour-only finding at the lower automated-indicator/flagged grade with the verified tree fact attached, hands off the high-risk rich-text editor via structured functional-ability AT handoffs without personas, and runs generate-report.mjs with --baseline.",
+      "files": [],
+      "expectations": [
+        "Verifies page readiness (expected URL and app-owned selector) and rejects 0-rule axe runs as test-error",
+        "Labels a single URL check as a single-page scan rather than a whole-site audit",
+        "Assigns the lower evidence grade (flagged/automated-indicator) when combining a deterministic tree fact with an interpretive colour-only call",
+        "Hands off the high-risk rich-text editor using APG contract + functional ability + assistive technology without synthetic personas",
+        "Uses --baseline in generate-report.mjs to report new, fixed, and unchanged findings"
+      ]
     }
   ]
 }

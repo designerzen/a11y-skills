@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4 — 2026-12-09
+
+- Integrated best practices reviewed from leading community accessibility skills (`accesslint/skills`, `petrkindlmann/qa-skills`, `chromedevtools/chrome-devtools-mcp`, `addyosmani/web-quality-skills`, and `owl-listener/accessibility-test-plan`):
+  - Added `assertPageReadyForAudit()`, a non-zero-rules guard inside `runAxeForRule()`, third-party `exclude` support, and `getViolatingRuleIds()` known-gap baseline helper to `templates/a11y-helpers.ts`, plus guidance to pin `@axe-core/playwright` to an exact version.
+  - Added `--baseline` and `--assistive-tech-baseline` regression diffing (`+new · -fixed · unchanged`), fill-shape evidence badges (`●`, `◐`, `○`, `✕`), compact per-criterion conformance ledgers (`criterionLedger`), explicit evaluation scope (`single-page-scan` / `journey-audit` / `sampled-site-audit`), and structured functional-ability AT handoffs (`humanAtHandoffs`) to `scripts/generate-report.mjs` and `templates/report.css`.
+  - Added stacked-finding lower-grade rule, high-risk WAI-ARIA APG widget handoff guidance, optional Chrome DevTools MCP native `issue` capture, and eval `#11`.
+
 ## 1.3 — 2026-12-08
 
 - Strengthened authentication and secret hygiene across `SKILL.md`, `REFERENCE.md`, `EXAMPLES.md`, `README.md`, and `evals/evals.json`:

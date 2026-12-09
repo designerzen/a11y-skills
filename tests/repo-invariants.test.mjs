@@ -213,8 +213,31 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
   const workDir = mkdtempSync(join(tmpdir(), "a11y-skills-report-"));
   try {
     const autoPath = join(workDir, "auto.json");
+    const baselinePath = join(workDir, "auto-prev.json");
     const atPath = join(workDir, "at.json");
     const outDir = join(workDir, "out");
+
+    writeFileSync(
+      baselinePath,
+      JSON.stringify({
+        round: "automated",
+        meta: { auditDate: "2026-12-01" },
+        pages: [
+          {
+            slug: "dashboard",
+            title: "Dashboard",
+            url: "https://staging.example.org/dashboard",
+            violations: [
+              {
+                id: "dash-old-alt",
+                title: "WCAG 1.1.1 — Missing alt text on hero banner",
+                severity: "critical",
+              },
+            ],
+          },
+        ],
+      }),
+    );
 
     writeFileSync(
       autoPath,
@@ -223,10 +246,18 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
         meta: {
           siteName: "Test <Site>",
           baseUrl: "https://staging.example.org",
-          auditDate: "2026-12-08",
+          auditDate: "2026-12-09",
+          auditScope: "journey-audit",
           standard: "WCAG 2.2 Level AA",
           axeCounts: { violations: 1, incomplete: 1, passes: 30, inapplicable: 12 },
           skippedUrls: [{ url: "https://staging.example.org/delete", reason: "Read-only safety" }],
+        },
+        criterionLedger: {
+          failed: ["1.4.3"],
+          verifiedPassed: ["2.4.2", "3.1.1"],
+          undeterminedGroups: [
+            { reason: "Requires human review", criteria: ["1.1.1", "1.4.1"] },
+          ],
         },
         needsHumanReview: [
           {
@@ -276,6 +307,14 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
           auditDate: "2026-12-08",
           standard: "WCAG 2.2 Level AA",
         },
+        humanAtHandoffs: [
+          {
+            ability: "Non-visual / screen-reader navigation",
+            assistiveTech: "NVDA + Firefox, VoiceOver + Safari",
+            flow: "Dashboard -> Quick Filter",
+            check: "Verify custom combobox pronunciation and live-region announcement timing.",
+          },
+        ],
         humanAtNotes: ["Verify route announcement in NVDA + Firefox and VoiceOver + Safari."],
         pages: [
           {
@@ -311,6 +350,8 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
         join(REPO_ROOT, "create-standards-tests/scripts/generate-report.mjs"),
         "--automated",
         autoPath,
+        "--baseline",
+        baselinePath,
         "--assistive-tech",
         atPath,
         "--out",
@@ -345,9 +386,17 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
     assert.ok(indexHtml.includes("Probable root-cause clusters"), "index.html missing clusters section");
     assert.ok(indexHtml.includes("Shared primary button token"), "index.html missing cluster label");
     assert.ok(indexHtml.includes("1 violations, 1 incomplete, 30 passes, 12 inapplicable"), "index.html missing raw axe counts");
+    assert.ok(indexHtml.includes("Changes vs. baseline (2026-12-01)"), "index.html missing baseline diff section");
+    assert.ok(indexHtml.includes("+1 new") && indexHtml.includes("-1 fixed"), "index.html missing diff counts");
+    assert.ok(indexHtml.includes("Per-criterion ledger"), "index.html missing criterion ledger");
+    assert.ok(indexHtml.includes("Directed user-journey audit"), "index.html missing evaluation scope");
+
+    const atHtml = readFileSync(join(outDir, "assistive-tech.html"), "utf8");
+    assert.ok(atHtml.includes("○ Human assistive-technology handoff"), "assistive-tech.html missing AT handoff heading");
+    assert.ok(atHtml.includes("Non-visual / screen-reader navigation"), "assistive-tech.html missing structured AT handoff row");
 
     const pageHtml = readFileSync(join(outDir, "pages/dashboard.html"), "utf8");
-    assert.ok(pageHtml.includes("Confirmed (tested instance)"), "page missing evidence status");
+    assert.ok(pageHtml.includes("● Verified (tested instance)"), "page missing fill-shape evidence status");
     assert.ok(pageHtml.includes("Auto-fixable"), "page missing decision state");
   } finally {
     rmSync(workDir, { recursive: true, force: true });

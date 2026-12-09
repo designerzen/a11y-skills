@@ -8,7 +8,7 @@ An Agent Skill that audits web accessibility against selectable standards (defau
 - Supports **WCAG 2.2 (A/AA/AAA, default AA)**, **WCAG 2.1 (A/AA/AAA)**, **Section 508**, **EN 301 549**, **ADA/EAA mappings**, and **best practices**, while flagging non-automatable criteria honestly under **Needs human review**.
 - Uses **Playwright MCP** for interactive exploration, Accessibility Tree inspection, and screenshots (with a clean fallback to local Playwright CLI when MCP is unavailable).
 - Tests every audited page/state across five environments by default: **desktop (`1280×800`)**, **mobile reflow (`320×568`)**, **dark mode**, **forced colours**, and **reduced motion**, plus extended Playwright checks beyond `axe-core` (RTL-safe reflow vs. 200% text resize, region-scoped focus-visible diff through open shadow roots, speech-recognition label-in-name `WCAG 2.5.3`, paste-blocking inputs `WCAG 3.3.8`, `24×24` AA / `44×44` AAA target sizes, WCAG 1.4.12 text-spacing clipping, SPA route focus/title transitions, layout shifts, broken images, and harvesting `axe-core` `incomplete` items into **Needs human review**).
-- Separates **severity**, **evidence status** (`confirmed`, `automated-indicator`, `cant-tell`, `test-error`), and **decision state** (`auto-fixable` through `user-research-needed`), and clusters shared-component defects into probable root-cause clusters so reports stay concise and actionable.
+- Separates **severity**, **evidence status** (`● confirmed`, `◐ automated-indicator`, `○ human-required`, `◐ cant-tell`, `✕ test-error`), and **decision state** (`auto-fixable` through `user-research-needed`), guards against blank/error/0-rule false passes, clusters shared-component defects into probable root-cause clusters, and supports `--baseline` regression diffing on re-runs.
 - Generates a self-contained `a11y-audit/` Playwright suite with shared authentication (`storageState`), strict credential hygiene (`.env` only, never hardcoded), and **one failing red-to-green regression test per unique violation per page/state** titled after the violation.
 - Runs a second **keyboard-only and Accessibility Tree** pass (honestly framed as a blind-navigation simulation rather than real NVDA/VoiceOver output) and outputs a matching `assistive-tech.html` index alongside `index.html`.
 - Bundles a zero-dependency Node 18+ HTML report generator with high-contrast light, dark, forced-colours, and reduced-motion styling.
@@ -70,11 +70,12 @@ The bundled generator needs Node 18+ and zero external packages:
 ```sh
 node create-standards-tests/scripts/generate-report.mjs \
   --automated a11y-audit/findings-automated.json \
+  --baseline a11y-audit/findings-automated.prev.json \
   --assistive-tech a11y-audit/findings-assistive-tech.json \
   --out a11y-audit/report
 ```
 
-This writes `index.html` (automated audit), `assistive-tech.html` (keyboard & screen-reader simulation), `report.css`, and linked per-page HTML files under `pages/`.
+This writes `index.html` (automated audit), `assistive-tech.html` (keyboard & screen-reader simulation), `report.css`, and linked per-page HTML files under `pages/`. Passing `--baseline` (and/or `--assistive-tech-baseline`) adds a concise **Changes vs. baseline** panel listing new, fixed, and unchanged findings.
 
 ## Files
 

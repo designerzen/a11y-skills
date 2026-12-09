@@ -348,6 +348,18 @@ td a {
   color: var(--text);
 }
 
+.diff-panel {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.diff-panel > :last-child {
+  margin-bottom: 0;
+}
+
 .env-list {
   display: flex;
   flex-wrap: wrap;
@@ -454,6 +466,7 @@ footer {
 @media (forced-colors: active) {
   .badge,
   .pill,
+  .diff-panel,
   .stat,
   .violation-card,
   .notice,

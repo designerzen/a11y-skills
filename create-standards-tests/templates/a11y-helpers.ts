@@ -1,5 +1,7 @@
-// Reusable Playwright helpers for create-standards-tests (v1.2).
+// Reusable Playwright helpers for create-standards-tests (v1.4).
 // Copy into a11y-audit/helpers/a11y-helpers.ts.
+// Pin @axe-core/playwright to an exact version in package.json so new rule sets
+// arrive only on deliberate upgrades.
 import type { Locator, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
@@ -19,6 +21,7 @@ export type StandardPreset =
 export type EvidenceStatus =
   | "confirmed"
   | "automated-indicator"
+  | "human-required"
   | "cant-tell"
   | "test-error";
 
@@ -41,12 +44,39 @@ export const STANDARD_TAGS: Record<StandardPreset, string[]> = {
   "ada-eaa": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
 };
 
+/**
+ * Verifies the page actually loaded the expected route and rendered application-owned
+ * content before scanning — prevents blank, error, skeleton, or redirected login pages
+ * from silently passing axe-core with zero violations.
+ */
+export async function assertPageReadyForAudit(
+  page: Page,
+  options: { expectedUrl?: RegExp | string; readySelector?: string; timeoutMs?: number } = {},
+): Promise<void> {
+  const timeout = options.timeoutMs ?? 10000;
+  await page.waitForLoadState("domcontentloaded", { timeout });
+  if (options.expectedUrl) {
+    const current = page.url();
+    const matches =
+      typeof options.expectedUrl === "string"
+        ? current.includes(options.expectedUrl)
+        : options.expectedUrl.test(current);
+    if (!matches) {
+      throw new Error(`Audit readiness failed: expected URL matching ${options.expectedUrl}, got ${current}`);
+    }
+  }
+  if (options.readySelector) {
+    await page.locator(options.readySelector).first().waitFor({ state: "visible", timeout });
+  }
+}
+
 export async function runAxeForRule(
   page: Page,
   options: {
     standard?: StandardPreset;
     rules?: string[];
     include?: string;
+    exclude?: string[];
     includeBestPractice?: boolean;
   } = {},
 ) {
@@ -55,12 +85,35 @@ export async function runAxeForRule(
 
   let builder = new AxeBuilder({ page });
   if (options.include) builder = builder.include(options.include);
+  for (const selector of options.exclude ?? []) {
+    builder = builder.exclude(selector);
+  }
   if (options.rules?.length) {
     builder = builder.withRules(options.rules);
   } else {
     builder = builder.withTags(tags);
   }
-  return builder.analyze();
+  const results = await builder.analyze();
+  const evaluated =
+    (results.violations?.length ?? 0) +
+    (results.passes?.length ?? 0) +
+    (results.incomplete?.length ?? 0);
+  if (evaluated === 0) {
+    throw new Error(
+      "axe-core evaluated 0 rules (possible invalid tag/rule filter or empty document). Treating as test-error, not pass.",
+    );
+  }
+  return results;
+}
+
+/**
+ * Returns sorted unique violating rule IDs — useful for asserting an exact known-gap
+ * baseline on third-party embeds you cannot edit so new violations or fixes surface immediately.
+ */
+export function getViolatingRuleIds(
+  results: Awaited<ReturnType<typeof runAxeForRule>>,
+): string[] {
+  return [...new Set((results.violations ?? []).map((v) => v.id))].sort();
 }
 
 /**

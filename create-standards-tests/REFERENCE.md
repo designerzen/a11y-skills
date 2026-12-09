@@ -83,6 +83,8 @@ Google Lighthouse's Accessibility category runs a smaller curated subset of `axe
 
 | Helper | Criterion / Impact | What it catches |
 |---|---|---|
+| `assertPageReadyForAudit(page, opts)` | Scan reliability | Verifies expected URL and visible application-owned selector before scanning so blank, error, skeleton, or redirected pages cannot silently pass `axe-core`. |
+| `runAxeForRule(page, opts)` & `getViolatingRuleIds(results)` | All selected standards | Runs pinned `@axe-core/playwright` rules (throwing a `test-error` if 0 rules evaluated), supports third-party `exclude` selectors, and extracts sorted rule IDs for third-party known-gap regression baselines. |
 | `waitForLayoutStability(page)` & `getDeepActiveElementInfo(page)` | Behavioral reliability | Waits for `document.fonts.ready` + stable layout dimensions before measurements and resolves focus through open shadow roots. |
 | `checkReflowRisk(page)` | WCAG 1.4.10 (AA) | RTL-safe 320px horizontal overflow + scroll delta returning `no-overflow-detected`, `potential-reflow-barrier` (`automated-indicator`), or `cant-tell`. |
 | `findResizeTextClipping(page, 200)` | WCAG 1.4.4 (AA) | Clipped containers at 200% root text resize (tested distinctly from 320px Reflow). |
@@ -133,7 +135,7 @@ Unless the user explicitly gives written approval for a non-production environme
 
 ## 3. Playwright MCP discovery vs. Playwright CLI fallback
 
-### Primary mode: Playwright MCP
+### Primary mode: Playwright MCP (+ optional Chrome DevTools MCP)
 
 Use Playwright MCP tools for interactive exploration and inspection:
 
@@ -144,12 +146,14 @@ Use Playwright MCP tools for interactive exploration and inspection:
 - `browser_press_key` — execute real keyboard-only navigation (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, arrow keys)
 - `browser_take_screenshot` — capture annotated issue evidence
 
+When **Chrome DevTools MCP** is also available, inspect `list_console_messages` with `types: ["issue"]` and `includePreservedMessages: true` to catch Chromium's native load-time accessibility issues (missing form labels, broken ARIA attributes) automatically.
+
 ### Fallback mode: Playwright CLI
 
 If Playwright MCP is not configured or fails to launch:
 
 1. Inform the user concisely that Playwright MCP is unavailable and that you are falling back to local Playwright (`@playwright/test`).
-2. Scaffold `a11y-audit/` with `package.json` (`@playwright/test`, `@axe-core/playwright`, `dotenv`), `playwright.config.ts`, and `helpers/a11y-helpers.ts`.
+2. Scaffold `a11y-audit/` with `package.json` (**pin `@axe-core/playwright` to an exact version** rather than `^`, because minor updates add new rules that should be reviewed deliberately), `playwright.config.ts`, and `helpers/a11y-helpers.ts`.
 3. Run discovery via a lightweight Node/Playwright script, then generate and run the exact same regression specs and HTML reports.
 
 ---
@@ -247,7 +251,7 @@ Because Playwright does not drive NVDA, JAWS, or VoiceOver audio output, always 
    - Modals use `role="dialog"` + `aria-modal="true"`, trap focus while open, close on `Escape`, and restore focus to the opener.
    - SPA route transitions update `document.title` and move focus cleanly (or announce the route change via a live region) instead of stranding focus on `body` (`checkSpaRouteTransition`).
    - Validation errors and toast/status messages are programmatically associated (`aria-describedby` / `aria-errormessage`) or placed in an `aria-live` / `role="alert"` region.
-5. **Human AT verification notes:** Record concrete checks a human tester should run in **NVDA (Windows/Firefox or Chrome)**, **VoiceOver (macOS/Safari and iOS)**, and **JAWS** (for example: live-region announcement timing, custom combobox pronunciation, virtual-cursor table navigation, and pronunciation of abbreviations/numbers).
+5. **High-risk APG widgets & structured human AT handoff (`○ Human-required`):** For **drag-and-drop, rich-text editors, tree views, data grids, custom comboboxes/menus, carousels, and heavy live-region/toast UIs**, name the [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/) contract, test deterministic facts (`●`/`◐`), and prepare a structured `humanAtHandoffs` entry listing **functional ability** (described by ability, never medical diagnosis), **assistive technology** (for example NVDA + Firefox, VoiceOver + Safari, Voice Control, ZoomText), **exercised flow**, and **what to verify**. Never invent personas or predict how a disabled user "would feel".
 
 ---
 
@@ -262,6 +266,7 @@ Both `findings-automated.json` and `findings-assistive-tech.json` use the same c
     "siteName": "Example Portal",
     "baseUrl": "https://staging.example.org",
     "auditDate": "2026-12-08",
+    "auditScope": "journey-audit",
     "standard": "WCAG 2.2 Level AA",
     "standardsSelected": ["WCAG 2.2 Level AA"],
     "toolMode": "Playwright MCP + @playwright/test + @axe-core/playwright",
@@ -280,11 +285,27 @@ Both `findings-automated.json` and `findings-assistive-tech.json` use the same c
     ],
     "disclaimer": "Automated standards checks and Accessibility Tree simulations cannot verify all accessibility criteria or replace testing with disabled people and real screen readers."
   },
+  "criterionLedger": {
+    "failed": ["1.4.3", "2.4.1"],
+    "verifiedPassed": ["2.4.2", "3.1.1"],
+    "undeterminedGroups": [
+      { "reason": "Requires human judgment or AT verification", "criteria": ["1.1.1", "1.4.1", "2.4.7", "4.1.3"] },
+      { "reason": "Not exercised in sample (no audio/video present)", "criteria": ["1.2.1", "1.2.2", "1.2.3"] }
+    ]
+  },
   "needsHumanReview": [
     {
       "criterion": "WCAG 1.1.1",
       "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
       "note": "Verify alt text accuracy on 6 hero and product images."
+    }
+  ],
+  "humanAtHandoffs": [
+    {
+      "ability": "Non-visual / screen-reader navigation",
+      "assistiveTech": "NVDA + Firefox, VoiceOver + Safari",
+      "flow": "Login -> Dashboard -> Quick Filter dialog",
+      "check": "Verify filter status live-region announcement timing and combobox option pronunciation."
     }
   ],
   "humanAtNotes": [
@@ -336,11 +357,12 @@ Keep these three axes separate — never infer one from another:
   - `serious` — Major task is blocked or requires a severe, unreliable workaround.
   - `moderate` — Task remains possible but causes substantial confusion, friction, or lost context.
   - `minor` — Limited impact; task remains understandable and operable.
-- **Evidence status (how strong the automated/behavioral observation is):**
-  - `confirmed` — Preconditions were met to confirm the failure for this tested instance (still not a full SC conformance claim).
-  - `automated-indicator` — Strong signal correlated with a barrier, but an SC exception or context check still requires human review (for example, 320px overflow on a data table under SC 1.4.10).
-  - `cant-tell` — Check could not reach a reliable verdict (unstable layout, cross-origin iframe, dynamic animation).
-  - `test-error` — The check itself failed to execute.
+- **Evidence status (conveyed by fill shape, not colour — stacked deterministic + interpretive findings take the lower grade):**
+  - `confirmed` (`● Verified`) — Deterministic and reproducible for this tested instance (still not a full SC conformance claim).
+  - `automated-indicator` (`◐ Flagged / automated indicator`) — Strong signal correlated with a barrier, but an SC exception or human interpretation is required (for example, 320px overflow on a data table under SC 1.4.10, or colour-only meaning where tree state is `●` but visual cue check is `◐`).
+  - `human-required` (`○ Human-required`) — Needs real assistive technology or lived experience; hand off via `humanAtHandoffs` rather than emulating it.
+  - `cant-tell` (`◐ Can't tell`) — Check could not reach a reliable verdict (unstable layout, cross-origin iframe, dynamic animation).
+  - `test-error` (`✕ Test error`) — The check itself failed to execute (including 0-rule `axe-core` runs or failed readiness gates).
 - **Decision state (who needs to be involved to resolve it):**
   - `auto-fixable` — Unambiguous technical fix with low risk (for example missing `lang`, duplicate ID, token contrast).
   - `human-confirmation-needed` — Clear rule requiring human check of intent/context (for example alt text accuracy).

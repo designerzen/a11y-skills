@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // generate-report.mjs — build concise, WCAG 2.2 AAA-targeted HTML reports
-// from structured accessibility audit findings JSON.
+// from structured accessibility audit findings JSON, with optional baseline diffing.
 //
 // Usage:
-//   node scripts/generate-report.mjs --automated <file.json> [--assistive-tech <file.json>] --out <dir>
-//   node scripts/generate-report.mjs --assistive-tech <file.json> --out <dir>
+//   node scripts/generate-report.mjs --automated <file.json> [--baseline <prev.json>] \
+//     [--assistive-tech <file.json>] [--assistive-tech-baseline <prev-at.json>] --out <dir>
 //
 // Outputs:
 //   <out>/report.css
@@ -25,12 +25,20 @@ const defaultCssPath = join(__dirname, "..", "templates", "report.css");
 // ------------------------------------------------------------------ CLI args
 
 const args = process.argv.slice(2);
-const opts = { automated: null, assistiveTech: null, out: null };
+const opts = {
+  automated: null,
+  baseline: null,
+  assistiveTech: null,
+  assistiveTechBaseline: null,
+  out: null,
+};
 
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   if (arg === "--automated") opts.automated = args[++i];
+  else if (arg === "--baseline") opts.baseline = args[++i];
   else if (arg === "--assistive-tech") opts.assistiveTech = args[++i];
+  else if (arg === "--assistive-tech-baseline") opts.assistiveTechBaseline = args[++i];
   else if (arg === "--out") opts.out = args[++i];
   else if (arg === "--help" || arg === "-h") {
     console.log(
@@ -46,7 +54,7 @@ for (let i = 0; i < args.length; i++) {
 
 if (!opts.out || (!opts.automated && !opts.assistiveTech)) {
   console.error(
-    "Usage: node generate-report.mjs [--automated findings-automated.json] [--assistive-tech findings-assistive-tech.json] --out <dir>",
+    "Usage: node generate-report.mjs [--automated findings-automated.json] [--baseline prev.json] [--assistive-tech findings-assistive-tech.json] [--assistive-tech-baseline prev-at.json] --out <dir>",
   );
   process.exit(2);
 }
@@ -61,11 +69,13 @@ const SEVERITY_LABELS = {
   minor: "Minor",
 };
 
+// Fill-shape symbols convey evidence basis by shape rather than colour.
 const EVIDENCE_LABELS = {
-  confirmed: "Confirmed (tested instance)",
-  "automated-indicator": "Automated indicator (needs review)",
-  "cant-tell": "Can't tell (needs manual check)",
-  "test-error": "Test error",
+  confirmed: "● Verified (tested instance)",
+  "automated-indicator": "◐ Flagged / automated indicator",
+  "human-required": "○ Human-required (AT / lived experience)",
+  "cant-tell": "◐ Can't tell (needs manual check)",
+  "test-error": "✕ Test error",
 };
 
 const DECISION_LABELS = {
@@ -74,6 +84,12 @@ const DECISION_LABELS = {
   "cross-role-decision-needed": "Cross-role design/content decision",
   "user-research-needed": "User research with disabled people needed",
   "specialist-review-needed": "Specialist review needed",
+};
+
+const SCOPE_LABELS = {
+  "single-page-scan": "Single-page scan (not a whole-site audit)",
+  "journey-audit": "Directed user-journey audit",
+  "sampled-site-audit": "WCAG-EM sampled site audit",
 };
 
 function escapeHtml(value) {
@@ -110,6 +126,46 @@ function slugify(value) {
 function normaliseSeverity(value) {
   const key = String(value || "moderate").toLowerCase();
   return SEVERITY_ORDER.includes(key) ? key : "moderate";
+}
+
+function findingFingerprint(page, violation) {
+  const pageKey = slugify(page.slug || page.url || page.title);
+  if (violation.id) return `${pageKey}::${String(violation.id).trim().toLowerCase()}`;
+  return `${pageKey}::${String(violation.title || "").trim().toLowerCase()}`;
+}
+
+function indexFindings(pages) {
+  const map = new Map();
+  for (const page of pages || []) {
+    const pageLabel = page.title || page.slug || page.url || "Page";
+    for (const v of page.violations || []) {
+      map.set(findingFingerprint(page, v), {
+        pageLabel,
+        title: v.title || v.id || "Untitled finding",
+        severity: normaliseSeverity(v.severity),
+      });
+    }
+  }
+  return map;
+}
+
+function computeBaselineDiff(currentPages, baselinePages) {
+  if (!baselinePages) return null;
+  const currentMap = indexFindings(currentPages);
+  const baselineMap = indexFindings(baselinePages);
+
+  const added = [];
+  const fixed = [];
+  let unchanged = 0;
+
+  for (const [key, item] of currentMap.entries()) {
+    if (baselineMap.has(key)) unchanged++;
+    else added.push(item);
+  }
+  for (const [key, item] of baselineMap.entries()) {
+    if (!currentMap.has(key)) fixed.push(item);
+  }
+  return { added, fixed, unchanged };
 }
 
 function summarizeFindings(pages) {
@@ -302,16 +358,18 @@ function renderViolationCard(v, index, assetPrefix) {
 
 // ------------------------------------------------------------ page builders
 
-function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir }) {
+function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveTech, outDir }) {
   const isAt = roundType === "assistive-tech";
   const indexFilename = isAt ? "assistive-tech.html" : "index.html";
   const pagePrefix = isAt ? "at-" : "";
   const meta = data.meta || {};
   const siteName = meta.siteName || meta.baseUrl || "Audited site";
   const standard = meta.standard || "WCAG 2.2 Level AA";
+  const scopeLabel = SCOPE_LABELS[String(meta.auditScope || "").toLowerCase()] || meta.auditScope || null;
   const pages = data.pages || [];
   const counts = summarizeFindings(pages);
   const clusterList = [...counts.clusters.values()];
+  const diff = computeBaselineDiff(pages, baselineData?.pages);
 
   const indexNav = [];
   if (hasAutomated) {
@@ -326,12 +384,36 @@ function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir })
   }
 
   const defaultDisclaimer = isAt
-    ? "Keyboard-only navigation was executed in a real browser, paired with Playwright Accessibility Tree / ARIA snapshot inspection as a screen-reader simulation. This does not simulate lived experience, does not replicate real NVDA, JAWS, VoiceOver, or TalkBack speech output, and does not certify conformance."
-    : "Automated and behavioral checks produce evidence, not conformance decisions. They cannot verify all accessibility criteria or replace manual inspection and testing with disabled people.";
+    ? "Keyboard-only navigation was executed in a real browser, paired with Playwright Accessibility Tree / ARIA snapshot inspection as a simulation. This does not simulate lived experience, does not replicate real NVDA, JAWS, VoiceOver, or TalkBack speech output, and does not certify conformance."
+    : "Automated and behavioral checks produce evidence, not conformance decisions. Unexercised or flagged criteria remain undetermined until a human reviews them.";
 
   const noticeHtml = `<section class="notice" aria-label="Scope and verification notice">
         <p><strong>${isAt ? "Simulation notice:" : "Evidence notice:"}</strong> ${escapeHtml(meta.disclaimer || defaultDisclaimer)}</p>
       </section>`;
+
+  const diffHtml = diff
+    ? `<section class="diff-panel" aria-labelledby="diff-heading">
+        <h2 id="diff-heading">Changes vs. baseline (${escapeHtml(baselineData?.meta?.auditDate || "previous run")})</h2>
+        <p><strong>+${diff.added.length} new</strong> · <strong>-${diff.fixed.length} fixed</strong> · <strong>${diff.unchanged} unchanged</strong></p>
+        ${
+          diff.added.length
+            ? `<h3>New findings</h3><ul>${diff.added
+                .map(
+                  (item) =>
+                    `<li><span class="badge badge-${item.severity}">${SEVERITY_LABELS[item.severity]}</span> <strong>${escapeHtml(item.pageLabel)}:</strong> ${escapeHtml(item.title)}</li>`,
+                )
+                .join("")}</ul>`
+            : ""
+        }
+        ${
+          diff.fixed.length
+            ? `<h3>Fixed since baseline</h3><ul>${diff.fixed
+                .map((item) => `<li><strong>${escapeHtml(item.pageLabel)}:</strong> ${escapeHtml(item.title)}</li>`)
+                .join("")}</ul>`
+            : ""
+        }
+      </section>`
+    : "";
 
   const axeCountsText = meta.axeCounts
     ? `${meta.axeCounts.violations ?? 0} violations, ${meta.axeCounts.incomplete ?? 0} incomplete, ${meta.axeCounts.passes ?? 0} passes, ${meta.axeCounts.inapplicable ?? 0} inapplicable`
@@ -352,12 +434,34 @@ function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir })
         <dl class="meta-list">
           <div><dt>Target</dt><dd>${escapeHtml(meta.baseUrl || siteName)}</dd></div>
           <div><dt>Standard</dt><dd>${escapeHtml(standard)}</dd></div>
+          ${scopeLabel ? `<div><dt>Evaluation scope</dt><dd>${escapeHtml(scopeLabel)}</dd></div>` : ""}
           <div><dt>Audit date</dt><dd>${escapeHtml(meta.auditDate || "Not recorded")}</dd></div>
           <div><dt>Tooling</dt><dd>${escapeHtml(meta.toolMode || "Playwright MCP + @playwright/test")}</dd></div>
           <div><dt>Environments</dt><dd>${escapeHtml((meta.environmentsTested || []).join(", ") || "Desktop, 320px reflow, dark, forced-colors, reduced-motion")}</dd></div>
           ${axeCountsText ? `<div><dt>Raw axe-core counts</dt><dd>${escapeHtml(axeCountsText)}</dd></div>` : ""}
         </dl>
       </section>`;
+
+  const ledger = data.criterionLedger || null;
+  const ledgerHtml = ledger
+    ? `<section aria-labelledby="ledger-heading">
+        <h2 id="ledger-heading">Per-criterion ledger</h2>
+        <dl class="meta-list">
+          <div><dt>● Failed criteria</dt><dd>${escapeHtml((ledger.failed || []).join(", ") || "None observed")}</dd></div>
+          <div><dt>● Verified passed (sample only)</dt><dd>${escapeHtml((ledger.verifiedPassed || []).join(", ") || "None recorded")}</dd></div>
+          ${
+            Array.isArray(ledger.undeterminedGroups) && ledger.undeterminedGroups.length
+              ? `<div><dt>◐ / ○ Undetermined (needs human review)</dt><dd><ul>${ledger.undeterminedGroups
+                  .map(
+                    (g) =>
+                      `<li><strong>${escapeHtml(g.reason)}:</strong> ${escapeHtml((g.criteria || []).join(", "))}</li>`,
+                  )
+                  .join("")}</ul></dd></div>`
+              : ""
+          }
+        </dl>
+      </section>`
+    : "";
 
   const clustersHtml = clusterList.length
     ? `<section aria-labelledby="clusters-heading">
@@ -448,15 +552,43 @@ function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir })
       </section>`
     : "";
 
+  const handoffs = Array.isArray(data.humanAtHandoffs) ? data.humanAtHandoffs : [];
   const atNotes = Array.isArray(data.humanAtNotes) ? data.humanAtNotes : [];
-  const atNotesHtml = atNotes.length
-    ? `<section aria-labelledby="at-notes-heading">
-        <h2 id="at-notes-heading">Human screen-reader verification checklist</h2>
-        <ul>
-          ${atNotes.map((note) => `<li>${escapeHtml(note)}</li>`).join("\n          ")}
-        </ul>
+  const atHandoffHtml =
+    handoffs.length || atNotes.length
+      ? `<section aria-labelledby="at-notes-heading">
+        <h2 id="at-notes-heading">○ Human assistive-technology handoff</h2>
+        ${
+          handoffs.length
+            ? `<div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Functional ability</th>
+                <th scope="col">Assistive technology</th>
+                <th scope="col">Flow exercised</th>
+                <th scope="col">What to verify</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${handoffs
+                .map(
+                  (h) => `<tr>
+                <td>${escapeHtml(h.ability || "")}</td>
+                <td>${escapeHtml(h.assistiveTech || "")}</td>
+                <td>${escapeHtml(h.flow || "")}</td>
+                <td>${escapeHtml(h.check || "")}</td>
+              </tr>`,
+                )
+                .join("\n")}
+            </tbody>
+          </table>
+        </div>`
+            : ""
+        }
+        ${atNotes.length ? `<ul>${atNotes.map((note) => `<li>${escapeHtml(note)}</li>`).join("\n          ")}</ul>` : ""}
       </section>`
-    : "";
+      : "";
 
   const skipped = Array.isArray(meta.skippedUrls) ? meta.skippedUrls : [];
   const skippedHtml = skipped.length
@@ -478,7 +610,7 @@ function buildRound({ data, roundType, hasAutomated, hasAssistiveTech, outDir })
     subtitle: `${standard} · ${counts.total} unique finding${counts.total === 1 ? "" : "s"} across ${pages.length} page${pages.length === 1 ? "" : "s"}`,
     cssHref: "report.css",
     navLinks: indexNav,
-    mainHtml: `${noticeHtml}\n${summaryHtml}\n${clustersHtml}\n${pagesTableHtml}\n${reviewHtml}\n${atNotesHtml}\n${skippedHtml}`,
+    mainHtml: `${noticeHtml}\n${diffHtml}\n${summaryHtml}\n${ledgerHtml}\n${clustersHtml}\n${pagesTableHtml}\n${reviewHtml}\n${atHandoffHtml}\n${skippedHtml}`,
     footerText: `Generated by create-standards-tests. Automated and simulated findings are evidence for human review and testing with disabled users, not conformance certification.`,
   });
 
@@ -545,11 +677,14 @@ if (existsSync(defaultCssPath)) {
 }
 
 const automatedData = opts.automated ? loadJson(opts.automated) : null;
+const automatedBaseline = opts.baseline ? loadJson(opts.baseline) : null;
 const assistiveTechData = opts.assistiveTech ? loadJson(opts.assistiveTech) : null;
+const assistiveTechBaseline = opts.assistiveTechBaseline ? loadJson(opts.assistiveTechBaseline) : null;
 
 if (automatedData) {
   buildRound({
     data: automatedData,
+    baselineData: automatedBaseline,
     roundType: "automated",
     hasAutomated: true,
     hasAssistiveTech: Boolean(assistiveTechData),
@@ -560,6 +695,7 @@ if (automatedData) {
 if (assistiveTechData) {
   buildRound({
     data: assistiveTechData,
+    baselineData: assistiveTechBaseline,
     roundType: "assistive-tech",
     hasAutomated: Boolean(automatedData),
     hasAssistiveTech: true,

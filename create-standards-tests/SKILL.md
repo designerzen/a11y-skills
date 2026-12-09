@@ -4,7 +4,7 @@ description: Audit web accessibility against selectable standards (defaulting to
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Create Standards Tests
@@ -18,7 +18,7 @@ This skill supports accessibility work; it does not certify legal or standards c
 - **Confirm scope and steps upfront.** Before opening a browser or writing files, ask the user to confirm the target URL, standard, credentials handling, crawl limits, and which steps they want to run. Once confirmed, execute the selected steps without extra pauses unless blocked.
 - **Default to WCAG 2.2 Level AA.** Always let the user choose from the supported standards menu, defaulting to the latest stable **WCAG 2.2 Level AA** when they do not specify one.
 - **Be concise.** Keep reports, test titles, descriptions, and remediation notes tight, scannable, and free of filler. Every line should help someone understand, reproduce, or fix a barrier.
-- **Never fabricate evidence.** Tool outputs and behavioral checks are **evidence, not conformance decisions**. Distinguish `confirmed` (for the tested instance), `automated-indicator` (needs review, for example a possible SC 1.4.10 exception), `cant-tell`, and `test-error` — never collapse them into a flat pass/fail score or claim conformance.
+- **Never fabricate evidence.** Tool outputs and behavioral checks are **evidence, not conformance decisions**. Distinguish `● confirmed` (deterministic and reproducible for the tested instance), `◐ automated-indicator` (flagged; needs a human call), `○ human-required` (needs assistive technology or lived experience), `◐ cant-tell`, and `✕ test-error`. When a finding stacks a deterministic DOM fact onto an interpretive judgment (for example colour-only meaning), assign the **lower** grade (`◐`) and attach the deterministic fact as evidence. State honestly whether you ran a **single-page scan**, a **directed journey audit**, or a **sampled site audit** — never let an unexercised criterion silently read as a pass.
 - **Describe the barrier before the standard.** State what user task fails and under what conditions without assuming a medical diagnosis or treating any disability group as a monolith. Cluster shared-component defects (such as a broken header across 20 pages) under one probable root-cause cluster instead of flooding reports with duplicates.
 - **Protect secrets and live sites.** Never hardcode passwords, tokens, or personal data in `.spec.ts` files, traces, JSON findings, or HTML reports. Stay read-only unless the user explicitly approves form submissions or state-changing actions.
 - **Make the audit output accessible.** Generated HTML reports must target WCAG 2.2 Level AAA (with Level AA as the minimum floor), including semantic landmarks, high contrast, dark/light/forced-colours support, keyboard operability, and descriptive image `alt` text.
@@ -59,18 +59,19 @@ Read [safety and credential hygiene](./REFERENCE.md#2-safety-credentials-and-cra
 
 ## Step 1: Automated discovery and scan
 
-Use **Playwright MCP** (`browser_navigate`, `browser_snapshot`, `browser_click`, `browser_fill_form`, `browser_evaluate`, `browser_resize`, `browser_take_screenshot`) as the primary discovery tool. If Playwright MCP is unavailable in the environment, state this clearly and fall back to local Playwright CLI scripts in the audit folder.
+Use **Playwright MCP** (`browser_navigate`, `browser_snapshot`, `browser_click`, `browser_fill_form`, `browser_evaluate`, `browser_resize`, `browser_take_screenshot`) as the primary discovery tool (if **Chrome DevTools MCP** is also active, check native browser accessibility issues via `list_console_messages` with `types: ["issue"]`). If Playwright MCP is unavailable, state this clearly and fall back to local Playwright CLI scripts in the audit folder.
 
-1. **Follow the user's journey first**, recording every route, modal, tab panel, accordion, drawer, validation state, and interactive transition encountered along the way.
-2. **If asked to review every page**, discover internal same-origin navigation links from the entry and post-login pages up to the page cap, avoiding logout links and destructive actions.
-3. **Test the full default environment matrix on every audited page/state:**
+1. **Verify page readiness first:** Before running any scan, call `assertPageReadyForAudit()` (expected URL + visible application-owned selector) so blank pages, error pages, skeletons, or auth redirects never pass `axe-core` silently.
+2. **Follow the user's journey first**, recording every route, modal, tab panel, accordion, drawer, validation state, and interactive transition encountered along the way.
+3. **If asked to review every page**, discover internal same-origin navigation links from the entry and post-login pages up to the page cap, avoiding logout links and destructive actions. Label `meta.auditScope` honestly (`single-page-scan`, `journey-audit`, or `sampled-site-audit`).
+4. **Test the full default environment matrix on every audited page/state:**
    - Desktop (`1280×800`, light scheme)
    - Mobile reflow (`320×568`, checking WCAG 1.4.10 horizontal overflow, clipped text, and target spacing)
    - Dark mode (`prefers-color-scheme: dark`)
    - Forced colours (`forced-colors: active` / Windows High Contrast)
    - Reduced motion (`prefers-reduced-motion: reduce`, checking whether animations/auto-play honour the preference)
-4. **Run standards checks and extended Playwright checks:**
-   - Run `axe-core` configured with the tags for the user's selected standard (see [standards matrix](./REFERENCE.md#1-standards-matrix-and-coverage-boundaries)) and preserve raw `violations`, `incomplete`, `passes`, and `inapplicable` counts.
+5. **Run standards checks and extended Playwright checks:**
+   - Pin `@axe-core/playwright` to an exact version in `package.json`, run `runAxeForRule()` (which rejects 0-rule scans as a `test-error`), and preserve raw `violations`, `incomplete`, `passes`, and `inapplicable` counts. Exclude third-party widgets you do not own only with a documented tracking note, or pin their known violating rule IDs (`getViolatingRuleIds()`) so new regressions still fail.
    - Harvest `axe-core` `results.incomplete` items (for example contrast over gradients/images or ambiguous ARIA) directly into **Needs human review** with exact selectors rather than discarding them.
    - Run the extended programmatic checks in [`templates/a11y-helpers.ts`](./templates/a11y-helpers.ts) to catch barriers `axe-core` misses:
      - **Reflow (`WCAG 1.4.10`) vs. Resize Text (`WCAG 1.4.4`):** run `checkReflowRisk()` at `320px` (RTL-safe, after layout stabilization; report overflow as `automated-indicator` because automation cannot verify SC 1.4.10 2D exceptions) and `findResizeTextClipping()` at 200% text size separately — never conflate the two criteria.
@@ -79,7 +80,7 @@ Use **Playwright MCP** (`browser_navigate`, `browser_snapshot`, `browser_click`,
      - **Text spacing clipping (`WCAG 1.4.12`):** containers that clip text when WCAG text-spacing overrides are applied.
      - **Reduced motion (`WCAG 2.3.3`) and forced colours:** active animations under `prefers-reduced-motion: reduce` and lost control boundaries under `forced-colors: active`.
      - **Layout stability (CLS), broken images, and console errors:** unexpected layout shifts (`CLS > 0.1` without user input), visible `<img>` elements with `naturalWidth === 0`, and uncaught runtime errors during interaction.
-5. **Track non-automatable criteria:** Combine harvested `axe-core` `incomplete` entries with standard-specific manual criteria under **Needs human review** instead of marking them passed. Never reduce an audit to a 0–100 Lighthouse-style score.
+6. **Track non-automatable criteria:** Combine harvested `axe-core` `incomplete` entries with standard-specific manual criteria under **Needs human review** (and group unexercised criteria by shared reason in `criterionLedger`) instead of marking them passed. Never reduce an audit to a 0–100 Lighthouse-style score.
 
 ## Step 2: Generate replayable Playwright regression tests
 
@@ -104,10 +105,11 @@ Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's app
    - Scroll the element into view, apply a temporary high-contrast highlight outline and badge, capture a cropped element-plus-context PNG under `a11y-audit/report/assets/`, and remove the temporary overlay immediately.
    - Generate concise, descriptive `alt` text explaining what the screenshot shows and where the barrier is (never generic `"screenshot"`).
 2. **Write structured findings:** Save findings to `a11y-audit/findings-automated.json` matching the schema in [REFERENCE.md](./REFERENCE.md#7-findings-json-schema).
-3. **Generate HTML reports:** Run the bundled generator script (Node 18+, zero dependencies):
+3. **Generate HTML reports (with optional baseline diff):** Run the bundled generator script (Node 18+, zero dependencies). When re-running after fixes, pass `--baseline <previous-findings.json>` to surface `+new · -fixed · unchanged` regressions at the top of the report:
    ```sh
    node scripts/generate-report.mjs \
      --automated a11y-audit/findings-automated.json \
+     [--baseline a11y-audit/findings-automated.prev.json] \
      --out a11y-audit/report
    ```
    This produces:
@@ -132,7 +134,7 @@ Execute every audited page and user journey **without using a pointer** (`Tab`, 
 2. **Reading and focus order:** Verify `Tab` order matches logical reading order, every interactive element is reachable (including through open shadow roots), no invisible or inert elements trap focus, and focus never disappears (`body` fallback) after closing modals, menus, or changing routes.
 3. **Visible and unobscured focus indicator:** Run `checkFocusVisibleRegionDiff()` (real `Tab` press + region-scoped focused vs. unfocused screenshot diff) to flag missing focus changes (`WCAG 2.4.7`), and verify focus is never obscured by sticky headers/footers (`WCAG 2.4.11`). Note that a pixel change still requires contrast (`1.4.11`) and size (`2.4.13`) review.
 4. **Programmatic semantics and voice control (`WCAG 2.5.3`):** Using the Accessibility Tree alone (ignoring visual cues), verify that every control has an accurate accessible name, role, and state (`aria-expanded`, `aria-checked`, `aria-current`, `aria-invalid`); run `findLabelInNameMismatches()` so visible labels remain intact inside accessible names for speech-recognition users (Dragon, Voice Control, Voice Access); verify headings form a logical outline with one `<h1>`; and check that form errors and status messages use `aria-describedby` / `aria-errormessage` or live regions (`role="alert"` / `aria-live`).
-5. **Interactive widgets and SPA route changes:** Check dialogs (focus enters, traps cleanly, `Escape` closes, focus returns to trigger), menus, tabs, disclosures, and comboboxes against WAI-ARIA keyboard expectations. On single-page apps, verify internal navigation updates `document.title` and moves focus (or announces via a live region) instead of stranding focus on `body` (`WCAG 2.4.2`, `2.4.3`).
+5. **Interactive widgets, high-risk APG patterns, and SPA route changes:** Check dialogs (focus enters, traps cleanly, `Escape` closes, focus returns to trigger), menus, tabs, disclosures, and comboboxes against WAI-ARIA Authoring Practices Guide (APG) keyboard expectations. For high-risk widgets (**drag-and-drop, rich-text editors, tree views, data grids, custom comboboxes, carousels, heavy toast/live-region UIs**), verify deterministic DOM/keyboard checks (`●`/`◐`) and emit a structured `○ humanAtHandoffs` entry naming the functional ability, assistive technology, and exercised flow — never invent synthetic personas or speculate about how a user "would feel". On single-page apps, verify internal navigation updates `document.title` and moves focus (or announces via a live region) instead of stranding focus on `body` (`WCAG 2.4.2`, `2.4.3`).
 6. **Generate replayable Playwright tests:** Save one red-to-green regression `test()` per barrier under `tests/assistive-tech/<page-slug>.spec.ts`, titled after the violation, and run them to verify reproducibility.
 
 ## Step 5: Build the keyboard and screen-reader HTML index
