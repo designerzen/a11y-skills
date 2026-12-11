@@ -1,4 +1,5 @@
-// Reusable Playwright helpers for create-standards-tests (v1.4).
+// Reusable Playwright helpers for locate-access-violations (v1.0), also used by
+// the regression tests that create-standards-tests generates.
 // Copy into a11y-audit/helpers/a11y-helpers.ts.
 // Pin @axe-core/playwright to an exact version in package.json so new rule sets
 // arrive only on deliberate upgrades.

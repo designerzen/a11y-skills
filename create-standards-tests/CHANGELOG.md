@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0 — 2026-12-11
+
+- **Breaking:** Discovery moved into the new [`locate-access-violations`](../locate-access-violations/SKILL.md) skill, which must now be installed alongside. Steps 1 and 4 run its Pass A and Pass B in called-by-parent mode, so the user still confirms scope only once.
+- Moved `templates/a11y-helpers.ts`, the standards matrix, safety guidance, environment matrix, keyboard protocol, and findings JSON schema to `locate-access-violations`. `REFERENCE.md` now covers test conventions, the evidence-status-to-test mapping, the fields this skill adds to findings (`testFile`, `replayCommand`, `screenshot`, `screenshotAlt`), and report targets.
+- Added rules for clustered findings (one representative test), tests that pass before any fix (re-check, never force), and a missing sub-skill (stop and ask the user to install it).
+- Moved discovery evals to `locate-access-violations/evals/evals.json` and added evals for delegation, a missing sub-skill, and evidence-status mapping.
+
 ## 1.4 — 2026-12-09
 
 - Integrated best practices reviewed from leading community accessibility skills (`accesslint/skills`, `petrkindlmann/qa-skills`, `chromedevtools/chrome-devtools-mcp`, `addyosmani/web-quality-skills`, and `owl-listener/accessibility-test-plan`):
