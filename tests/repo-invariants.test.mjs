@@ -338,6 +338,16 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
                 testFile: "tests/assistive-tech/dashboard.spec.ts",
                 replayCommand: "npx playwright test tests/assistive-tech/dashboard.spec.ts -g \"WCAG 2.5.3\"",
               },
+              {
+                id: "dash-untested",
+                title: "WCAG 2.4.3 — Focus order skips Quick Filter results",
+                severity: "moderate",
+                evidenceStatus: "automated-indicator",
+                criterion: "WCAG 2.4.3 Focus Order (A)",
+                criterionUrl: "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+                description: "Keyboard users skip the filter results after applying a filter.",
+                fix: ["Move focus to the results heading after filtering."],
+              },
             ],
           },
         ],
@@ -394,6 +404,13 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
     const atHtml = readFileSync(join(outDir, "assistive-tech.html"), "utf8");
     assert.ok(atHtml.includes("○ Human assistive-technology handoff"), "assistive-tech.html missing AT handoff heading");
     assert.ok(atHtml.includes("Non-visual / screen-reader navigation"), "assistive-tech.html missing structured AT handoff row");
+
+    const atPageHtml = readFileSync(join(outDir, "pages/at-dashboard.html"), "utf8");
+    assert.equal(
+      (atPageHtml.match(/Replayable Playwright test/g) || []).length,
+      1,
+      "violation without testFile or replayCommand must not render an empty test row",
+    );
 
     const pageHtml = readFileSync(join(outDir, "pages/dashboard.html"), "utf8");
     assert.ok(pageHtml.includes("● Verified (tested instance)"), "page missing fill-shape evidence status");

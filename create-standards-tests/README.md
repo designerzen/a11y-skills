@@ -2,12 +2,13 @@
 
 An Agent Skill that audits web accessibility against selectable standards (defaulting to **WCAG 2.2 Level AA**), generates replayable **Playwright** red-to-green regression tests titled after each violation, runs a **keyboard-only and Accessibility Tree (screen-reader simulation)** round, and produces concise, WCAG 2.2 AAA-targeted HTML reports with standard links, annotated screenshots, and fixes.
 
+Finding and grading the violations is done by the [`locate-access-violations`](../locate-access-violations/README.md) skill, which this skill runs for its discovery steps. Install both. If you only want a list of issues without tests, use `locate-access-violations` on its own.
+
 ## What this skill does
 
 - Presents a single upfront checklist so you choose the target standard, safety limits, and which steps to run before any browser opens.
 - Supports **WCAG 2.2 (A/AA/AAA, default AA)**, **WCAG 2.1 (A/AA/AAA)**, **Section 508**, **EN 301 549**, **ADA/EAA mappings**, and **best practices**, while flagging non-automatable criteria honestly under **Needs human review**.
-- Uses **Playwright MCP** for interactive exploration, Accessibility Tree inspection, and screenshots (with a clean fallback to local Playwright CLI when MCP is unavailable).
-- Tests every audited page/state across five environments by default: **desktop (`1280×800`)**, **mobile reflow (`320×568`)**, **dark mode**, **forced colours**, and **reduced motion**, plus extended Playwright checks beyond `axe-core` (RTL-safe reflow vs. 200% text resize, region-scoped focus-visible diff through open shadow roots, speech-recognition label-in-name `WCAG 2.5.3`, paste-blocking inputs `WCAG 3.3.8`, `24×24` AA / `44×44` AAA target sizes, WCAG 1.4.12 text-spacing clipping, SPA route focus/title transitions, layout shifts, broken images, and harvesting `axe-core` `incomplete` items into **Needs human review**).
+- Runs [`locate-access-violations`](../locate-access-violations/README.md) to explore the site with **Playwright MCP** (falling back to local Playwright CLI) and to test every audited page/state across five environments by default: **desktop (`1280×800`)**, **mobile reflow (`320×568`)**, **dark mode**, **forced colours**, and **reduced motion**, plus extended Playwright checks beyond `axe-core` (RTL-safe reflow vs. 200% text resize, region-scoped focus-visible diff through open shadow roots, speech-recognition label-in-name `WCAG 2.5.3`, paste-blocking inputs `WCAG 3.3.8`, `24×24` AA / `44×44` AAA target sizes, WCAG 1.4.12 text-spacing clipping, SPA route focus/title transitions, layout shifts, broken images, and harvesting `axe-core` `incomplete` items into **Needs human review**).
 - Separates **severity**, **evidence status** (`● confirmed`, `◐ automated-indicator`, `○ human-required`, `◐ cant-tell`, `✕ test-error`), and **decision state** (`auto-fixable` through `user-research-needed`), guards against blank/error/0-rule false passes, clusters shared-component defects into probable root-cause clusters, and supports `--baseline` regression diffing on re-runs.
 - Generates a self-contained `a11y-audit/` Playwright suite with shared authentication (`storageState`), strict credential hygiene (`.env` only, never hardcoded), and **one failing red-to-green regression test per unique violation per page/state** titled after the violation.
 - Runs a second **keyboard-only and Accessibility Tree** pass (honestly framed as a blind-navigation simulation rather than real NVDA/VoiceOver output) and outputs a matching `assistive-tech.html` index alongside `index.html`.
@@ -81,11 +82,11 @@ This writes `index.html` (automated audit), `assistive-tech.html` (keyboard & sc
 
 | File | Purpose |
 |---|---|
-| [`SKILL.md`](./SKILL.md) | Core skill instructions — upfront checklist, standards selection, safety guardrails, Playwright MCP discovery, red-to-green tests, keyboard/Accessibility Tree round, and HTML reports. |
-| [`REFERENCE.md`](./REFERENCE.md) | Extended reference — full standards matrix, `axe-core` tags, official WCAG URLs, non-automatable criteria, credential and crawl safety, environment matrix, keyboard/AT protocol, and findings JSON schema. |
+| [`SKILL.md`](./SKILL.md) | Core skill instructions — upfront checklist, delegation to `locate-access-violations`, suite safety, red-to-green tests, screenshots, and HTML reports. |
+| [`REFERENCE.md`](./REFERENCE.md) | Extended reference — where discovery material lives, test conventions and file layout, which findings get tests, fields this skill adds to findings, and report accessibility targets. |
 | [`EXAMPLES.md`](./EXAMPLES.md) | Worked examples — upfront confirmation prompt, shared auth setup, automated and keyboard/AT Playwright specs, and behavioural checks. |
 | [`templates/playwright.config.ts`](./templates/playwright.config.ts) | Starter Playwright config with shared auth (`storageState`) and all five default environment projects. |
-| [`templates/a11y-helpers.ts`](./templates/a11y-helpers.ts) | Reusable helpers for `axe-core` rule runs, raw count summaries and `incomplete` harvesting, layout stabilization, open shadow-root focus resolution, RTL-safe 320px reflow risk, 200% resize-text clipping, region-scoped focus-visible diff (`2.4.7`), speech-recognition label-in-name (`2.5.3`), target size (24px AA / 44px AAA), paste-blocking inputs (`3.3.8`), WCAG 1.4.12 text-spacing clipping, SPA route focus/title checks, layout shift (CLS), broken images, console errors, reduced-motion animations, obscured focus, and redacted annotated screenshots. |
+| [`../locate-access-violations/templates/a11y-helpers.ts`](../locate-access-violations/templates/a11y-helpers.ts) | Lives in `locate-access-violations` and is copied into the generated suite. Reusable helpers for `axe-core` rule runs, raw count summaries and `incomplete` harvesting, layout stabilization, open shadow-root focus resolution, RTL-safe 320px reflow risk, 200% resize-text clipping, region-scoped focus-visible diff (`2.4.7`), speech-recognition label-in-name (`2.5.3`), target size (24px AA / 44px AAA), paste-blocking inputs (`3.3.8`), WCAG 1.4.12 text-spacing clipping, SPA route focus/title checks, layout shift (CLS), broken images, console errors, reduced-motion animations, obscured focus, and redacted annotated screenshots. |
 | [`templates/report.css`](./templates/report.css) | WCAG 2.2 AAA-targeted stylesheet (≥7:1 light and dark contrast, forced-colours, reduced-motion, 44px targets, zero JS). |
 | [`scripts/generate-report.mjs`](./scripts/generate-report.mjs) | Dependency-free Node 18+ HTML report generator for `index.html`, `assistive-tech.html`, and per-page logs. |
 | [`evals/evals.json`](./evals/evals.json) | Repeatable behavioural evaluation prompts and expectations. |
@@ -99,7 +100,7 @@ Install the repository with the skills installer:
 npx skills@latest add designerzen/a11y-skills
 ```
 
-Or copy the entire `create-standards-tests/` directory into your assistant's skills folder (`.agents/skills/`, `~/.agents/skills/`, `~/.claude/skills/`, or `.github/skills/`).
+Choose both `create-standards-tests` and `locate-access-violations` when prompted. Or copy both whole directories, side by side, into your assistant's skills folder (`.agents/skills/`, `~/.agents/skills/`, `~/.claude/skills/`, or `.github/skills/`).
 
 ## Honest limits
 

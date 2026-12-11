@@ -58,6 +58,7 @@ We commit to:
 - All Agent Skill packages and their supporting documentation, references, templates, and examples:
   - [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) and its companion files
   - [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) and its companion files (including its HTML/CSS print-ready template in [`make-easy-to-read/REFERENCE.md`](./make-easy-to-read/REFERENCE.md))
+  - [`locate-access-violations/SKILL.md`](./locate-access-violations/SKILL.md) and its companion files (including its Playwright helpers [`locate-access-violations/templates/a11y-helpers.ts`](./locate-access-violations/templates/a11y-helpers.ts))
   - [`create-standards-tests/SKILL.md`](./create-standards-tests/SKILL.md) and its companion files (including its Playwright starter templates and HTML report generator [`create-standards-tests/scripts/generate-report.mjs`](./create-standards-tests/scripts/generate-report.mjs))
   - Any future skill directories added to this repository
 - Repository root documentation ([`README.MD`](./README.MD) and `ACCESSIBILITY.md`).
