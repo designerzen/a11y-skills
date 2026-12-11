@@ -129,7 +129,7 @@ Unless the user explicitly gives written approval for a non-production environme
 
 - Default scope: **same origin** as the provided URL, capped at **20 unique pages/routes** (user can raise or lower this in Step 0).
 - Normalise URLs by stripping hash fragments (unless hash routing is used) and tracking query parameters (`utm_*`, `fbclid`, `gclid`).
-- Record any skipped URLs (cap reached, external origin, destructive link, blocked by auth/CAPTCHA) in `findings.json` under `meta.skippedUrls` so coverage is transparent.
+- Record any skipped URLs (cap reached, external origin, destructive link, blocked by auth/CAPTCHA) in `findings-*.json` under `meta.skippedUrls` so coverage is transparent.
 
 ---
 ## 3. Playwright MCP discovery vs. Playwright CLI fallback
@@ -332,4 +332,5 @@ Keep these three axes separate — never infer one from another:
   - `cross-role-decision-needed` — Multiple valid design, content, or engineering trade-offs (for example chart alternatives or navigation structure).
   - `user-research-needed` — Uncertain user impact requiring testing with disabled people.
   - `specialist-review-needed` — Complex domain or assistive-technology edge case requiring specialist input.
+- **Placement by evidence status:** `pages[].violations` holds only `confirmed` and `automated-indicator` findings. `cant-tell`, `human-required`, and `test-error` items go in `needsHumanReview` (and `humanAtHandoffs` where assistive technology is needed), so reports never count them as violations.
 - **Root-cause clustering (`rootCauseCluster`, `affectedInstances`):** Group shared-component defects (such as a header or button token repeated across 20 pages) under one probable cluster so reports highlight systemic fixes instead of repeating identical failures.

@@ -1,6 +1,6 @@
 ---
 name: create-standards-tests
-description: Audit web accessibility against selectable standards (defaulting to WCAG 2.2 Level AA, with options for WCAG 2.2 A/AAA, WCAG 2.1 A/AA/AAA, Section 508, EN 301 549, ADA/EAA mappings, and best practices) and turn every finding into replayable @playwright/test regression suites and concise HTML reports. Runs the locate-access-violations skill to discover and grade violations (automated scan across desktop, 320px reflow, dark mode, forced colours, and reduced motion, then a keyboard-only and Accessibility Tree pass); generates one red-to-green regression test per unique violation titled after the violation; and produces accessible HTML reports with standard links, annotated screenshots, and fixes. Requires locate-access-violations installed alongside. Use when asked to audit a website for accessibility and generate Playwright accessibility tests or reports, check WCAG or Section 508 or EN 301 549 compliance with replayable tests, or test keyboard and screen-reader barriers.
+description: Turn web accessibility findings into replayable @playwright/test regression suites and concise HTML reports, against selectable standards (default WCAG 2.2 Level AA; also WCAG 2.2 A/AAA, WCAG 2.1 A/AA/AAA, Section 508, EN 301 549, ADA/EAA mappings, best practices). Runs the locate-access-violations skill to find and grade violations (automated scan across desktop, 320px reflow, dark mode, forced colours, and reduced motion, plus a keyboard-only and Accessibility Tree pass), then generates one red-to-green test per violation titled after it and accessible HTML reports with standard links, annotated screenshots, and fixes. Requires locate-access-violations installed alongside. Use when asked for Playwright accessibility tests, accessibility audit reports, or replayable WCAG, Section 508, or EN 301 549 regression suites, including tests for keyboard and screen-reader barriers.
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
@@ -55,9 +55,9 @@ Follow [`locate-access-violations` safety and credential hygiene](../locate-acce
 
 ## Step 1: Automated discovery
 
-Run `locate-access-violations` **Pass A** in called-by-parent mode. Pass it the confirmed target, standard, scope label, page cap, auth method (`storageState` path), read-only setting, and output path `a11y-audit/findings-automated.json`. It returns graded, clustered findings without `testFile`, `replayCommand`, `screenshot`, or `screenshotAlt`.
+With Option B login, first scaffold `a11y-audit/` and `tests/auth.setup.ts` (Step 2.1) and run `npx playwright test --project=setup` so `.auth/user.json` exists. Then run `locate-access-violations` **Pass A** in called-by-parent mode. Pass it the confirmed target, standard, scope label, page cap, auth method (`storageState` path), read-only setting, and output path `a11y-audit/findings-automated.json`. It returns graded, clustered findings without `testFile`, `replayCommand`, `screenshot`, or `screenshotAlt`.
 
-Before moving on, check that every finding has a unique title, a criterion URL, a stable selector, and its environments. Send any gap back through `locate-access-violations` rather than guessing.
+Before moving on, check that every finding has a unique title, a criterion URL, a stable selector, and its environments. Send any gap back through a `locate-access-violations` **re-check** (finding `id`s only) rather than guessing.
 
 ## Step 2: Generate replayable Playwright regression tests
 
@@ -73,9 +73,10 @@ Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's app
    - Write each as a **red-to-green regression test**: navigate to the exact URL and state, apply the finding's environment (viewport or emulation), target only that rule or condition, and assert the accessible expectation so it **fails today** and **passes once the barrier is fixed**.
    - Prefer accessible locators (`getByRole`, `getByLabel`, `getByText`), or the stable selector from the finding when a missing label is the violation itself. Avoid `nth-child` and hashed classes.
    - **Clustered findings:** For a finding with `rootCauseCluster`, write one representative test for the shared component, not one per affected page.
-   - **Evidence status:** Write failing tests for `confirmed` findings. For `automated-indicator` findings, write the test but note in a comment and the report that a human must confirm it. Do not write tests for `human-required`, `cant-tell`, or `test-error` items; they stay in the report as review items.
+   - **Evidence status:** `pages[].violations` holds only `confirmed` and `automated-indicator` findings; write a failing test for each, and for `automated-indicator` add a comment that a human must confirm it. Items in `needsHumanReview` (`human-required`, `cant-tell`, `test-error`) get no test and appear in the report's **Needs human review** list.
+   - **Third-party widgets:** For embedded widgets you do not own, pin their current violating rule IDs with `getViolatingRuleIds()` and assert against that list, so known gaps are tracked and new regressions still fail.
 3. **Update the findings:** Add `testFile` (page and violation) and `replayCommand` (`npx playwright test <file> -g "<title>"`) to each finding that now has a test.
-4. **Verify replayability:** Run `npx playwright test` (or report clearly if installation or network access is blocked) and confirm each test fails for the logged reason. If a test passes today, the finding or the test is wrong: re-check it with `locate-access-violations` instead of forcing the test to fail.
+4. **Verify replayability:** Run `npx playwright test` (or report clearly if installation or network access is blocked) and confirm each test fails for the logged reason. If a test passes today, the finding or the test is wrong: run a `locate-access-violations` re-check on that finding's `id`, merge the result by `id` (keeping `testFile` and `replayCommand`), and fix or drop the test instead of forcing it to fail. Never re-run a full pass over a findings file that already has tests; it would discard the fields you added.
 
 ## Step 3: Capture annotated screenshots and build the automated HTML report
 
@@ -95,7 +96,7 @@ Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's app
 
 ## Step 4: Keyboard-only and Accessibility Tree round
 
-1. Run `locate-access-violations` **Pass B** in called-by-parent mode with the same settings and output path `a11y-audit/findings-assistive-tech.json`. It returns keyboard and Accessibility Tree findings, `humanAtHandoffs`, and `humanAtNotes`, framed honestly as a simulation, not real NVDA, JAWS, or VoiceOver output.
+1. Run `locate-access-violations` **Pass B** in called-by-parent mode with the same settings, the page and state list from `findings-automated.json` (if Step 1 ran), and output path `a11y-audit/findings-assistive-tech.json`. It returns keyboard and Accessibility Tree findings, `humanAtHandoffs`, and `humanAtNotes`, framed honestly as a simulation, not real NVDA, JAWS, or VoiceOver output.
 2. Write one red-to-green regression `test()` per finding under `tests/assistive-tech/<page-slug>.spec.ts`, following the Step 2 rules. Use real key presses (`page.keyboard.press`) and ARIA snapshot or role assertions, never pointer clicks.
 3. Add `testFile` and `replayCommand` to the findings, run the tests, and capture annotated screenshots as in Step 3.
 
@@ -111,6 +112,16 @@ node scripts/generate-report.mjs \
 ```
 
 This adds `a11y-audit/report/assistive-tech.html` and linked `pages/at-<page-slug>.html` files alongside `index.html`.
+
+## Summarise for the user
+
+`locate-access-violations` does not summarise when called by this skill, so your summary must cover:
+
+- Scope label, standard, pages and states covered, environments tested, and skipped URLs.
+- Counts of findings, tests written, and tests verified failing, plus any test that could not run.
+- Root-cause clusters and the most severe findings, each with its replay command.
+- Every **Needs human review** item and human assistive-technology handoff, including those from Pass B even if Step 5 did not run.
+- Links to the generated reports, and a plain statement that this is not a conformance certification.
 
 ## Final check before finishing
 

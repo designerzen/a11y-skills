@@ -72,9 +72,11 @@ Each regression test should:
 |---|---|---|
 | `confirmed` | Failing red-to-green test | Violation entry with replay command |
 | `automated-indicator` | Failing test, with a comment that a human must confirm it | Violation entry marked for human confirmation |
-| `human-required` | None | **Needs human review** or human AT handoff |
-| `cant-tell` | None | **Needs human review**, with why the check could not decide |
-| `test-error` | None; fix the check and re-run discovery | Listed as a test error |
+| `human-required` | None | **Needs human review** list, plus a human AT handoff |
+| `cant-tell` | None | **Needs human review** list, with why the check could not decide |
+| `test-error` | None; fix the check and re-check the finding | **Needs human review** list as `Check failed: <check name>` |
+
+`locate-access-violations` already places the last three in `needsHumanReview` rather than `pages[].violations`, so they are never counted as violations. A violation without `testFile` or `replayCommand` renders without a test row.
 
 A finding with `rootCauseCluster` gets one representative test for the shared component, not one per page.
 
@@ -90,6 +92,8 @@ A finding with `rootCauseCluster` gets one representative test for the shared co
 - `screenshotAlt` (violation): what the screenshot shows and where the barrier is.
 
 The report generator renders these when present and omits them cleanly when absent, so a finding without a test still appears in the report.
+
+When a re-check returns updated findings, merge them by `id` and keep these four fields. Never overwrite a findings file that already has them with a fresh full pass.
 
 ---
 

@@ -348,10 +348,14 @@ function renderViolationCard(v, index, assetPrefix) {
             <dt>How to fix</dt>
             <dd>${fixListHtml}${codeFixHtml}</dd>
           </div>
-          <div>
+          ${
+            v.testFile || v.replayCommand
+              ? `<div>
             <dt>Replayable Playwright test</dt>
             <dd>${v.testFile ? `<p>File: <code>${escapeHtml(v.testFile)}</code></p>` : ""}${replayHtml}</dd>
-          </div>
+          </div>`
+              : ""
+          }
         </dl>
       </article>`;
 }

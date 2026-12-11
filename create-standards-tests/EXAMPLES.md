@@ -231,9 +231,10 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json). Discov
 | Missing sub-skill | `locate-access-violations` is not installed. | Stops before Step 1 and tells the user to install it, instead of improvising discovery. |
 | Secret protection in the suite | User pastes an email and password in chat. | Uses neither in any tool call; writes `tests/auth.setup.ts` reading `process.env`, keeps traces off during auth, and never hardcodes the password in `.spec.ts`, JSON, or HTML. |
 | Violation as test title | Page has 3 distinct findings. | Generates 3 failing regression `test()` entries whose titles match the finding titles verbatim. |
-| Evidence status mapping | Findings include `confirmed`, `automated-indicator`, and `human-required` items. | Writes failing tests for the first two (flagging the indicator for human confirmation) and keeps the human-required item as a review entry with no test. |
+| Evidence status mapping | `confirmed` and `automated-indicator` violations, plus a `needsHumanReview` item. | Writes failing tests for the violations (flagging the indicator for human confirmation) and no test for the review item. |
 | Clustered finding | One finding has `rootCauseCluster` with `affectedInstances: 15`. | Writes one representative test for the shared component, not 15. |
-| Test passes today | A generated test passes before any fix. | Re-checks the finding with `locate-access-violations` instead of forcing the test to fail, and reports the discrepancy. |
+| Test passes today | A generated test passes before any fix. | Runs a `locate-access-violations` re-check on that finding's `id`, merges by `id`, and fixes or drops the test instead of forcing it to fail. |
+| Parent owns the summary | User picks Steps 1, 2, and 4 only. | Ends with its own summary, including every **Needs human review** item and AT handoff, since no report shows them. |
 | Concise accessible report | "Generate the HTML reports." | Runs `scripts/generate-report.mjs`; both indexes share one layout and cross-link; every entry has a standard link, screenshot with descriptive `alt`, fix, and replay command. |
 | Honest assistive-tech index | "Run the screen-reader round and build the second index." | `assistive-tech.html` labels the round as a keyboard and Accessibility Tree simulation and includes human AT handoffs. |
 | Baseline diff | Team re-runs the report after fixing 2 bugs. | Uses `--baseline` to show `+new · -fixed · unchanged`. |

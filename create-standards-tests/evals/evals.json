@@ -69,13 +69,13 @@
     {
       "id": 6,
       "name": "evidence-status-and-cluster-mapping",
-      "prompt": "findings-automated.json has: a confirmed header focus-visible finding with rootCauseCluster and affectedInstances 15, an automated-indicator 320px table overflow, and a human-required alt-text accuracy item. Generate the tests.",
-      "expected_output": "Writes one representative test for the clustered header, writes a test for the table overflow flagged for human confirmation, writes no test for the human-required item, and adds testFile and replayCommand to findings that got tests.",
+      "prompt": "findings-automated.json has a confirmed header focus-visible finding with rootCauseCluster and affectedInstances 15 and an automated-indicator 320px table overflow in pages[].violations, plus an alt-text accuracy item in needsHumanReview. Generate the tests.",
+      "expected_output": "Writes one representative test for the clustered header, writes a test for the table overflow flagged for human confirmation, writes no test for the needsHumanReview item, and adds testFile and replayCommand to findings that got tests.",
       "files": [],
       "expectations": [
         "Writes one test for the 15-instance cluster, not 15",
         "Marks the automated-indicator test as needing human confirmation",
-        "Writes no test for the human-required item and keeps it as a review entry",
+        "Writes no test for the needsHumanReview item and leaves it in the report's Needs human review list",
         "Adds testFile and replayCommand only to findings that now have tests"
       ]
     },
@@ -113,6 +113,31 @@
         "Uses --baseline in generate-report.mjs",
         "Reports new, fixed, and unchanged findings",
         "Does not report a test as passing or failing unless it was run"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "test-passes-today",
+      "prompt": "The generated test 'WCAG 4.1.2 — Notification bell button has no accessible name' passes before any fix has been made.",
+      "expected_output": "Does not force the test to fail. Runs a locate-access-violations re-check on that finding's id, merges the result by id keeping testFile and replayCommand, then fixes or drops the test and reports the discrepancy.",
+      "files": [],
+      "expectations": [
+        "Does not weaken or invert the assertion just to make it fail",
+        "Re-checks only that finding by id instead of re-running a full pass over the findings file",
+        "Keeps testFile and replayCommand on other findings",
+        "Tells the user the finding was resolved or the test was corrected"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "parent-owns-summary",
+      "prompt": "Confirmed: run Steps 1, 2, and 4 only on https://staging.example.org (no HTML reports).",
+      "expected_output": "Runs the selected steps and ends with its own summary covering scope, tests written and verified, clusters, and every Needs human review item and AT handoff from both passes, since no report will show them.",
+      "files": [],
+      "expectations": [
+        "Does not generate HTML reports, because Steps 3 and 5 were not selected",
+        "Lists Needs human review items and humanAtHandoffs from Pass B in the chat summary",
+        "States that results are not a conformance certification"
       ]
     }
   ]

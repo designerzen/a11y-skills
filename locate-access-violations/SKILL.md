@@ -25,7 +25,9 @@ This skill identifies and classifies violations. It does not write regression te
 ## Invocation modes
 
 - **Standalone:** The user asks to find, list, or triage accessibility issues. Run [Step 0](#step-0-upfront-confirmation) first, then the selected passes, then [report the findings](#step-4-write-findings-and-summarise).
-- **Called by a parent skill** (for example `create-standards-tests`): The parent passes the confirmed target, standard, scope label, page cap, auth method, read-only setting, and which passes to run. Skip Step 0, run only the requested pass, write findings to the paths the parent names (default below), and return control to the parent without summarising to the user or offering next steps.
+- **Called by a parent skill** (for example `create-standards-tests`): The parent passes the confirmed target, standard, scope label, page cap, auth method, read-only setting, and which pass to run. Skip Step 0, run only the requested pass, write findings to the path the parent names (default below), and return control without summarising to the user or offering next steps. The parent owns the user-facing summary.
+  - **Pass B after Pass A:** The parent may pass the page and state list from `findings-automated.json`; use it instead of rediscovering pages.
+  - **Re-check:** The parent may pass finding `id`s from an existing findings file. Re-run only the checks behind those findings and return, for each `id`, the updated finding or `resolved` with a one-line reason. Do not rewrite the file; the parent merges by `id` and keeps the fields it added. Keep each finding's `id` and `title` unchanged unless the barrier itself changed.
 
 ## Step 0: Upfront confirmation
 
@@ -87,7 +89,7 @@ Use **Playwright MCP** (`browser_navigate`, `browser_snapshot`, `browser_click`,
 
 Playwright cannot drive NVDA, JAWS, or VoiceOver speech output, and no AI or checklist can simulate lived experience. Frame this pass honestly as a **real keyboard-only test plus an Accessibility Tree / ARIA snapshot simulation** that identifies probable and reproducible barriers, paired with human assistive-technology verification notes.
 
-Work through every audited page and journey **without a pointer** (`Tab`, `Shift+Tab`, `Enter`, `Space`, arrow keys, `Escape`) while inspecting the Accessibility Tree (`browser_snapshot`):
+Use the page and state list from Pass A when it ran (or the list a parent passes). When Pass B runs alone, first build the list as in Pass A steps 1–3, including the readiness gate. Then work through every page and journey **without a pointer** (`Tab`, `Shift+Tab`, `Enter`, `Space`, arrow keys, `Escape`) while inspecting the Accessibility Tree (`browser_snapshot`):
 
 1. **Skip links and landmarks:** A working skip link is the first focusable control, landmarks (`banner`, `navigation`, `main`, `contentinfo`) are distinct, and `<main>` receives focus cleanly.
 2. **Reading and focus order:** `Tab` order matches reading order, every interactive element is reachable (including through open shadow roots), nothing invisible or inert takes focus, and focus never falls back to `body` after closing modals or menus or changing routes.
@@ -106,6 +108,7 @@ For every finding, set these fields as described in [REFERENCE.md](./REFERENCE.m
 - **Evidence:** Exact criterion and official criterion URL, a stable selector (prefer role, label, ID, or attribute over `nth-child` or hashed classes), the affected `environments`, and the user barrier first, then the technical cause, in one or two sentences.
 - **Fix:** One to three short bullets or a minimal code change.
 - **Deduplication:** Log a barrier once per page or state and list every environment it fails in. When a shared component causes the same barrier on many pages, log one representative finding with `rootCauseCluster` and `affectedInstances`.
+- **Where each finding goes:** Only `confirmed` and `automated-indicator` findings go in `pages[].violations`. Put `cant-tell` and `human-required` items in `needsHumanReview` (criterion, criterion URL, and a note naming the page, selector, and why automation could not decide), and add a `humanAtHandoffs` entry when real assistive technology is needed. Put `test-error` items (failed readiness gates, 0-rule `axe-core` runs, crashed checks) in `needsHumanReview` with the criterion `Check failed: <check name>` and a note saying what failed and that it must be re-run. Never give a failed check a severity.
 
 ## Step 4: Write findings and summarise
 

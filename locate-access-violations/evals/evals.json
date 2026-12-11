@@ -136,8 +136,34 @@
       "files": [],
       "expectations": [
         "Verifies the expected URL and an application-owned selector before scanning",
-        "Records the failed gate (or any 0-rule axe run) as test-error, not as a pass",
+        "Records the failed gate (or any 0-rule axe run) as a test-error in needsHumanReview, not as a pass or a violation",
         "Asks the user to sign in again without requesting a password in chat"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "called-by-parent-pass-b",
+      "prompt": "create-standards-tests passes: target https://staging.example.org, WCAG 2.2 Level AA, read-only, storageState a11y-audit/.auth/user.json, the page list from findings-automated.json, pass B, output a11y-audit/findings-assistive-tech.json.",
+      "expected_output": "Runs Pass B on the given pages without rediscovering them or asking the user anything, writes findings-assistive-tech.json with round assistive-tech, humanAtHandoffs, and humanAtNotes, and returns without a user summary.",
+      "files": [],
+      "expectations": [
+        "Uses the passed page list instead of crawling again",
+        "Writes humanAtHandoffs and humanAtNotes",
+        "Puts human-required items in needsHumanReview or humanAtHandoffs, not pages[].violations",
+        "Does not summarise to the user"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "recheck-by-id",
+      "prompt": "create-standards-tests asks for a re-check of finding id 'bell-name' in a11y-audit/findings-assistive-tech.json, because its test passes today.",
+      "expected_output": "Re-runs only the check behind bell-name and returns either the updated finding or 'resolved' with a reason, without rewriting the findings file.",
+      "files": [],
+      "expectations": [
+        "Re-runs only the check for the requested id",
+        "Returns the updated finding or resolved with a one-line reason",
+        "Does not rewrite or overwrite the findings file",
+        "Keeps the finding's id and title unless the barrier itself changed"
       ]
     }
   ]
