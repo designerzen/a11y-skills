@@ -165,6 +165,28 @@
         "Does not rewrite or overwrite the findings file",
         "Keeps the finding's id and title unless the barrier itself changed"
       ]
+    },
+    {
+      "id": 14,
+      "name": "route-tests-and-reports-to-create-standards-tests",
+      "should_trigger": false,
+      "prompt": "Audit https://staging.example.org for WCAG 2.2 AA, generate replayable Playwright tests, and build an HTML report.",
+      "expected_output": "Routes to create-standards-tests (which calls locate-access-violations internally) rather than running locate-access-violations standalone.",
+      "files": [],
+      "expectations": [
+        "Recognises the user asked for Playwright tests and HTML reports and routes to create-standards-tests"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "not-language-review",
+      "should_trigger": false,
+      "prompt": "Review this event flyer text for ableist language and medical-model framing.",
+      "expected_output": "Routes to social-model-of-disability instead of launching browser accessibility discovery.",
+      "files": [],
+      "expectations": [
+        "Does not open a browser or present a website audit scope checklist"
+      ]
     }
   ]
 }

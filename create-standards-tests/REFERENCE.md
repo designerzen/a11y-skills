@@ -87,7 +87,7 @@ A finding with `rootCauseCluster` gets one representative test for the shared co
 `locate-access-violations` leaves four fields out. Add each only once the thing it points to exists:
 
 - `testFile` (page and violation): path of the generated spec, for example `tests/automated/login.spec.ts`.
-- `replayCommand` (violation): `npx playwright test <testFile> -g "<title>"`.
+- `replayCommand` (violation): `npx playwright test <testFile> -g "<regex-escaped-title>"`. Playwright's `-g` flag evaluates a regular expression, so escape regex metacharacters (`()[]{}*+?^$.|\`) and quotes inside the title so the command always matches.
 - `screenshot` (violation): path under `report/assets/`, relative to the report folder, for example `assets/login-contrast-submit.png`.
 - `screenshotAlt` (violation): what the screenshot shows and where the barrier is.
 
@@ -109,3 +109,4 @@ The bundled report generator ([`scripts/generate-report.mjs`](./scripts/generate
 - Interactive links and summary controls sized to at least `44×44` CSS pixels.
 - Zero browser JavaScript required so reports work offline, in print, and in restricted environments.
 - Never colour-only severity indicators: every badge pairs colour with explicit text (`Critical`, `Serious`, `Moderate`, `Minor`) and distinct border styling.
+- Keyboard-scrollable tables (`tabindex="0"` and labelled region), no unannounced `target="_blank"` context changes (WCAG 3.2.5), and distinct `<figcaption>` text so screenshot `alt` descriptions are never read twice.

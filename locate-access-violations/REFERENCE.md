@@ -12,9 +12,9 @@ Automated engines such as `axe-core` reliably detect programmatic failures (typi
 
 | User selection | Default | `axe-core` tags | Extra Playwright programmatic checks | Primary official reference base |
 |---|---|---|---|---|
-| **WCAG 2.2 Level AA** | **Yes** | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` | Reflow at `320px` (1.4.10), target size `>=24x24` + spacing (2.5.8), paste-blocking inputs (3.3.8), text-spacing clipping (1.4.12), focus not obscured (2.4.11), dark/forced-colours/reduced-motion, CLS > 0.1, broken images, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
-| **WCAG 2.2 Level A** | No | `wcag2a`, `wcag21a` | Keyboard trap, skip link, page title, lang, form labels, broken images, reduced motion, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
-| **WCAG 2.2 Level AAA** | No | `wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22aa` | All AA checks + enhanced contrast `7:1` / `4.5:1` (1.4.6), target size `>=44x44` (2.5.5), link purpose in isolation (2.4.9), focus appearance (2.4.13), `prefers-reduced-motion` (2.3.3), line-width/alignment/no-justify (1.4.8) | `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **WCAG 2.2 Level AA** | **Yes** | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa` | Reflow at `320px` (1.4.10), target size `>=24x24` + spacing (2.5.8), paste-blocking inputs (3.3.8), text-spacing clipping (1.4.12), focus not obscured (2.4.11), dark/forced-colours/reduced-motion, CLS > 0.1, broken images, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **WCAG 2.2 Level A** | No | `wcag2a`, `wcag21a`, `wcag22a` | Keyboard trap, skip link, page title, lang, form labels, broken images, reduced motion, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **WCAG 2.2 Level AAA** | No | `wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa` | All AA checks + enhanced contrast `7:1` / `4.5:1` (1.4.6), target size `>=44x44` (2.5.5), link purpose in isolation (2.4.9), focus appearance (2.4.13), focus not obscured enhanced (2.4.12), `prefers-reduced-motion` (2.3.3), line-width/alignment/no-justify (1.4.8) | `https://www.w3.org/WAI/WCAG22/Understanding/` |
 | **WCAG 2.1 Level A / AA / AAA** | No | `wcag2a` (+ `wcag21a`), + `wcag2aa`, `wcag21aa` (+ `wcag2aaa`) | Same as WCAG 2.2 minus 2.2-only criteria (2.4.11, 2.4.12, 2.4.13, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8, 3.3.9) | `https://www.w3.org/WAI/WCAG21/Understanding/` |
 | **Section 508 (US)** | No | `section508`, `wcag2a`, `wcag2aa` | WCAG 2.0 AA technical baseline + software/form/frame checks | `https://www.access-board.gov/ict/` |
 | **EN 301 549 (EU)** | No | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` | Chapter 9 (Web, maps to WCAG 2.1/2.2 AA); flag non-web/document/biometrics/support clauses for human review | `https://www.etsi.org/deliver/etsi_en/301500_301599/301549/` |
@@ -87,11 +87,12 @@ Google Lighthouse's Accessibility category runs a smaller curated subset of `axe
 | `runAxeForRule(page, opts)` & `getViolatingRuleIds(results)` | All selected standards | Runs pinned `@axe-core/playwright` rules (throwing a `test-error` if 0 rules evaluated), supports third-party `exclude` selectors, and extracts sorted rule IDs for third-party known-gap regression baselines. |
 | `waitForLayoutStability(page)` & `getDeepActiveElementInfo(page)` | Behavioral reliability | Waits for `document.fonts.ready` + stable layout dimensions before measurements and resolves focus through open shadow roots. |
 | `checkReflowRisk(page)` | WCAG 1.4.10 (AA) | RTL-safe 320px horizontal overflow + scroll delta returning `no-overflow-detected`, `potential-reflow-barrier` (`automated-indicator`), or `cant-tell`. |
-| `findResizeTextClipping(page, 200)` | WCAG 1.4.4 (AA) | Clipped containers at 200% root text resize (tested distinctly from 320px Reflow). |
-| `checkFocusVisibleRegionDiff(page)` | WCAG 2.4.7 (A) | Real `Tab` press + padded focused vs. unfocused region screenshot comparison (open shadow-root aware). Pixel change still requires contrast (`1.4.11`) and size (`2.4.13`) review. |
-| `findLabelInNameMismatches(page)` | WCAG 2.5.3 (A) | Interactive controls where `aria-label` or `aria-labelledby` omits or reorders visible text, breaking speech recognition / voice control. |
+| `checkResizeTextRisk(page, 200)` / `findResizeTextClipping(page, 200)` | WCAG 1.4.4 (AA) | Clipped containers at 200% root text resize (tested distinctly from 320px Reflow). `checkResizeTextRisk` verifies body font scaling and returns `cant-tell` on fixed-`px` stylesheets instead of silently passing. |
+| `checkFocusVisibleRegionDiff(page)` | WCAG 2.4.7 (AA) | Real `Tab` press + padded focused vs. unfocused region screenshot comparison (`animations: "disabled"`, open shadow-root aware, skips blurring inside open menus/listboxes). Both outcomes are `automated-indicator` pending contrast (`1.4.11`) and size (`2.4.13`) review. |
+| `checkFocusedElementObscuration(page)` / `isFocusedElementObscured(page)` | WCAG 2.4.11 (AA) / 2.4.12 (AAA) | Samples center + 4 inset corners of the focused element to distinguish `fully-obscured` (2.4.11 AA) from `partially-obscured` (2.4.12 AAA). |
+| `findLabelInNameMismatches(page)` | WCAG 2.5.3 (A) | Interactive and form controls where `aria-label` or `aria-labelledby` omits or reorders visible label text (ignoring `.sr-only` and `aria-hidden` icon ligatures), breaking speech recognition / voice control. |
 | `findPasteBlockingInputs(page)` | WCAG 3.3.8 (AA) | Password, email, and text inputs calling `preventDefault()` on `paste`, blocking password managers and assistive input tools. |
-| `findUndersizedTargets(page, { minPx })` | WCAG 2.5.8 (AA `24px`) / 2.5.5 (AAA `44px`) | Interactive controls smaller than the target threshold (excluding inline prose links and supporting the AA spacing exception). |
+| `findUndersizedTargets(page, { minPx })` | WCAG 2.5.8 (AA `24px`) / 2.5.5 (AAA `44px`) | Interactive controls smaller than the target threshold (excluding inline prose links and hidden/inert subtrees, and checking the full WCAG 2.5.8 24px circle-to-target and circle-to-circle spacing exception). |
 | `summarizeAxeCounts(results)` & `extractIncompleteForReview(results)` | All selected standards | Preserves raw `violations`/`incomplete`/`passes`/`inapplicable` counts and harvests `results.incomplete` items into `needsHumanReview` instead of dropping them. |
 | `findTextSpacingClipping(page)` | WCAG 1.4.12 (AA) | Text containers with `overflow: hidden`/`clip` that truncate text when WCAG 1.4.12 line/letter/word/paragraph spacing overrides are applied. |
 | `checkSpaRouteTransition(page, trigger)` | WCAG 2.4.2 (A) / 2.4.3 (A) | Single-page-app route transitions that fail to update `document.title` or leave keyboard focus stranded on `body`. |
@@ -134,26 +135,24 @@ Unless the user explicitly gives written approval for a non-production environme
 ---
 ## 3. Playwright MCP discovery vs. Playwright CLI fallback
 
-### Primary mode: Playwright MCP (+ optional Chrome DevTools MCP)
+### Hybrid mode (recommended): Playwright MCP + local Playwright runner
 
-Use Playwright MCP tools for interactive exploration and inspection:
+Playwright MCP excels at interactive exploration and reading the Accessibility Tree, while `templates/a11y-helpers.ts` is a TypeScript `@playwright/test` module that cannot be imported directly inside MCP's `browser_evaluate`. In addition, standard Playwright MCP does not expose `emulateMedia` (`dark-mode`, `forced-colors`, `reduced-motion`), and injecting `axe-core` via `browser_evaluate` fails on sites with strict Content-Security-Policy (CSP).
 
-- `browser_navigate` — open entry and discovered routes
-- `browser_snapshot` — read the computed Accessibility Tree (roles, accessible names, hierarchy, states) for both Pass A discovery and Pass B blind-navigation review
-- `browser_resize` — switch between `1280×800` and `320×568`
-- `browser_evaluate` — inject/run `axe-core` or targeted DOM checks (overflow, focus visibility, target size, reduced-motion animations, screenshot highlighting and PII redaction)
-- `browser_press_key` — execute real keyboard-only navigation (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, arrow keys)
-- `browser_take_screenshot` — capture redacted evidence when a finding needs it
+Split responsibilities cleanly:
+
+- **Use Playwright MCP** for interactive journey discovery, Accessibility Tree snapshots (`browser_snapshot`), real keyboard walkthroughs (`browser_press_key`), and quick visual spot-checks (`browser_navigate`, `browser_resize`, `browser_take_screenshot`).
+- **Use a short local Playwright runner** (loading `a11y-audit/.auth/user.json` when authenticated and importing `templates/a11y-helpers.ts`) for CSP-safe `@axe-core/playwright` scans (`runAxeForRule`), the five-environment media emulation matrix (`dark-mode`, `forced-colors`, `reduced-motion`), and extended DOM/screenshot helpers (`checkReflowRisk`, `checkResizeTextRisk`, `checkFocusVisibleRegionDiff`, `findUndersizedTargets`, `findLabelInNameMismatches`, `captureAnnotatedIssue`).
 
 When **Chrome DevTools MCP** is also available, inspect `list_console_messages` with `types: ["issue"]` and `includePreservedMessages: true` to catch Chromium's native load-time accessibility issues (missing form labels, broken ARIA attributes) automatically.
 
-### Fallback mode: Playwright CLI
+### Fallback mode: Playwright CLI only
 
 If Playwright MCP is not configured or fails to launch:
 
 1. Inform the user concisely that Playwright MCP is unavailable and that you are falling back to local Playwright (`@playwright/test`).
 2. Create `a11y-audit/` with a minimal `package.json` (**pin `@axe-core/playwright` to an exact version** rather than `^`, because minor updates add new rules that should be reviewed deliberately) and copy [`templates/a11y-helpers.ts`](./templates/a11y-helpers.ts) to `a11y-audit/helpers/a11y-helpers.ts`.
-3. Run discovery through a short Node/Playwright script that opens each page in the five environments below, calls the same helpers, and writes the same findings JSON. Do not write regression specs; that is `create-standards-tests`' job.
+3. Run discovery through a short Node/Playwright script that opens each page in the five environments below, calls the same helpers, inspects `page.locator("body").ariaSnapshot()`, and writes the same findings JSON. Do not write regression specs; that is `create-standards-tests`' job.
 
 ---
 

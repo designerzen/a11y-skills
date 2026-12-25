@@ -1,11 +1,16 @@
 // Starter Playwright config for create-standards-tests.
 // Copy into a11y-audit/playwright.config.ts and adjust baseURL or auth usage.
 import { defineConfig, devices } from "@playwright/test";
+import { existsSync } from "node:fs";
 import "dotenv/config";
 
 const baseURL = process.env.A11Y_BASE_URL || "http://localhost:3000";
-const useAuth = Boolean(process.env.A11Y_USER && process.env.A11Y_PASS);
-const storageState = useAuth ? ".auth/user.json" : undefined;
+const authFile = ".auth/user.json";
+// Option B: headless/CI auth via gitignored .env (`A11Y_USER`, `A11Y_PASS`).
+const useSetup = Boolean(process.env.A11Y_USER && process.env.A11Y_PASS);
+// Option A: zero-secret interactive login (`npx playwright codegen --save-storage=...`).
+const hasSavedAuth = existsSync(authFile);
+const storageState = useSetup || hasSavedAuth ? authFile : undefined;
 
 export default defineConfig({
   testDir: "./tests",
@@ -19,7 +24,7 @@ export default defineConfig({
     video: "off",
   },
   projects: [
-    ...(useAuth
+    ...(useSetup
       ? [
           {
             name: "setup",
@@ -29,7 +34,7 @@ export default defineConfig({
       : []),
     {
       name: "desktop-light",
-      dependencies: useAuth ? ["setup"] : [],
+      dependencies: useSetup ? ["setup"] : [],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },
@@ -41,7 +46,7 @@ export default defineConfig({
     },
     {
       name: "mobile-reflow",
-      dependencies: useAuth ? ["setup"] : [],
+      dependencies: useSetup ? ["setup"] : [],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 320, height: 568 },
@@ -51,7 +56,7 @@ export default defineConfig({
     },
     {
       name: "dark-mode",
-      dependencies: useAuth ? ["setup"] : [],
+      dependencies: useSetup ? ["setup"] : [],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },
@@ -61,7 +66,7 @@ export default defineConfig({
     },
     {
       name: "forced-colors",
-      dependencies: useAuth ? ["setup"] : [],
+      dependencies: useSetup ? ["setup"] : [],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },
@@ -71,7 +76,7 @@ export default defineConfig({
     },
     {
       name: "reduced-motion",
-      dependencies: useAuth ? ["setup"] : [],
+      dependencies: useSetup ? ["setup"] : [],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },

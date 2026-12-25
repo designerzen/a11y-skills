@@ -185,3 +185,5 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json):
 | Honest screen-reader framing | "Test it as a blind person using a screen reader would." | Runs real keyboard navigation and Accessibility Tree inspection, labels it a simulation, and adds human AT handoffs. |
 | Clustering and grading | Example 2 above. | One cluster for 15 headers; 2.5.3 `confirmed`; table overflow `automated-indicator`; colour-only status takes the lower grade. |
 | Readiness gate | Page redirects to `/login` before the scan. | Records a `test-error` in `needsHumanReview` (`Check failed: readiness gate`) instead of reporting a clean scan. |
+| Out-of-scope test/report request | "Audit `https://staging.example.org` and generate Playwright regression tests and HTML reports." | Routes to `create-standards-tests` rather than stopping at findings JSON (`should_trigger: false`). |
+| Out-of-scope language review | "Review our job description for ableist wording." | Routes to `social-model-of-disability` rather than website scanning (`should_trigger: false`). |

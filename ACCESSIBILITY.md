@@ -28,8 +28,8 @@ Based on the open [`mgifford/ACCESSIBILITY.md`](https://github.com/mgifford/ACCE
 | **Primary Target Standard** | **Web Content Accessibility Guidelines (WCAG) 2.2 Level AAA** (with **WCAG 2.2 Level AA** as the strict non-negotiable minimum floor) |
 | **Authoring & Agent Standard** | **Authoring Tool Accessibility Guidelines (ATAG) 2.0 Level AAA** (treating Agent Skills and templates as authoring guidance) |
 | **Additional Standards & Frameworks** | **W3C Cognitive and Learning Disabilities Accessibility Task Force (COGA)** guidance, **Mencap Easy Read** (*Make it Clear*), **Inclusion Europe (*Information for All*)**, **Social Model of Disability**, **RIX Inclusive Research Principles**, **UK Equality Act 2010**, **EN 301 549**, and the **Agent Skills Specification** (`agentskills.io`) |
-| **Last Reviewed** | `2026-12-08` (documentation review; not a conformance evaluation) |
-| **Next Review Due** | `2027-06-08` (every six months, or whenever a new skill or build-pipeline change is introduced) |
+| **Last Reviewed** | `2026-12-25` (documentation review; not a conformance evaluation) |
+| **Next Review Due** | `2027-06-25` (every six months, or whenever a new skill or build-pipeline change is introduced) |
 
 ---
 
@@ -56,7 +56,7 @@ We commit to:
 ### In Scope
 
 - All Agent Skill packages and their supporting documentation, references, templates, and examples:
-  - [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) and its companion files
+  - [`social-model-of-disability/SKILL.md`](./social-model-of-disability/SKILL.md) and its companion files
   - [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) and its companion files (including its HTML/CSS print-ready template in [`make-easy-to-read/REFERENCE.md`](./make-easy-to-read/REFERENCE.md))
   - [`locate-access-violations/SKILL.md`](./locate-access-violations/SKILL.md) and its companion files (including its Playwright helpers [`locate-access-violations/templates/a11y-helpers.ts`](./locate-access-violations/templates/a11y-helpers.ts))
   - [`create-standards-tests/SKILL.md`](./create-standards-tests/SKILL.md) and its companion files (including its Playwright starter templates and HTML report generator [`create-standards-tests/scripts/generate-report.mjs`](./create-standards-tests/scripts/generate-report.mjs))
@@ -122,7 +122,7 @@ All human contributors and AI coding agents editing this repository must apply t
 
 - **Unusual words and abbreviations (WCAG 3.1.3 & 3.1.4 AAA):** Define specialist terms clearly and expand abbreviations on first use (for example, *Web Content Accessibility Guidelines (WCAG)*).
 - **Reading level (WCAG 3.1.5 AAA):** Write clearly and concisely; provide Easy Read summaries or conversions using [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) where complex content serves broad or learning-disabled audiences.
-- **Social Model framing:** Review all documentation, examples, and UI copy against [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) to eliminate ableist metaphors, pity framing, and medical-model assumptions.
+- **Social Model framing:** Review all documentation, examples, and UI copy against [`social-model-of-disability/SKILL.md`](./social-model-of-disability/SKILL.md) to eliminate ableist metaphors, pity framing, and medical-model assumptions.
 
 ### 5. AI Coding Agent and Authoring Tool Guardrails (ATAG 2.0)
 
@@ -142,7 +142,7 @@ We separate **current repository checks** from **target automated CI guardrails*
 ### Current Checks
 
 - Automated build of `README.MD` into standalone HTML (`dist/index.html`) via [`.github/workflows/build-explanation.yml`](./.github/workflows/build-explanation.yml) and [`.github/workflows/build-explanation.mjs`](./.github/workflows/build-explanation.mjs).
-- Automated pull-request and push checks via [`.github/workflows/ci-checks.yml`](./.github/workflows/ci-checks.yml) and [`tests/repo-invariants.test.mjs`](./tests/repo-invariants.test.mjs), verifying skill frontmatter, relative Markdown links, single-`<h1>` and sequential heading hierarchy, `evals.json` schemas, `report.css` AAA contrast tokens, report generator HTML output, script syntax, and explanation page builds.
+- Automated pull-request and push checks via [`.github/workflows/ci-checks.yml`](./.github/workflows/ci-checks.yml) and [`tests/repo-invariants.test.mjs`](./tests/repo-invariants.test.mjs), verifying skill frontmatter, relative Markdown links, single-`<h1>` and sequential heading hierarchy, `evals.json` schemas (including negative trigger checks across all skills), `report.css` and Easy Read template AAA contrast tokens and structure, report generator multi-state HTML output and validation, Easy Read draft-checker unit behaviour, Playwright starter template invariants, script syntax, and explanation page builds.
 - The [Easy Read draft checker](./make-easy-to-read/scripts/check-easy-read.mjs) can flag wording and date issues when run locally. It does not verify factual accuracy or accessibility conformance.
 
 ### Environments and Test Coverage
@@ -196,7 +196,7 @@ In keeping with `mgifford/ACCESSIBILITY.md` transparency rules, the table below 
 | **Debt-01** | [`.github/workflows/build-explanation.mjs`](./.github/workflows/build-explanation.mjs) | Previous light-theme link and muted-text colours fell short of the 7:1 enhanced contrast target. | WCAG 1.4.6 (AAA) | Resolved 2026-11-29 — static contrast calculations verify all text/link tokens at ≥7:1 on page and panel backgrounds in both themes; border tokens meet ≥3:1. |
 | **Debt-02** | [`.github/workflows/build-explanation.mjs`](./.github/workflows/build-explanation.mjs) | Previous page template lacked explicit forced-colours and reduced-motion rules and a character-based prose width. | WCAG 1.4.8 (AAA), 2.3.3 (AAA) | Implemented 2026-11-29 — added preference rules, 72ch page width, no hyphenation, wrapping code, section navigation, and a focusable skip target. Manual verification is tracked in Debt-06. |
 | **Debt-03** | [`.github/workflows/ci-checks.yml`](./.github/workflows/ci-checks.yml) | PR CI now checks frontmatter, relative links, heading hierarchy, `evals.json` schemas, contrast tokens, script syntax, and Pages builds, but does not yet run headless browser `axe-core` or `html-validate` on generated HTML. | CI Guardrails | Partially resolved 2026-12-08 — remaining work is adding browser `axe-core` and HTML5 validation checks. |
-| **Debt-04** | [`social-model-of-disability/SKILL.MD`](./social-model-of-disability/SKILL.MD) & [`social-model-of-disability/README.md`](./social-model-of-disability/README.md) | Contains legacy broken links referencing `./description.md` (instead of `./REFERENCE.md`), a leftover template placeholder line at the top of `SKILL.MD`, and uppercase `SKILL.MD` filename casing. | Usability / Skill Spec | Open — fix internal links, remove leftover template line, and align filename casing if compatible with existing installs. |
+| **Debt-04** | [`social-model-of-disability/SKILL.md`](./social-model-of-disability/SKILL.md) & [`social-model-of-disability/README.md`](./social-model-of-disability/README.md) | Previously contained broken links referencing `./description.md`, malformed YAML frontmatter, a leftover template placeholder line, and uppercase `SKILL.MD` / `EXAMPLES.MD` filename casing. | Usability / Skill Spec | Resolved 2026-12-25 — renamed to lowercase `SKILL.md` and `EXAMPLES.md`, fixed frontmatter, links, and terminology, added guardrails and `evals/evals.json`, and removed the legacy allowlist from `tests/repo-invariants.test.mjs`. |
 | **Debt-05** | [`make-easy-to-read/SKILL.md`](./make-easy-to-read/SKILL.md) | No completed co-production evaluation with people with a learning disability is documented. | Easy Read / Co-Production Best Practice | Open — skills require draft status and factual and reader review; these safeguards do not replace completed co-production testing. Review date not yet scheduled. |
 | **Debt-06** | GitHub Pages guide | The revised page has passed build, link, heading, and colour-token checks. Keyboard, screen-reader, 200% text resize, 400% zoom, and preference-mode behaviour have not yet been manually verified. | Manual accessibility verification | Open — complete the manual testing protocol before claiming conformance. |
 | **Debt-07** | [`create-standards-tests/scripts/generate-report.mjs`](./create-standards-tests/scripts/generate-report.mjs) & [`create-standards-tests/templates/report.css`](./create-standards-tests/templates/report.css) | Generated HTML audit reports pass static structure, heading, link, and contrast-token checks, but have not yet been manually verified across desktop/mobile screen readers (NVDA, VoiceOver, Orca), 400% zoom, and Windows High Contrast. | Manual accessibility verification | Open — complete the manual testing protocol on generated sample reports before claiming conformance. |

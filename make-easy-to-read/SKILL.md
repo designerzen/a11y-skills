@@ -4,7 +4,7 @@ description: Create, convert, or audit Easy Read (easy-to-read) information for 
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Make Easy to Read

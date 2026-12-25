@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1 — 2026-12-25
+
+- Fixed Option A authentication in `templates/playwright.config.ts`: now detects an existing `.auth/user.json` via `existsSync` independently of `A11Y_USER`/`A11Y_PASS` so zero-secret interactive logins are loaded by all projects.
+- Added `templates/package.json` with exact pinned `@axe-core/playwright`, `@playwright/test`, and `dotenv`.
+- Improved `scripts/generate-report.mjs`:
+  - Disambiguated multi-state page slugs and baseline fingerprints so multiple states of the same page never overwrite each other.
+  - Deduplicated violation heading IDs per page and rejected non-violation `evidenceStatus` values (`human-required`, `cant-tell`, `test-error`) inside `pages[].violations`.
+  - Made `.table-wrap` keyboard-focusable (`tabindex="0"`, `role="region"`), removed unannounced `target="_blank"` links (WCAG 3.2.5 AAA), stopped repeating identical `alt` text inside `<figcaption>`, and omitted redundant single-item `<nav>` on single-round index pages.
+- Documented regex escaping for Playwright `-g` replay commands in `SKILL.md` and `REFERENCE.md`, added explicit negative triggering boundaries and `should_trigger: false` evals, and updated `EXAMPLES.md` for `checkResizeTextRisk`, `checkFocusedElementObscuration`, and `no-visible-change-detected`.
+
 ## 2.0 — 2026-12-11
 
 - **Breaking:** Discovery moved into the new [`locate-access-violations`](../locate-access-violations/SKILL.md) skill, which must now be installed alongside. Steps 1 and 4 run its Pass A and Pass B in called-by-parent mode, so the user still confirms scope only once.

@@ -69,6 +69,7 @@
       text-decoration: none;
     }
 
+    .skip-link:focus,
     .skip-link:focus-visible {
       position: fixed;
       left: 1rem;
@@ -120,7 +121,7 @@
     }
 
     a:visited { color: var(--visited); }
-    a:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     .er-words a, .long-string { overflow-wrap: anywhere; }
 
     .er-row {
@@ -181,15 +182,25 @@
     .er-hint { margin: 0; color: var(--muted); }
     .field-error { margin: 0; color: var(--error); font-weight: 700; }
 
-    /* Flex column stretches textarea with width: auto (no overflow under content-box). */
+    /* Flex column stretches inputs/selects/textareas with width: auto (no overflow under content-box). */
+    .er-field input[type="text"],
+    .er-field input[type="email"],
+    .er-field input[type="tel"],
+    .er-field input[type="date"],
+    .er-field input[type="number"],
+    .er-field select,
     .er-field textarea {
-      min-height: 6rem;
+      min-height: 2.75rem;
       padding: 0.6rem;
       font: inherit;
       color: var(--text);
       background: var(--surface);
       border: 2px solid var(--control-border);
       border-radius: 6px;
+    }
+
+    .er-field textarea {
+      min-height: 6rem;
     }
 
     .er-actions { margin-top: 2rem; }
@@ -225,10 +236,10 @@
     }
 
     @media (forced-colors: active) {
-      .draft-banner, .error-summary, .er-choice, .er-field textarea, .er-submit { border-color: CanvasText; }
+      .draft-banner, .error-summary, .er-choice, .er-field input, .er-field select, .er-field textarea, .er-submit { border-color: CanvasText; }
       .er-row, footer { border-top-color: CanvasText; }
       h2 { border-bottom-color: CanvasText; }
-      a:focus-visible, textarea:focus-visible, button:focus-visible, .skip-link:focus-visible, .er-choice:has(input:focus-visible) {
+      a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, .skip-link:focus-visible, .er-choice:has(input:focus-visible) {
         outline-color: Highlight;
       }
     }
@@ -260,7 +271,8 @@
       html { font-size: 12pt; }
       body { padding: 0; }
       .skip-link, .er-submit { display: none; }
-      .er-field textarea { min-height: 5rem; border-color: #111111; }
+      .er-field input, .er-field select, .er-field textarea { border-color: #111111; }
+      .er-field textarea { min-height: 5rem; }
       a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; overflow-wrap: anywhere; }
     }
   </style>
@@ -278,7 +290,7 @@
     <h1>[Form title]</h1>
   </header>
 
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
     <div class="error-summary" role="alert" tabindex="-1" hidden>
       <h2>There is a problem</h2>
       <ul>
@@ -308,6 +320,7 @@
             <div class="er-field">
               <label for="answer-why">[Tell us why.]</label>
               <p class="er-hint" id="answer-why-hint">You do not have to answer this.</p>
+              <!-- When showing a validation error, unhide #answer-why-error, set aria-invalid="true" on the control, and include answer-why-error in aria-describedby. -->
               <p class="field-error" id="answer-why-error" hidden></p>
               <textarea id="answer-why" name="answer-why" rows="4" aria-describedby="answer-why-hint"></textarea>
             </div>

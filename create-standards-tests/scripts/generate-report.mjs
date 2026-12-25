@@ -116,6 +116,9 @@ function safeAssetPath(relPath, prefix = "") {
   return `${prefix}${clean}`;
 }
 
+const VALID_VIOLATION_EVIDENCE = new Set(["confirmed", "automated-indicator"]);
+const NON_VIOLATION_EVIDENCE = new Set(["human-required", "cant-tell", "test-error"]);
+
 function slugify(value) {
   return String(value || "page")
     .toLowerCase()
@@ -130,8 +133,32 @@ function normaliseSeverity(value) {
 
 function findingFingerprint(page, violation) {
   const pageKey = slugify(page.slug || page.url || page.title);
-  if (violation.id) return `${pageKey}::${String(violation.id).trim().toLowerCase()}`;
-  return `${pageKey}::${String(violation.title || "").trim().toLowerCase()}`;
+  const stateKey = page.state ? `@${slugify(page.state)}` : "";
+  if (violation.id) return `${pageKey}${stateKey}::${String(violation.id).trim().toLowerCase()}`;
+  return `${pageKey}${stateKey}::${String(violation.title || "").trim().toLowerCase()}`;
+}
+
+function assignUniquePageSlugs(pages, prefix = "") {
+  const baseCounts = new Map();
+  for (const page of pages) {
+    const base = slugify(page.slug || page.title || page.url);
+    baseCounts.set(base, (baseCounts.get(base) || 0) + 1);
+  }
+  const used = new Set();
+  return pages.map((page) => {
+    const base = slugify(page.slug || page.title || page.url);
+    let candidate =
+      baseCounts.get(base) > 1 && page.state
+        ? `${prefix}${base}-${slugify(page.state)}`
+        : `${prefix}${base}`;
+    if (used.has(candidate)) {
+      let suffix = 2;
+      while (used.has(`${candidate}-${suffix}`)) suffix++;
+      candidate = `${candidate}-${suffix}`;
+    }
+    used.add(candidate);
+    return candidate;
+  });
 }
 
 function indexFindings(pages) {
@@ -218,18 +245,39 @@ function loadJson(filePath) {
   if (!data || !Array.isArray(data.pages)) {
     throw new Error(`Invalid findings JSON in ${filePath}: expected a "pages" array.`);
   }
+  for (const page of data.pages) {
+    for (const v of page.violations || []) {
+      if (v.evidenceStatus !== undefined && v.evidenceStatus !== null && v.evidenceStatus !== "") {
+        const status = String(v.evidenceStatus).toLowerCase();
+        if (NON_VIOLATION_EVIDENCE.has(status)) {
+          throw new Error(
+            `Invalid findings JSON in ${filePath}: violation "${v.title || v.id || "untitled"}" has evidenceStatus "${status}", which belongs in "needsHumanReview" rather than "pages[].violations".`,
+          );
+        }
+        if (!VALID_VIOLATION_EVIDENCE.has(status)) {
+          throw new Error(
+            `Invalid findings JSON in ${filePath}: violation "${v.title || v.id || "untitled"}" has unknown evidenceStatus "${v.evidenceStatus}".`,
+          );
+        }
+      }
+    }
+  }
   return data;
 }
 
 // ------------------------------------------------------------ shared layout
 
 function renderLayout({ title, heading, subtitle, cssHref, navLinks, mainHtml, footerText }) {
-  const navHtml = navLinks
-    .map(
-      (item) =>
-        `<a href="${escapeHtml(item.href)}"${item.current ? ' aria-current="page"' : ""}>${escapeHtml(item.label)}</a>`,
-    )
-    .join("\n        ");
+  const navHtml = navLinks.length
+    ? `<nav class="top-nav" aria-label="Audit report navigation">
+        ${navLinks
+          .map(
+            (item) =>
+              `<a href="${escapeHtml(item.href)}"${item.current ? ' aria-current="page"' : ""}>${escapeHtml(item.label)}</a>`,
+          )
+          .join("\n        ")}
+      </nav>`
+    : "";
 
   return `<!doctype html>
 <html lang="en">
@@ -243,9 +291,7 @@ function renderLayout({ title, heading, subtitle, cssHref, navLinks, mainHtml, f
   <a class="skip-link" href="#main">Skip to main content</a>
   <div class="wrap">
     <header>
-      <nav class="top-nav" aria-label="Audit report navigation">
-        ${navHtml}
-      </nav>
+      ${navHtml}
       <h1>${escapeHtml(heading)}</h1>
       ${subtitle ? `<p class="subtitle">${escapeHtml(subtitle)}</p>` : ""}
     </header>
@@ -263,7 +309,7 @@ function renderLayout({ title, heading, subtitle, cssHref, navLinks, mainHtml, f
 
 // --------------------------------------------------------- violation markup
 
-function renderViolationCard(v, index, assetPrefix) {
+function renderViolationCard(v, index, assetPrefix, usedIds) {
   const sev = normaliseSeverity(v.severity);
   const sevLabel = SEVERITY_LABELS[sev];
   const evidenceKey = String(v.evidenceStatus || "").toLowerCase();
@@ -273,7 +319,7 @@ function renderViolationCard(v, index, assetPrefix) {
 
   const criterionHref = safeHref(v.criterionUrl);
   const criterionHtml = criterionHref
-    ? `<a href="${escapeHtml(criterionHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(v.criterion || v.criterionUrl)}</a>`
+    ? `<a href="${escapeHtml(criterionHref)}">${escapeHtml(v.criterion || v.criterionUrl)}</a>`
     : escapeHtml(v.criterion || "Not specified");
 
   const envs = Array.isArray(v.environments) && v.environments.length
@@ -284,10 +330,13 @@ function renderViolationCard(v, index, assetPrefix) {
 
   const shotSrc = safeAssetPath(v.screenshot, assetPrefix);
   const shotAlt = v.screenshotAlt || `Highlighted screenshot showing ${v.title || "accessibility barrier"}.`;
+  const shotCaption = v.selector
+    ? `Annotated screenshot of ${v.selector}.`
+    : `Annotated screenshot for this finding.`;
   const shotHtml = shotSrc
     ? `<figure class="shot">
           <img src="${escapeHtml(shotSrc)}" alt="${escapeHtml(shotAlt)}" loading="lazy" />
-          <figcaption>${escapeHtml(shotAlt)}</figcaption>
+          <figcaption>${escapeHtml(shotCaption)}</figcaption>
         </figure>`
     : "";
 
@@ -304,7 +353,16 @@ function renderViolationCard(v, index, assetPrefix) {
     ? `<pre><code>${escapeHtml(v.replayCommand)}</code></pre>`
     : "";
 
-  const cardId = slugify(v.id || `issue-${index + 1}`);
+  const baseCardId = slugify(v.id || `issue-${index + 1}`);
+  let cardId = baseCardId;
+  if (usedIds) {
+    let suffix = 2;
+    while (usedIds.has(cardId)) {
+      cardId = `${baseCardId}-${suffix}`;
+      suffix++;
+    }
+    usedIds.add(cardId);
+  }
 
   return `<article class="violation-card" aria-labelledby="${escapeHtml(cardId)}">
         <div class="violation-head">
@@ -371,15 +429,14 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
   const standard = meta.standard || "WCAG 2.2 Level AA";
   const scopeLabel = SCOPE_LABELS[String(meta.auditScope || "").toLowerCase()] || meta.auditScope || null;
   const pages = data.pages || [];
+  const pageSlugs = assignUniquePageSlugs(pages, pagePrefix);
   const counts = summarizeFindings(pages);
   const clusterList = [...counts.clusters.values()];
   const diff = computeBaselineDiff(pages, baselineData?.pages);
 
   const indexNav = [];
-  if (hasAutomated) {
+  if (hasAutomated && hasAssistiveTech) {
     indexNav.push({ label: "Automated standards audit", href: "index.html", current: !isAt });
-  }
-  if (hasAssistiveTech) {
     indexNav.push({
       label: "Keyboard & screen-reader simulation",
       href: "assistive-tech.html",
@@ -470,7 +527,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
   const clustersHtml = clusterList.length
     ? `<section aria-labelledby="clusters-heading">
         <h2 id="clusters-heading">Probable root-cause clusters</h2>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="clusters-heading">
           <table>
             <thead>
               <tr>
@@ -500,8 +557,8 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
     : "";
 
   const pageRows = pages
-    .map((page) => {
-      const slug = `${pagePrefix}${slugify(page.slug || page.title || page.url)}`;
+    .map((page, pageIndex) => {
+      const slug = pageSlugs[pageIndex];
       const c = summarizeFindings([page]);
       const stateText = page.state ? ` — ${page.state}` : "";
       return `<tr>
@@ -518,7 +575,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
 
   const pagesTableHtml = `<section aria-labelledby="pages-heading">
         <h2 id="pages-heading">Audited pages and states</h2>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="pages-heading">
           <table>
             <thead>
               <tr>
@@ -547,7 +604,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
             .map((item) => {
               const href = safeHref(item.criterionUrl);
               const label = href
-                ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.criterion)}</a>`
+                ? `<a href="${escapeHtml(href)}">${escapeHtml(item.criterion)}</a>`
                 : `<strong>${escapeHtml(item.criterion)}</strong>`;
               return `<li>${label}: ${escapeHtml(item.note)}</li>`;
             })
@@ -564,7 +621,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
         <h2 id="at-notes-heading">○ Human assistive-technology handoff</h2>
         ${
           handoffs.length
-            ? `<div class="table-wrap">
+            ? `<div class="table-wrap" tabindex="0" role="region" aria-labelledby="at-notes-heading">
           <table>
             <thead>
               <tr>
@@ -624,8 +681,9 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
   const pagesDir = join(outDir, "pages");
   mkdirSync(pagesDir, { recursive: true });
 
-  for (const page of pages) {
-    const slug = `${pagePrefix}${slugify(page.slug || page.title || page.url)}`;
+  for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
+    const page = pages[pageIndex];
+    const slug = pageSlugs[pageIndex];
     const violations = Array.isArray(page.violations) ? [...page.violations] : [];
     violations.sort(
       (a, b) => SEVERITY_ORDER.indexOf(normaliseSeverity(a.severity)) - SEVERITY_ORDER.indexOf(normaliseSeverity(b.severity)),
@@ -641,8 +699,9 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
       pageNav.push({ label: "Keyboard & screen-reader simulation", href: "../assistive-tech.html", current: false });
     }
 
+    const usedCardIds = new Set();
     const cardsHtml = violations.length
-      ? violations.map((v, idx) => renderViolationCard(v, idx, "../")).join("\n")
+      ? violations.map((v, idx) => renderViolationCard(v, idx, "../", usedCardIds)).join("\n")
       : `<p>No ${isAt ? "keyboard or Accessibility Tree" : "automated"} violations were detected on this page/state. Check the index page for criteria that still need human review.</p>`;
 
     const pageMain = `${noticeHtml}

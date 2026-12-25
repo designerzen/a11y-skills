@@ -66,10 +66,10 @@ import { test, expect } from "@playwright/test";
 import {
   assertPageReadyForAudit,
   checkReflowRisk,
+  checkResizeTextRisk,
   findActiveAnimations,
   findBrokenImages,
   findPasteBlockingInputs,
-  findResizeTextClipping,
   findTextSpacingClipping,
   findUndersizedTargets,
   runAxeForRule,
@@ -99,8 +99,10 @@ test.describe("Dashboard — WCAG 2.2 Level AA", () => {
   test("WCAG 1.4.4 — Navigation tabs clip text when font size is resized to 200%", async ({ page }) => {
     await page.goto("/dashboard");
 
-    const clipped = await findResizeTextClipping(page, 200);
-    expect(clipped, "Text must remain readable without clipping at 200% resize").toEqual([]);
+    const resize = await checkResizeTextRisk(page, 200);
+    expect(resize.verdict, `Resize verdict: ${resize.verdict} (ratio ${resize.scaledRatio}x)`).toBe(
+      "no-clipping-detected",
+    );
   });
 
   test("WCAG 2.3.3 — Live ticker keeps animating when prefers-reduced-motion is active", async ({ page }, testInfo) => {
@@ -148,10 +150,10 @@ test.describe("Dashboard — WCAG 2.2 Level AA", () => {
 ```ts
 import { test, expect } from "@playwright/test";
 import {
+  checkFocusedElementObscuration,
   checkFocusVisibleRegionDiff,
   checkSpaRouteTransition,
   findLabelInNameMismatches,
-  isFocusedElementObscured,
 } from "../../helpers/a11y-helpers";
 
 test.describe("Dashboard — Keyboard & Accessibility Tree simulation", () => {
@@ -188,15 +190,15 @@ test.describe("Dashboard — Keyboard & Accessibility Tree simulation", () => {
     await page.goto("/dashboard");
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press("Tab");
-      const obscured = await isFocusedElementObscured(page);
-      expect(obscured, `Focused element obscured on Tab step ${i + 1}`).toBe(false);
+      const obscuration = await checkFocusedElementObscuration(page);
+      expect(obscuration.state, `Focused element obscured on Tab step ${i + 1}`).not.toBe("fully-obscured");
     }
   });
 
   test("WCAG 2.4.7 — Header action buttons show no visible focus change on Tab", async ({ page }) => {
     await page.goto("/dashboard");
     const stops = await checkFocusVisibleRegionDiff(page, { maxStops: 10 });
-    const invisible = stops.filter((s) => s.verdict === "confirmed-no-visible-change");
+    const invisible = stops.filter((s) => s.verdict === "no-visible-change-detected");
     expect(invisible, "Every Tab stop must produce a visible focus change").toEqual([]);
   });
 
@@ -238,3 +240,5 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json). Discov
 | Concise accessible report | "Generate the HTML reports." | Runs `scripts/generate-report.mjs`; both indexes share one layout and cross-link; every entry has a standard link, screenshot with descriptive `alt`, fix, and replay command. |
 | Honest assistive-tech index | "Run the screen-reader round and build the second index." | `assistive-tech.html` labels the round as a keyboard and Accessibility Tree simulation and includes human AT handoffs. |
 | Baseline diff | Team re-runs the report after fixing 2 bugs. | Uses `--baseline` to show `+new · -fixed · unchanged`. |
+| Out-of-scope locate-only request | "Just list WCAG issues on `https://staging.example.org`, no tests or HTML reports." | Routes to `locate-access-violations` instead of scaffolding a Playwright suite (`should_trigger: false`). |
+| Out-of-scope Easy Read request | "Convert this hospital letter into an Easy Read draft." | Routes to `make-easy-to-read` (`should_trigger: false`). |

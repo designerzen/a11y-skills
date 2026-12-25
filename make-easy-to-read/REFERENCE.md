@@ -24,7 +24,7 @@ Sentence-length targets, left-hand images, white/cream backgrounds, and print ty
 ## 2. Audience and Terminology Note
 
 - **UK vs International terminology:** In the UK (including Mencap and the NHS), **"learning disability"** means a lifelong reduced ability to understand new or complex information, learn new skills, and cope independently (different from specific learning difficulties such as dyslexia). Internationally, this is commonly called **"intellectual disability"**; **"developmental disability"** is a broader term, not an exact synonym.
-- **Social Model alignment:** Consistent with the [`social-model-of-disability`](../social-model-of-disability/SKILL.MD) skill in this repository, Easy Read treats inaccessible writing and dense layout as **societal barriers** to remove — never as deficits in the reader.
+- **Social Model alignment:** Consistent with the [`social-model-of-disability`](../social-model-of-disability/SKILL.md) skill in this repository, Easy Read treats inaccessible writing and dense layout as **societal barriers** to remove — never as deficits in the reader.
 - **Universal design ("curb-cut effect"):** While Easy Read is designed specifically with and for people with a learning disability, it may also help other readers; preferences and needs vary, including among:
   - Autistic people and people with ADHD or sensory/processing fatigue
   - People with aphasia, stroke recovery, acquired brain injury, or dementia

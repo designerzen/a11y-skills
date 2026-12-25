@@ -9,10 +9,10 @@ The social model — articulated by Mike Oliver in 1983 and rooted in the 1970s 
 When loaded, it guides the assistant to:
 
 - Distinguish **impairment** (a variation in a person) from **disability** (the exclusion imposed by society).
-- Detect and replace **ableist or pity-based language** (e.g. *wheelchair-bound*, *suffers from*, *special needs*, *crazy*, *lame*) with empowering alternatives.
-- Avoid **disability metaphors** for weakness or failure ("blind to", "tone-deaf", "crazy idea").
-- Rewrite content to **name the barrier and the fix**, not the person's deficit.
-- Honour **self-identification** — person-first or identity-first — based on the individual's or community's preference.
+- Detect and replace **ableist or pity-based language** (e.g. *wheelchair-bound*, *suffers from*, *special needs*, *crazy*, *lame*) with empowering, specific alternatives.
+- Avoid **disability metaphors** for weakness or failure (*"blind to"*, *"tone-deaf"*, *"crazy idea"*), without over-flagging literal technical terms such as *"double-blind trial"*.
+- Rewrite content to **name the barrier and the proposed fix separately**, without promising unverified accommodations.
+- Honour **self-identification** — person-first, identity-first, or reclaimed language — based on the individual's or community's preference, and preserve direct quotes and clinical/legal codes.
 - Apply the model to **design, technology, education, employment, law, sport, and culture**.
 
 ## When to use it
@@ -24,7 +24,7 @@ When loaded, it guides the assistant to:
 
 ## Example: before & after
 
-Below is a paragraph (~160 words) of fundraising copy for a fictional community centre, run through the [`social-model-of-disability`](./social-model-of-disability/SKILL.MD) skill with the prompt *"Use the `social-model-of-disability` skill to review and rewrite this paragraph."*
+Below is a paragraph (~160 words) of fundraising copy for a fictional community centre, run through the [`social-model-of-disability`](./SKILL.md) skill with the prompt *"Use the `social-model-of-disability` skill to review and rewrite this paragraph."*
 
 ### Before — medical-model framing
 
@@ -44,27 +44,31 @@ Below is a paragraph (~160 words) of fundraising copy for a fictional community 
 | "struggle to participate in normal activities" | "participate fully whenever we remove the barriers" | Locates the problem in the environment, not the person. |
 | "burden on their carers and on society" | "valued contributors to our neighbourhood" | Reframes disabled people as contributors, not costs. |
 | "able-bodied volunteers… help these special people" | "disabled and non-disabled volunteers who share their time, skills, and lived experience" | Removes hierarchy and the euphemism "special". |
-| "deaf and dumb, the blind, the crippled, mentally retarded" | "Deaf people, blind and partially sighted people, people with physical or mobility impairments, people with intellectual or learning disabilities" | Replaces slurs with respectful, specific language. |
+| "deaf and dumb, the blind, cripples, mentally retarded" | "Deaf people, blind and partially sighted people, people with physical or mobility impairments, people with intellectual or learning disabilities" | Replaces slurs with respectful, specific language. |
 | "we cannot cure them" | "our goal is not to fix anyone but to dismantle the barriers" | Rejects the medical-model "cure" frame. |
 | "those who cannot look after themselves" | "the conversations open to everyone" | Removes the assumption of incapacity; centres access. |
-
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| [`SKILL.MD`](./SKILL.MD) | The skill itself — frontmatter, workflow, avoid-terms list, rewrite examples, dos and don'ts, applications. Loaded into the assistant when the skill is triggered. |
-| [`description.md`](./description.md) | Extended reference material — full history, principles, criticisms, complete avoid-terms list, and twenty worked rewrite examples. Linked from `SKILL.MD` for progressive disclosure. |
+| [`SKILL.md`](./SKILL.md) | The skill itself — frontmatter, guardrails, workflow, avoid-terms list, rewrite examples, dos and don'ts, and applications. |
+| [`REFERENCE.md`](./REFERENCE.md) | Extended reference material — history, principles, criticisms, identity/reclaimed-language guidance, and full avoid-terms list. |
+| [`EXAMPLES.md`](./EXAMPLES.md) | Worked rewrite examples, factual barrier-first example, and behavioural checks. |
+| [`evals/evals.json`](./evals/evals.json) | Repeatable behavioural evaluation prompts and expectations. |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Version history. |
 
 ## Installation
 
-Place the `social-model-of-disability/` directory in any of the standard skill locations:
+Install the repository with the skills installer:
 
-- `.agents/skills/` (project-specific)
-- `~/.config/agents/skills/` (user-wide)
-- `~/.config/amp/skills/` (Amp, legacy path)
+```sh
+npx skills@latest add designerzen/a11y-skills
+```
 
-The assistant will discover the skill via its frontmatter and load `SKILL.MD` when a relevant task arises.
+Or copy the whole `social-model-of-disability/` directory into your assistant's skills folder (`.agents/skills/`, `~/.agents/skills/`, `~/.claude/skills/`, or `.github/skills/`).
+
+The assistant discovers the skill via its frontmatter and loads `SKILL.md` when a relevant task arises.
 
 ## License
 

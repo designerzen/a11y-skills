@@ -11,14 +11,6 @@ import { fileURLToPath } from "node:url";
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const IGNORE_DIRS = new Set([".git", "node_modules", "dist"]);
 
-// Known legacy Debt-04 allowlist tracked in ACCESSIBILITY.md.
-const KNOWN_DEBT_04_UPPERCASE_SKILLS = new Set(["social-model-of-disability"]);
-const KNOWN_DEBT_04_BROKEN_LINKS = new Set([
-  "social-model-of-disability/README.md -> ./social-model-of-disability/SKILL.MD",
-  "social-model-of-disability/README.md -> ./description.md",
-  "social-model-of-disability/SKILL.MD -> ./description.md#avoid-terms-list",
-]);
-
 function walkFiles(dir, predicate, results = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
@@ -77,12 +69,10 @@ function contrastRatio(hexA, hexB) {
 
 test("every skill folder has valid YAML frontmatter and expected casing", () => {
   const skills = discoverSkillDirs();
-  assert.ok(skills.length >= 3, `Expected at least 3 skills, found ${skills.length}`);
+  assert.ok(skills.length >= 4, `Expected at least 4 skills, found ${skills.length}`);
 
   for (const skill of skills) {
-    if (!KNOWN_DEBT_04_UPPERCASE_SKILLS.has(skill.name)) {
-      assert.equal(skill.skillFile, "SKILL.md", `${skill.name} must use lowercase SKILL.md`);
-    }
+    assert.equal(skill.skillFile, "SKILL.md", `${skill.name} must use lowercase SKILL.md`);
 
     const content = readFileSync(join(skill.dir, skill.skillFile), "utf8");
     const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -94,6 +84,12 @@ test("every skill folder has valid YAML frontmatter and expected casing", () => 
     assert.equal(nameMatch[1].trim(), skill.name, `Frontmatter name must match folder ${skill.name}`);
 
     assert.match(fm, /^description:\s*\S+/m, `${skill.name}/${skill.skillFile} frontmatter missing description`);
+    assert.ok(
+      fm.split(/\r?\n/).every((line) => line.trim().length > 0),
+      `${skill.name}/${skill.skillFile} frontmatter must not contain blank lines`,
+    );
+    assert.match(fm, /^license:\s*\S+/m, `${skill.name}/${skill.skillFile} frontmatter missing license`);
+    assert.match(fm, /^metadata:/m, `${skill.name}/${skill.skillFile} frontmatter missing metadata`);
   }
 });
 
@@ -115,10 +111,7 @@ test("all relative Markdown links resolve to existing files", () => {
 
       const resolved = resolve(dirname(file), relTarget);
       if (!existsSync(resolved)) {
-        const key = `${relFile} -> ${rawHref}`;
-        if (!KNOWN_DEBT_04_BROKEN_LINKS.has(key)) {
-          broken.push(key);
-        }
+        broken.push(`${relFile} -> ${rawHref}`);
       }
     }
   }
@@ -131,9 +124,8 @@ test("all relative Markdown links resolve to existing files", () => {
 test("primary Markdown documents have a single H1 and sequential heading levels", () => {
   const mdFiles = walkFiles(REPO_ROOT, (name) => /\.(md|MD)$/.test(name)).filter((file) => {
     const rel = relative(REPO_ROOT, file).replace(/\\/g, "/");
-    // make-easy-to-read/EXAMPLES.md intentionally embeds standalone Easy Read sample documents with their own H1s;
-    // social-model-of-disability/EXAMPLES.MD is legacy Debt-04.
-    return rel !== "make-easy-to-read/EXAMPLES.md" && rel !== "social-model-of-disability/EXAMPLES.MD";
+    // make-easy-to-read/EXAMPLES.md intentionally embeds standalone Easy Read sample documents with their own H1s.
+    return rel !== "make-easy-to-read/EXAMPLES.md";
   });
   const violations = [];
 
@@ -160,8 +152,13 @@ test("primary Markdown documents have a single H1 and sequential heading levels"
 // ------------------------------------------------------------ eval manifests
 
 test("all evals.json manifests follow a valid, consistent schema", () => {
+  const skills = discoverSkillDirs();
   const evalFiles = walkFiles(REPO_ROOT, (name) => name === "evals.json");
-  assert.ok(evalFiles.length >= 2, `Expected at least 2 evals.json manifests, found ${evalFiles.length}`);
+  assert.equal(
+    evalFiles.length,
+    skills.length,
+    `Expected an evals.json for every skill (${skills.length}), found ${evalFiles.length}`,
+  );
 
   for (const file of evalFiles) {
     const relFile = relative(REPO_ROOT, file).replace(/\\/g, "/");
@@ -170,6 +167,9 @@ test("all evals.json manifests follow a valid, consistent schema", () => {
 
     assert.equal(manifest.skill_name, expectedSkill, `${relFile}: skill_name must match folder`);
     assert.ok(Array.isArray(manifest.evals) && manifest.evals.length > 0, `${relFile}: evals must be a non-empty array`);
+
+    const hasNegativeTrigger = manifest.evals.some((entry) => entry.should_trigger === false);
+    assert.ok(hasNegativeTrigger, `${relFile}: must include at least one negative trigger eval (should_trigger: false)`);
 
     const seenIds = new Set();
     const seenNames = new Set();
@@ -286,6 +286,8 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
                 criterionUrl: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
                 environments: ["dark-mode"],
                 selector: "button.btn-primary",
+                screenshot: "assets/dash-contrast.png",
+                screenshotAlt: "Primary submit button highlighted in dark mode showing low text contrast.",
                 description: "Users with low vision cannot read the primary button label in dark mode.",
                 fix: ["Update button token to #ffffff text on #0d47a1 background."],
                 testFile: "tests/automated/dashboard.spec.ts",
@@ -415,6 +417,211 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
     const pageHtml = readFileSync(join(outDir, "pages/dashboard.html"), "utf8");
     assert.ok(pageHtml.includes("● Verified (tested instance)"), "page missing fill-shape evidence status");
     assert.ok(pageHtml.includes("Auto-fixable"), "page missing decision state");
+    assert.ok(!pageHtml.includes('target="_blank"'), "report links must not use unannounced target=_blank (WCAG 3.2.5)");
+    assert.ok(
+      !pageHtml.includes("<figcaption>Primary submit button highlighted in dark mode showing low text contrast.</figcaption>"),
+      "figcaption must not duplicate screenshotAlt verbatim",
+    );
+    assert.ok(
+      indexHtml.includes('class="table-wrap" tabindex="0" role="region"'),
+      "scrollable tables must be keyboard-focusable regions",
+    );
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+test("create-standards-tests report generator disambiguates multi-state pages, deduplicates IDs, and rejects non-violation evidenceStatus", () => {
+  const workDir = mkdtempSync(join(tmpdir(), "a11y-skills-multistate-"));
+  try {
+    const multiPath = join(workDir, "multi.json");
+    const outDir = join(workDir, "out");
+    writeFileSync(
+      multiPath,
+      JSON.stringify({
+        round: "automated",
+        meta: { siteName: "Multi", baseUrl: "https://staging.example.org" },
+        pages: [
+          {
+            slug: "login",
+            title: "Login",
+            state: "Default",
+            url: "https://staging.example.org/login",
+            violations: [
+              { id: "dup", title: "WCAG 1.4.3 — Issue A", severity: "serious", evidenceStatus: "confirmed", description: "A" },
+              { id: "dup", title: "WCAG 1.4.3 — Issue B", severity: "moderate", evidenceStatus: "confirmed", description: "B" },
+            ],
+          },
+          {
+            slug: "login",
+            title: "Login",
+            state: "Validation error",
+            url: "https://staging.example.org/login",
+            violations: [
+              { id: "err-1", title: "WCAG 3.3.1 — Error not linked", severity: "serious", evidenceStatus: "confirmed", description: "C" },
+            ],
+          },
+        ],
+      }),
+    );
+
+    execFileSync(
+      process.execPath,
+      [join(REPO_ROOT, "create-standards-tests/scripts/generate-report.mjs"), "--automated", multiPath, "--out", outDir],
+      { encoding: "utf8" },
+    );
+
+    const defaultFile = join(outDir, "pages/login-default.html");
+    const errorFile = join(outDir, "pages/login-validation-error.html");
+    assert.ok(existsSync(defaultFile), "Expected disambiguated pages/login-default.html");
+    assert.ok(existsSync(errorFile), "Expected disambiguated pages/login-validation-error.html");
+
+    const defaultHtml = readFileSync(defaultFile, "utf8");
+    assert.ok(defaultHtml.includes('id="dup"') && defaultHtml.includes('id="dup-2"'), "Expected deduplicated violation heading IDs");
+
+    const badPath = join(workDir, "bad.json");
+    writeFileSync(
+      badPath,
+      JSON.stringify({
+        round: "automated",
+        pages: [
+          {
+            slug: "home",
+            title: "Home",
+            url: "https://staging.example.org",
+            violations: [{ id: "h1", title: "Human check", severity: "minor", evidenceStatus: "human-required" }],
+          },
+        ],
+      }),
+    );
+
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [join(REPO_ROOT, "create-standards-tests/scripts/generate-report.mjs"), "--automated", badPath, "--out", join(workDir, "out-bad")],
+          { encoding: "utf8", stdio: "pipe" },
+        ),
+      /needsHumanReview/,
+      "Expected generator to reject human-required inside pages[].violations",
+    );
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+test("create-standards-tests starter templates support Option A auth and exact pinned axe-core", () => {
+  const pwConfig = readFileSync(join(REPO_ROOT, "create-standards-tests/templates/playwright.config.ts"), "utf8");
+  assert.ok(pwConfig.includes("existsSync"), "playwright.config.ts must detect saved Option A .auth/user.json");
+  assert.ok(pwConfig.includes("hasSavedAuth"), "playwright.config.ts must wire Option A storageState separately from setup");
+
+  const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "create-standards-tests/templates/package.json"), "utf8"));
+  const axeVersion = pkg.devDependencies?.["@axe-core/playwright"];
+  assert.ok(typeof axeVersion === "string" && /^\d+\.\d+\.\d+$/.test(axeVersion), `@axe-core/playwright must be pinned to an exact version, got ${axeVersion}`);
+});
+
+test("make-easy-to-read HTML templates meet structure, focus, and AAA contrast invariants", () => {
+  for (const rel of [
+    "make-easy-to-read/templates/easy-read.html",
+    "make-easy-to-read/templates/easy-read-form.html",
+  ]) {
+    const html = readFileSync(join(REPO_ROOT, rel), "utf8");
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, `${rel} must have exactly one <h1>`);
+    assert.ok(html.includes('<main id="main-content" tabindex="-1">'), `${rel} must make <main> programmatically focusable`);
+    assert.ok(html.includes(".skip-link:focus,"), `${rel} must style .skip-link:focus alongside :focus-visible`);
+    const headings = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+    for (let i = 1; i < headings.length; i++) {
+      assert.ok(headings[i] - headings[i - 1] <= 1, `${rel} skipped heading level: ${headings.join(",")}`);
+    }
+  }
+
+  const formHtml = readFileSync(join(REPO_ROOT, "make-easy-to-read/templates/easy-read-form.html"), "utf8");
+  assert.ok(formHtml.includes('.er-field input[type="text"]'), "easy-read-form.html must style text inputs");
+  assert.ok(formHtml.includes(".er-field select"), "easy-read-form.html must style select controls");
+
+  const pairs = [
+    ["easy-read light text/bg", "#111111", "#fffdf5", 7],
+    ["easy-read light muted/bg", "#3b3b3b", "#fffdf5", 7],
+    ["easy-read light accent/bg", "#004488", "#fffdf5", 7],
+    ["easy-read light visited/bg", "#4b2882", "#fffdf5", 7],
+    ["easy-read light error/surface", "#9e1b1b", "#ffffff", 7],
+    ["easy-read dark text/bg", "#f5f5f5", "#121417", 7],
+    ["easy-read dark muted/bg", "#c7cbd1", "#121417", 7],
+    ["easy-read dark accent/bg", "#8ec5ff", "#121417", 7],
+    ["easy-read dark visited/bg", "#d3b3ff", "#121417", 7],
+    ["easy-read dark error/surface", "#ff9e9e", "#1c2026", 7],
+  ];
+  for (const [label, fg, bg, min] of pairs) {
+    assert.ok(formHtml.includes(fg), `Token ${fg} missing from easy-read-form.html`);
+    assert.ok(formHtml.includes(bg), `Token ${bg} missing from easy-read-form.html`);
+    const ratio = contrastRatio(fg, bg);
+    assert.ok(ratio >= min, `${label}: ${ratio}:1 is below ${min}:1`);
+  }
+});
+
+test("check-easy-read.mjs catches errors, stops at Production pack, and handles Unicode/acronyms", () => {
+  const workDir = mkdtempSync(join(tmpdir(), "a11y-skills-easyread-"));
+  try {
+    const cleanDraft = join(workDir, "clean.md");
+    writeFileSync(
+      cleanDraft,
+      [
+        "> Draft. This version needs people to check it.",
+        "",
+        "# Your clinic visit",
+        "",
+        "Bring your NHS GP letter on Thursday 14 May 2026.",
+        "Pay €10 at the café desk.",
+        "",
+        "<!-- easy-read-check: off -->",
+        "Don't flag contractions inside skipped blocks.",
+        "<!-- easy-read-check: on -->",
+        "",
+        "## Production pack",
+        "",
+        "Don't check editor notes: IMG-01 uses approx. 14:30 hrs.",
+      ].join("\n"),
+    );
+
+    const cleanJson = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [join(REPO_ROOT, "make-easy-to-read/scripts/check-easy-read.mjs"), "--json", cleanDraft],
+        { encoding: "utf8" },
+      ),
+    );
+    assert.deepEqual(cleanJson, [], `Expected no findings on clean draft, got: ${JSON.stringify(cleanJson)}`);
+
+    const badDraft = join(workDir, "bad.md");
+    writeFileSync(
+      badDraft,
+      [
+        "> Draft.",
+        "",
+        "# Appointment",
+        "",
+        "Don't miss Monday 14 May 2026 at 14:30.",
+      ].join("\n"),
+    );
+
+    let failedStatus = 0;
+    let badOut = "";
+    try {
+      execFileSync(
+        process.execPath,
+        [join(REPO_ROOT, "make-easy-to-read/scripts/check-easy-read.mjs"), "--json", badDraft],
+        { encoding: "utf8" },
+      );
+    } catch (err) {
+      failedStatus = err.status;
+      badOut = err.stdout;
+    }
+    assert.equal(failedStatus, 1, "Expected exit code 1 on weekday mismatch error");
+    const badFindings = JSON.parse(badOut);
+    const rules = new Set(badFindings.map((f) => f.rule));
+    assert.ok(rules.has("weekday-mismatch"), "Expected weekday-mismatch error");
+    assert.ok(rules.has("contraction"), "Expected contraction warning");
+    assert.ok(rules.has("24-hour-time"), "Expected 24-hour-time warning");
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

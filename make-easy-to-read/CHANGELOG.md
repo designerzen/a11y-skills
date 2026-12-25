@@ -1,5 +1,14 @@
 # Changelog — make-easy-to-read
 
+## 1.4
+
+### Fixed
+
+- `scripts/check-easy-read.mjs`: stops checking at `Production pack`, `Image briefs`, `Accuracy and omissions`, and `Review and production checks` headings (in addition to `Production notes` / `For editors`), supports Unicode letters and `$`/`€` currencies in sentence splitting and word counts, and stops falsely flagging short paired acronyms such as `NHS GP` as all-caps emphasis.
+- `templates/easy-read.html` and `templates/easy-read-form.html`: added `tabindex="-1"` to `<main id="main-content">` and `.skip-link:focus` alongside `:focus-visible`.
+- `templates/easy-read-form.html`: styled `<input type="text|email|tel|date|number">` and `<select>` controls to match `textarea` (including 44px minimum height, focus ring, forced-colors, and print borders) and added an inline validation comment for `aria-invalid` / `aria-describedby`.
+- `REFERENCE.md`: updated link to lowercase `../social-model-of-disability/SKILL.md`.
+
 ## 1.3
 
 Finishes the three fixes 1.2 started for the parts of 1.1 that went too far: lost concrete guidance, examples that broke the skill's own rules, and a narrow trigger description.

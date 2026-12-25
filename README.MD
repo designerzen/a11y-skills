@@ -12,7 +12,7 @@ Use this skill to review language, content, or design decisions. It helps you id
 
 - **Useful for:** website copy, job descriptions, service information, and design reviews.
 - **Try asking:** “Use the social-model-of-disability skill to review this page. Explain the barriers and suggest a rewrite.”
-- [Social model guide and examples](./social-model-of-disability/README.md) · [Skill instructions](./social-model-of-disability/SKILL.MD)
+- [Social model guide](./social-model-of-disability/README.md) · [Worked examples](./social-model-of-disability/EXAMPLES.md) · [Skill instructions](./social-model-of-disability/SKILL.md)
 
 ### Make Easy to Read
 

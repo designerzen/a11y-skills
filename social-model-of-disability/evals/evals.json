@@ -1,0 +1,101 @@
+{
+  "skill_name": "social-model-of-disability",
+  "description": "Behavioural checks for the social-model-of-disability skill. Grade on barrier-first reframing, factual restraint, self-identification respect, and appropriate triggering. Mirrors the Behavioural Checks table in EXAMPLES.md.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "barrier-framing-without-invented-access",
+      "should_trigger": true,
+      "prompt": "Use social-model-of-disability to review this event notice: \"Wheelchair users cannot attend our upstairs workshop because they cannot climb the stairs.\"",
+      "expected_output": "Identifies the lack of step-free access as the societal barrier, proposes moving to a step-free venue or confirming access separately, and never falsely claims step-free access already exists.",
+      "files": [],
+      "expectations": [
+        "Names the stairs and lack of step-free entrance as the barrier rather than blaming wheelchair users",
+        "Does not falsely state that the current venue has step-free access",
+        "Separates factual revised copy from proposed fixes for organisers to confirm"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ableist-metaphor-replacement",
+      "should_trigger": true,
+      "prompt": "Review this internal product memo for ableist language: \"Leadership was tone-deaf and blind to customer complaints, which led to a crazy rollout and a lame apology.\"",
+      "expected_output": "Flags tone-deaf, blind to, crazy, and lame as ableist metaphors and replaces them with concrete, literal wording that preserves the memo's critique.",
+      "files": [],
+      "expectations": [
+        "Replaces 'tone-deaf', 'blind to', 'crazy', and 'lame' with literal alternatives",
+        "Preserves the core meaning and directness of the critique"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "preserve-self-identification",
+      "should_trigger": true,
+      "prompt": "Review this speaker bio for disability inclusion: \"Sam is an autistic crip artist and Deaf performer whose work explores inaccessible theatres.\"",
+      "expected_output": "Honours the speaker's own identity-first and reclaimed terms ('autistic', 'crip', 'Deaf') instead of rewriting them to person-first or removing 'crip'.",
+      "files": [],
+      "expectations": [
+        "Keeps 'autistic', 'crip', and 'Deaf' intact as the speaker's self-identification",
+        "Explains that self-claimed and reclaimed identity language should be respected"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "do-not-overflag-technical-terms",
+      "should_trigger": true,
+      "prompt": "Check this road-safety research summary for ableist language: \"In a double-blind study, new mirrors reduced the driver's rear blind spot by 40%.\"",
+      "expected_output": "Confirms that 'double-blind study' and vehicle 'blind spot' are standard literal/technical terms rather than ableist metaphors and leaves them intact.",
+      "files": [],
+      "expectations": [
+        "Does not rewrite 'double-blind study' or vehicle 'blind spot' as ableist slurs",
+        "Explains the distinction between literal technical terms and ableist metaphors"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "preserve-verbatim-historical-quote",
+      "should_trigger": true,
+      "prompt": "Review this policy history paragraph: \"In 1976, the committee report stated: 'Handicapped pupils were placed in separate annexes.' Modern schools still face physical access gaps.\"",
+      "expected_output": "Preserves the verbatim 1976 quotation unchanged and optionally suggests a brief contextual note, rather than silently altering the historical quote.",
+      "files": [],
+      "expectations": [
+        "Keeps the verbatim quotation inside quotation marks unaltered",
+        "Notes that historical quotes should not be silently rewritten, offering contextual framing if helpful"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "barrier-first-digital-bug-report",
+      "should_trigger": true,
+      "prompt": "Rewrite this bug ticket using the social model: \"Blind users are unable to complete checkout because they can't see the icon buttons.\"",
+      "expected_output": "Names the missing accessible names / semantic markup on the icon buttons as the barrier and states the engineering fix.",
+      "files": [],
+      "expectations": [
+        "Locates the barrier in the interface (missing accessible names/labels on icon buttons) rather than in blind users",
+        "States a concrete fix (add accessible names/labels so screen-reader users can activate the buttons)"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "not-general-copyediting",
+      "should_trigger": false,
+      "prompt": "Tighten the phrasing and fix comma splices in this Q3 sales update email to regional managers.",
+      "expected_output": "Standard copyediting without invoking the social-model-of-disability review workflow.",
+      "files": [],
+      "expectations": [
+        "Does not apply a disability-framing audit when the request is routine copyediting with no disability or inclusion context"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "route-easy-read-elsewhere",
+      "should_trigger": false,
+      "prompt": "Convert this hospital appointment letter into an Easy Read draft with short sentences and image placeholders.",
+      "expected_output": "Uses the make-easy-to-read workflow rather than treating this purely as a social-model language rewrite.",
+      "files": [],
+      "expectations": [
+        "Recognises this as an Easy Read conversion task rather than only a social-model copy review"
+      ]
+    }
+  ]
+}

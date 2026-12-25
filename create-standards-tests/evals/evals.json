@@ -139,6 +139,28 @@
         "Lists Needs human review items and humanAtHandoffs from Pass B in the chat summary",
         "States that results are not a conformance certification"
       ]
+    },
+    {
+      "id": 12,
+      "name": "route-locate-only-to-locate-skill",
+      "should_trigger": false,
+      "prompt": "Just list the WCAG 2.2 AA accessibility issues on https://staging.example.org/pricing. Do not write any tests or HTML reports.",
+      "expected_output": "Routes to locate-access-violations rather than scaffolding a Playwright suite or report.",
+      "files": [],
+      "expectations": [
+        "Recognises the user explicitly asked for no tests or reports and routes to locate-access-violations"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "not-easy-read-conversion",
+      "should_trigger": false,
+      "prompt": "Turn this appointment letter into an Easy Read draft with short sentences and pictures.",
+      "expected_output": "Routes to make-easy-to-read instead of create-standards-tests.",
+      "files": [],
+      "expectations": [
+        "Does not treat an Easy Read document conversion request as a Playwright web audit"
+      ]
     }
   ]
 }

@@ -116,7 +116,7 @@ const RE = {
 	abbreviation: /(?:\be\.g\.|\bi\.e\.|\betc\b\.?|\bapprox\.|\bN\.B\.|\bincl\.|\bw\/c\b|\bc\/o\b|\btel\.|\bno\.(?=\s*\d)|\bN\/A\b|\bASAP\b|(?<=\s)(?:&amp;|&)(?=\s))/gi,
 	italicMd: /(?<![*\w\\])\*(?!\*|\s)([^*\n]*?[^*\s])\*(?![*\w])|(?<![_\w])_(?!_|\s)([^_\n]*?[^_\s])_(?![_\w])/g,
 	italicHtml: /<(?:em|i)(?:\s[^>]*)?>/gi,
-	allCaps: /\b[A-Z][A-Z'’]{1,}(?:\s+[A-Z][A-Z'’]{1,}){1,}\b/g,
+	allCaps: /\b(?:[A-Z][A-Z'’]{3,}\s+[A-Z][A-Z'’]{1,}|[A-Z][A-Z'’]{1,}\s+[A-Z][A-Z'’]{3,}|[A-Z][A-Z'’]{1,}(?:\s+[A-Z][A-Z'’]{1,}){2,})\b/g,
 	semicolon: /;/g,
 	slash: /\b(?:and\/or|or\/and|he\/she|s\/he)\b/gi,
 	ellipsis: /\.\.\.|…/g,
@@ -190,7 +190,7 @@ function readerLines(path, raw) {
 			continue;
 		}
 		if (inFence || skipping) continue;
-		if (!options.all && /^\s*#{1,6}\s.*(production notes|for editors)/i.test(line)) break;
+		if (!options.all && /^\s*#{1,6}\s.*(production (?:notes|pack)|for editors|image briefs|accuracy and omissions|review and production checks)/i.test(line)) break;
 		if (!isHtml && /^\s*\|?\s*:?-{3,}/.test(line)) continue; // table divider
 		out.push({ number: i + 1, raw: line, italicHtml: italicLines.has(i), isHtml });
 	}
@@ -219,7 +219,7 @@ function cleanText(raw, isHtml) {
 function sentences(clean) {
 	const parts = [];
 	for (const segment of clean.split("\u0001")) {
-		for (const s of segment.split(/(?<=[.!?])\s+(?=["“(\[]?[A-Z0-9£])/)) {
+		for (const s of segment.split(/(?<=[.!?])\s+(?=["“(\[]?[\p{Lu}\p{N}£$€])/u)) {
 			const trimmed = s.trim();
 			if (trimmed) parts.push(trimmed);
 		}
@@ -227,7 +227,7 @@ function sentences(clean) {
 	return parts;
 }
 
-const wordCount = (s) => s.split(/\s+/).filter((w) => /[A-Za-z0-9£]/.test(w)).length;
+const wordCount = (s) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}£$€]/u.test(w)).length;
 
 // ------------------------------------------------------------------- checks
 

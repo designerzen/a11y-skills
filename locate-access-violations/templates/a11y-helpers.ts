@@ -1,4 +1,4 @@
-// Reusable Playwright helpers for locate-access-violations (v1.0), also used by
+// Reusable Playwright helpers for locate-access-violations (v1.1), also used by
 // the regression tests that create-standards-tests generates.
 // Copy into a11y-audit/helpers/a11y-helpers.ts.
 // Pin @axe-core/playwright to an exact version in package.json so new rule sets
@@ -34,15 +34,15 @@ export type DecisionState =
   | "specialist-review-needed";
 
 export const STANDARD_TAGS: Record<StandardPreset, string[]> = {
-  wcag22a: ["wcag2a", "wcag21a"],
-  wcag22aa: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
-  wcag22aaa: ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag22aa"],
+  wcag22a: ["wcag2a", "wcag21a", "wcag22a"],
+  wcag22aa: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
+  wcag22aaa: ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
   wcag21a: ["wcag2a", "wcag21a"],
   wcag21aa: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
   wcag21aaa: ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa"],
   section508: ["section508", "wcag2a", "wcag2aa"],
-  en301549: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
-  "ada-eaa": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  en301549: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
+  "ada-eaa": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
 };
 
 /**
@@ -287,10 +287,13 @@ export async function checkReflowRisk(page: Page): Promise<{
 }
 
 /**
- * Behavioral Focus Visible check (WCAG 2.4.7) using real Tab navigation and
+ * Behavioral Focus Visible check (WCAG 2.4.7 AA) using real Tab navigation and
  * region-scoped focused vs. unfocused screenshot comparison (walking open shadow roots).
- * Note: A visible pixel change does not by itself prove 3:1 focus contrast (1.4.11)
- * or focus indicator size (2.4.13); pair with contrast and manual checks.
+ * Uses `animations: "disabled"` to avoid false diffs from running animations, skips
+ * blurring inside expanded menus/listboxes to avoid collapsing widgets mid-walk, and
+ * marks both outcomes as `automated-indicator` because a pixel change does not prove
+ * 3:1 focus contrast (1.4.11) or focus size (2.4.13), and no pixel change can occur
+ * when focus styling lives outside the clipped region or relies on JS focus state.
  */
 export async function checkFocusVisibleRegionDiff(
   page: Page,
@@ -299,7 +302,7 @@ export async function checkFocusVisibleRegionDiff(
   Array<{
     stop: number;
     selector: string;
-    verdict: "visible-change-detected" | "confirmed-no-visible-change" | "cant-tell";
+    verdict: "visible-change-detected" | "no-visible-change-detected" | "cant-tell";
     evidenceStatus: EvidenceStatus;
   }>
 > {
@@ -308,7 +311,7 @@ export async function checkFocusVisibleRegionDiff(
   const results: Array<{
     stop: number;
     selector: string;
-    verdict: "visible-change-detected" | "confirmed-no-visible-change" | "cant-tell";
+    verdict: "visible-change-detected" | "no-visible-change-detected" | "cant-tell";
     evidenceStatus: EvidenceStatus;
   }> = [];
 
@@ -353,8 +356,30 @@ export async function checkFocusVisibleRegionDiff(
       continue;
     }
 
+    // Avoid blurring elements inside expanded menus/listboxes/comboboxes, which can
+    // dismiss the open widget and disrupt the remaining Tab walk.
+    const unsafeToBlur = await page.evaluate(() => {
+      let el: Element | null = document.activeElement;
+      while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+        el = el.shadowRoot.activeElement;
+      }
+      if (!el) return true;
+      return Boolean(
+        el.closest('[role="menu"], [role="listbox"], [role="combobox"], [aria-expanded="true"]'),
+      );
+    });
+    if (unsafeToBlur) {
+      results.push({
+        stop,
+        selector: info.selector,
+        verdict: "cant-tell",
+        evidenceStatus: "cant-tell",
+      });
+      continue;
+    }
+
     const clip = { x: clipX, y: clipY, width: clipW, height: clipH };
-    const focusedPng = await page.screenshot({ clip });
+    const focusedPng = await page.screenshot({ clip, animations: "disabled" });
 
     // Blur temporarily to capture unfocused reference of the exact same region, then restore focus.
     const restored = await page.evaluate(() => {
@@ -378,7 +403,7 @@ export async function checkFocusVisibleRegionDiff(
       continue;
     }
 
-    const unfocusedPng = await page.screenshot({ clip });
+    const unfocusedPng = await page.screenshot({ clip, animations: "disabled" });
 
     await page.evaluate(() => {
       const prev = (window as unknown as Record<string, unknown>).__a11yPrevFocused as
@@ -392,8 +417,8 @@ export async function checkFocusVisibleRegionDiff(
     results.push({
       stop,
       selector: info.selector,
-      verdict: changed ? "visible-change-detected" : "confirmed-no-visible-change",
-      evidenceStatus: changed ? "confirmed" : "automated-indicator",
+      verdict: changed ? "visible-change-detected" : "no-visible-change-detected",
+      evidenceStatus: "automated-indicator",
     });
   }
 
@@ -454,9 +479,10 @@ export async function findPasteBlockingInputs(page: Page): Promise<string[]> {
 }
 
 /**
- * Detects interactive controls where an explicit `aria-label` or `aria-labelledby`
- * drops or reorders visible label text, breaking speech recognition / voice control
- * commands (WCAG 2.5.3 Label in Name).
+ * Detects interactive controls (including labelled form controls) where an explicit
+ * `aria-label` or `aria-labelledby` drops or reorders visible label text, breaking
+ * speech recognition / voice control commands (WCAG 2.5.3 Label in Name).
+ * Excludes visually hidden (`.sr-only`) and `aria-hidden` icon ligature descendants.
  */
 export async function findLabelInNameMismatches(
   page: Page,
@@ -469,16 +495,85 @@ export async function findLabelInNameMismatches(
         .replace(/\s+/g, " ")
         .trim();
 
+    const isVisuallyHidden = (el: Element): boolean => {
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") {
+        return true;
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 1 && rect.height <= 1 && (style.overflow === "hidden" || style.clipPath !== "none")) {
+        return true;
+      }
+      return false;
+    };
+
+    const isIconFontSpan = (el: Element): boolean => {
+      if (el.getAttribute("aria-hidden") === "true") return true;
+      const cls = typeof el.className === "string" ? el.className : "";
+      return /\b(?:material-icons|material-symbols|fa-|icon-)\b/i.test(cls);
+    };
+
+    const extractVisibleText = (root: Element): string => {
+      const parts: string[] = [];
+      const walk = (node: Node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const t = node.textContent?.trim();
+          if (t) parts.push(t);
+          return;
+        }
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const el = node as Element;
+          if (isVisuallyHidden(el) || isIconFontSpan(el)) return;
+          for (const child of Array.from(el.childNodes)) walk(child);
+        }
+      };
+      walk(root);
+      return parts.join(" ");
+    };
+
+    const getVisibleControlLabel = (el: HTMLElement): string => {
+      const tag = el.tagName.toLowerCase();
+      if (tag === "input" || tag === "select" || tag === "textarea") {
+        if (tag === "input" && ["submit", "button", "reset"].includes((el as HTMLInputElement).type)) {
+          return (el as HTMLInputElement).value || "";
+        }
+        const labels = (el as HTMLInputElement).labels;
+        if (labels && labels.length) {
+          return Array.from(labels)
+            .map((lbl) => extractVisibleText(lbl))
+            .join(" ");
+        }
+        return "";
+      }
+      return extractVisibleText(el);
+    };
+
+    const buildSafeSelector = (el: HTMLElement): string => {
+      if (el.id) return `#${CSS.escape(el.id)}`;
+      const tag = el.tagName.toLowerCase();
+      const nameAttr = el.getAttribute("name");
+      if (nameAttr) return `${tag}[name="${CSS.escape(nameAttr)}"]`;
+      const ariaLabel = el.getAttribute("aria-label");
+      if (ariaLabel) {
+        const prefix = ariaLabel.slice(0, 32).replace(/["\\]/g, "\\$&");
+        return ariaLabel.length > 32
+          ? `${tag}[aria-label^="${prefix}"]`
+          : `${tag}[aria-label="${prefix}"]`;
+      }
+      const role = el.getAttribute("role");
+      return role ? `${tag}[role="${CSS.escape(role)}"]` : tag;
+    };
+
     const mismatches: Array<{ selector: string; visibleText: string; accessibleName: string }> = [];
     const controls = document.querySelectorAll<HTMLElement>(
-      'a[href], button, [role="button"], [role="link"], [role="menuitem"], [role="tab"], summary',
+      'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="combobox"], summary',
     );
 
     controls.forEach((el) => {
-      const style = window.getComputedStyle(el);
-      if (style.display === "none" || style.visibility === "hidden") return;
+      if (isVisuallyHidden(el) || el.closest('[aria-hidden="true"], [inert]')) return;
 
-      const visibleText = norm(el.innerText || "");
+      const rawVisible = getVisibleControlLabel(el).trim();
+      const visibleText = norm(rawVisible);
       if (visibleText.length < 2) return;
 
       let explicitName = "";
@@ -495,12 +590,9 @@ export async function findLabelInNameMismatches(
 
       const normName = norm(explicitName);
       if (!normName.includes(visibleText)) {
-        const selector = el.id
-          ? `#${el.id}`
-          : `${el.tagName.toLowerCase()}[aria-label="${(el.getAttribute("aria-label") || "").slice(0, 32)}"]`;
         mismatches.push({
-          selector,
-          visibleText: (el.innerText || "").trim(),
+          selector: buildSafeSelector(el),
+          visibleText: rawVisible,
           accessibleName: explicitName.trim(),
         });
       }
@@ -511,23 +603,47 @@ export async function findLabelInNameMismatches(
 
 /**
  * Checks visible interactive targets against WCAG 2.5.8 (24x24 AA) or WCAG 2.5.5 (44x44 AAA),
- * skipping inline links inside running prose paragraphs and honouring the 24px spacing
- * exception when `allowSpacingException` is true (default for AA).
+ * skipping inline links inside running prose paragraphs and hidden/inert subtrees.
+ * When `allowSpacingException` is true (default for AA), checks the full WCAG 2.5.8 rule:
+ * an undersized target's 24px-diameter circle must not intersect either another target's
+ * bounding box OR the 24px-diameter circle of another undersized target.
  */
 export async function findUndersizedTargets(
   page: Page,
   options: { minPx?: number; allowSpacingException?: boolean } = {},
-): Promise<Array<{ selector: string; width: number; height: number }>> {
+): Promise<Array<{ selector: string; label: string; width: number; height: number }>> {
   const minPx = options.minPx ?? 24;
   const allowSpacingException = options.allowSpacingException ?? minPx <= 24;
 
   return page.evaluate(
     ({ minSize, useSpacingException }) => {
-      const describe = (el: Element): string => {
-        if (el.id) return `#${el.id}`;
-        const name = el.getAttribute("aria-label") || el.textContent?.trim().slice(0, 32) || "";
-        return `${el.tagName.toLowerCase()}${name ? ` ("${name}")` : ""}`;
+      const cssSelector = (el: Element): string => {
+        if (el.id) return `#${CSS.escape(el.id)}`;
+        const tag = el.tagName.toLowerCase();
+        const nameAttr = el.getAttribute("name");
+        if (nameAttr) return `${tag}[name="${CSS.escape(nameAttr)}"]`;
+        const ariaLabel = el.getAttribute("aria-label");
+        if (ariaLabel) {
+          const escaped = ariaLabel.slice(0, 32).replace(/["\\]/g, "\\$&");
+          return ariaLabel.length > 32
+            ? `${tag}[aria-label^="${escaped}"]`
+            : `${tag}[aria-label="${escaped}"]`;
+        }
+        const classes =
+          typeof el.className === "string"
+            ? el.className
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((c) => `.${CSS.escape(c)}`)
+                .join("")
+            : "";
+        return `${tag}${classes}`;
       };
+
+      const labelOf = (el: Element): string =>
+        (el.getAttribute("aria-label") || el.textContent?.trim() || "").slice(0, 48);
 
       const isInlineInProse = (el: Element): boolean => {
         if (el.tagName.toLowerCase() !== "a") return false;
@@ -545,8 +661,13 @@ export async function findUndersizedTargets(
           'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"]',
         ),
       )
-        .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+        .map((el) => {
+          const rect = el.getBoundingClientRect();
+          const undersized = rect.width < minSize || rect.height < minSize;
+          return { el, rect, undersized };
+        })
         .filter(({ el, rect }) => {
+          if (el.closest('[aria-hidden="true"], [inert]')) return false;
           const style = window.getComputedStyle(el);
           return (
             style.display !== "none" &&
@@ -557,11 +678,11 @@ export async function findUndersizedTargets(
           );
         });
 
-      const failures: Array<{ selector: string; width: number; height: number }> = [];
+      const failures: Array<{ selector: string; label: string; width: number; height: number }> = [];
       for (const item of controls) {
+        if (!item.undersized) continue;
         const w = Math.round(item.rect.width);
         const h = Math.round(item.rect.height);
-        if (w >= minSize && h >= minSize) continue;
 
         if (useSpacingException) {
           const cx = item.rect.left + item.rect.width / 2;
@@ -569,14 +690,22 @@ export async function findUndersizedTargets(
           const radius = minSize / 2;
           const overlapsNeighbour = controls.some((other) => {
             if (other.el === item.el) return false;
+            // 1. Does item's 24px circle intersect other's bounding box?
             const nearestX = Math.max(other.rect.left, Math.min(cx, other.rect.right));
             const nearestY = Math.max(other.rect.top, Math.min(cy, other.rect.bottom));
-            return Math.hypot(cx - nearestX, cy - nearestY) < radius;
+            if (Math.hypot(cx - nearestX, cy - nearestY) < radius) return true;
+            // 2. If other is also undersized, do the two 24px circles intersect?
+            if (other.undersized) {
+              const ox = other.rect.left + other.rect.width / 2;
+              const oy = other.rect.top + other.rect.height / 2;
+              if (Math.hypot(cx - ox, cy - oy) < minSize) return true;
+            }
+            return false;
           });
           if (!overlapsNeighbour) continue;
         }
 
-        failures.push({ selector: describe(item.el), width: w, height: h });
+        failures.push({ selector: cssSelector(item.el), label: labelOf(item.el), width: w, height: h });
       }
       return failures;
     },
@@ -585,14 +714,25 @@ export async function findUndersizedTargets(
 }
 
 /**
- * Temporarily applies WCAG 1.4.4 Resize Text (200% root font scaling) distinctly from
- * 320px Reflow (1.4.10) and reports visible containers whose text becomes clipped.
+ * Behavioral WCAG 1.4.4 Resize Text check (200% root font scaling) that verifies whether
+ * body text actually scaled before reporting clipping. Sites using fixed `px` font sizes
+ * will not scale under `html { font-size: 200% }` and return `cant-tell` instead of a
+ * silent false pass.
  */
-export async function findResizeTextClipping(
+export async function checkResizeTextRisk(
   page: Page,
   scalePercent = 200,
-): Promise<Array<{ selector: string; overflowX: number; overflowY: number }>> {
+): Promise<{
+  verdict: "clipped" | "no-clipping-detected" | "cant-tell";
+  evidenceStatus: EvidenceStatus;
+  scaledRatio: number;
+  clipped: Array<{ selector: string; overflowX: number; overflowY: number }>;
+}> {
   const styleId = "__a11y-resize-text-check";
+  const beforeFontPx = await page.evaluate(
+    () => parseFloat(window.getComputedStyle(document.body).fontSize) || 16,
+  );
+
   await page.evaluate(
     ({ id, pct }) => {
       const style = document.createElement("style");
@@ -604,7 +744,8 @@ export async function findResizeTextClipping(
   );
 
   try {
-    return await page.evaluate(() => {
+    const result = await page.evaluate(() => {
+      const afterFontPx = parseFloat(window.getComputedStyle(document.body).fontSize) || 16;
       const clipped: Array<{ selector: string; overflowX: number; overflowY: number }> = [];
       document.querySelectorAll<HTMLElement>("body *").forEach((el) => {
         if (!el.textContent?.trim()) return;
@@ -624,11 +765,49 @@ export async function findResizeTextClipping(
           clipped.push({ selector, overflowX: ox, overflowY: oy });
         }
       });
-      return clipped;
+      return { afterFontPx, clipped };
     });
+
+    const scaledRatio = Number((result.afterFontPx / beforeFontPx).toFixed(2));
+    const expectedMinRatio = Math.max(1.2, (scalePercent / 100) * 0.75);
+    if (result.clipped.length > 0) {
+      return {
+        verdict: "clipped",
+        evidenceStatus: "automated-indicator",
+        scaledRatio,
+        clipped: result.clipped,
+      };
+    }
+    if (scaledRatio < expectedMinRatio) {
+      return {
+        verdict: "cant-tell",
+        evidenceStatus: "cant-tell",
+        scaledRatio,
+        clipped: [],
+      };
+    }
+    return {
+      verdict: "no-clipping-detected",
+      evidenceStatus: "confirmed",
+      scaledRatio,
+      clipped: [],
+    };
   } finally {
     await page.evaluate((id) => document.getElementById(id)?.remove(), styleId);
   }
+}
+
+/**
+ * Temporarily applies WCAG 1.4.4 Resize Text (200% root font scaling) distinctly from
+ * 320px Reflow (1.4.10) and reports visible containers whose text becomes clipped.
+ * Prefer `checkResizeTextRisk()` to also detect fixed-px stylesheets (`cant-tell`).
+ */
+export async function findResizeTextClipping(
+  page: Page,
+  scalePercent = 200,
+): Promise<Array<{ selector: string; overflowX: number; overflowY: number }>> {
+  const res = await checkResizeTextRisk(page, scalePercent);
+  return res.clipped;
 }
 
 /**
@@ -682,23 +861,60 @@ export async function findTextSpacingClipping(
 }
 
 /**
- * Checks whether the currently focused element (walking open shadow roots) is visibly
- * obscured by a fixed/sticky overlay (WCAG 2.4.11).
+ * Checks whether the currently focused element (walking open shadow roots) is obscured
+ * by a fixed/sticky overlay by sampling its center and four inset corners.
+ * Distinguishes `fully-obscured` (WCAG 2.4.11 AA) from `partially-obscured` (WCAG 2.4.12 AAA).
  */
-export async function isFocusedElementObscured(page: Page): Promise<boolean> {
+export async function checkFocusedElementObscuration(page: Page): Promise<{
+  state: "none" | "partially-obscured" | "fully-obscured";
+  coveredPoints: number;
+  totalPoints: number;
+}> {
   return page.evaluate(() => {
     let el: Element | null = document.activeElement;
     while (el && el.shadowRoot && el.shadowRoot.activeElement) {
       el = el.shadowRoot.activeElement;
     }
-    if (!el || el === document.body) return false;
+    if (!el || el === document.body) {
+      return { state: "none", coveredPoints: 0, totalPoints: 0 };
+    }
     const rect = el.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return true;
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const topEl = document.elementFromPoint(cx, cy);
-    return Boolean(topEl && topEl !== el && !el.contains(topEl) && !topEl.contains(el));
+    if (rect.width === 0 || rect.height === 0) {
+      return { state: "fully-obscured", coveredPoints: 5, totalPoints: 5 };
+    }
+    const insetX = Math.min(2, rect.width / 4);
+    const insetY = Math.min(2, rect.height / 4);
+    const points = [
+      [rect.left + rect.width / 2, rect.top + rect.height / 2],
+      [rect.left + insetX, rect.top + insetY],
+      [rect.right - insetX, rect.top + insetY],
+      [rect.left + insetX, rect.bottom - insetY],
+      [rect.right - insetX, rect.bottom - insetY],
+    ];
+    let coveredPoints = 0;
+    for (const [x, y] of points) {
+      const topEl = document.elementFromPoint(x, y);
+      if (topEl && topEl !== el && !el.contains(topEl) && !topEl.contains(el)) {
+        coveredPoints++;
+      }
+    }
+    const state =
+      coveredPoints === 0
+        ? "none"
+        : coveredPoints === points.length
+          ? "fully-obscured"
+          : "partially-obscured";
+    return { state, coveredPoints, totalPoints: points.length };
   });
+}
+
+/**
+ * Convenience boolean wrapper over `checkFocusedElementObscuration()`: returns true if
+ * the focused element is partially or fully obscured by a fixed/sticky overlay.
+ */
+export async function isFocusedElementObscured(page: Page): Promise<boolean> {
+  const res = await checkFocusedElementObscuration(page);
+  return res.state !== "none";
 }
 
 /**
@@ -814,8 +1030,9 @@ export function attachConsoleErrorCollector(page: Page): () => string[] {
 }
 
 /**
- * Masks password/PII inputs, draws a temporary high-contrast highlight box around the
- * target element, captures a cropped context screenshot, and cleans up all DOM changes.
+ * Masks password/PII inputs and visible email addresses (plus optional custom selectors),
+ * draws a temporary high-contrast highlight box around the target element, captures a
+ * cropped context screenshot, and cleans up all DOM changes.
  */
 export async function captureAnnotatedIssue(
   page: Page,
@@ -823,25 +1040,55 @@ export async function captureAnnotatedIssue(
   outputPath: string,
   label = "Issue",
   padding = 48,
+  options: { redactSelectors?: string[] } = {},
 ): Promise<void> {
   mkdirSync(dirname(outputPath), { recursive: true });
-  await target.scrollIntoViewIfNeeded();
+  const firstTarget = target.first();
+  await firstTarget.scrollIntoViewIfNeeded();
 
-  const box = await target.boundingBox();
+  const box = await firstTarget.boundingBox();
   await page.evaluate(
-    ({ rect, badgeText }) => {
-      const masked: Array<{ el: HTMLInputElement | HTMLTextAreaElement; prev: string }> = [];
+    ({ rect, badgeText, extraSelectors }) => {
+      const maskedInputs: Array<{ el: HTMLInputElement | HTMLTextAreaElement; prev: string }> = [];
       document
         .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
           'input[type="password"], input[type="email"], input[type="tel"], input[autocomplete*="cc-"], input[name*="token" i], input[name*="secret" i]',
         )
         .forEach((input) => {
           if (input.value) {
-            masked.push({ el: input, prev: input.value });
+            maskedInputs.push({ el: input, prev: input.value });
             input.value = "[redacted]";
           }
         });
-      (window as unknown as Record<string, unknown>).__a11yMasked = masked;
+
+      const maskedTextNodes: Array<{ node: Text; prev: string }> = [];
+      const emailRe = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let current = walker.nextNode();
+      while (current) {
+        const textNode = current as Text;
+        const val = textNode.nodeValue || "";
+        if (emailRe.test(val)) {
+          maskedTextNodes.push({ node: textNode, prev: val });
+          textNode.nodeValue = val.replace(emailRe, "[redacted-email]");
+        }
+        emailRe.lastIndex = 0;
+        current = walker.nextNode();
+      }
+
+      const maskedElements: Array<{ el: HTMLElement; prevFilter: string }> = [];
+      for (const sel of extraSelectors) {
+        document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
+          maskedElements.push({ el, prevFilter: el.style.filter });
+          el.style.filter = "blur(8px)";
+        });
+      }
+
+      (window as unknown as Record<string, unknown>).__a11yMasked = {
+        maskedInputs,
+        maskedTextNodes,
+        maskedElements,
+      };
 
       if (rect) {
         const overlay = document.createElement("div");
@@ -859,12 +1106,13 @@ export async function captureAnnotatedIssue(
           "z-index: 2147483647",
         ].join(";");
 
+        const placeBelow = rect.y < 32;
         const tag = document.createElement("span");
         tag.textContent = badgeText;
         tag.style.cssText = [
           "position: absolute",
           "left: -4px",
-          "top: -28px",
+          placeBelow ? "bottom: -28px" : "top: -28px",
           "background: #b00020",
           "color: #ffffff",
           "font: 700 13px/1.2 system-ui, sans-serif",
@@ -876,7 +1124,7 @@ export async function captureAnnotatedIssue(
         document.body.appendChild(overlay);
       }
     },
-    { rect: box, badgeText: label },
+    { rect: box, badgeText: label, extraSelectors: options.redactSelectors ?? [] },
   );
 
   try {
@@ -901,11 +1149,18 @@ export async function captureAnnotatedIssue(
   } finally {
     await page.evaluate(() => {
       document.getElementById("__a11y-issue-highlight")?.remove();
-      const masked =
-        ((window as unknown as Record<string, unknown>).__a11yMasked as
-          | Array<{ el: HTMLInputElement | HTMLTextAreaElement; prev: string }>
-          | undefined) ?? [];
-      for (const item of masked) item.el.value = item.prev;
+      const state = (window as unknown as Record<string, unknown>).__a11yMasked as
+        | {
+            maskedInputs: Array<{ el: HTMLInputElement | HTMLTextAreaElement; prev: string }>;
+            maskedTextNodes: Array<{ node: Text; prev: string }>;
+            maskedElements: Array<{ el: HTMLElement; prevFilter: string }>;
+          }
+        | undefined;
+      if (state) {
+        for (const item of state.maskedInputs) item.el.value = item.prev;
+        for (const item of state.maskedTextNodes) item.node.nodeValue = item.prev;
+        for (const item of state.maskedElements) item.el.style.filter = item.prevFilter;
+      }
       delete (window as unknown as Record<string, unknown>).__a11yMasked;
     });
   }

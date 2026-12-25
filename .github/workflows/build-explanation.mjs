@@ -57,7 +57,7 @@ const html = `<!doctype html>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>Accessibility skills for AI assistants</title>
-	<meta name="description" content="Choose an accessibility skill, install it in your AI assistant, and try prompts for inclusive content and Easy Read drafts." />
+	<meta name="description" content="Choose an accessibility skill, install it in your AI assistant, and try prompts for inclusive content, Easy Read drafts, accessibility issue discovery, and replayable Playwright standards tests." />
 	<style>
 		:root {
 			color-scheme: light dark;
