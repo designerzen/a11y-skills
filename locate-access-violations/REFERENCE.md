@@ -12,14 +12,25 @@ Automated engines such as `axe-core` reliably detect programmatic failures (typi
 
 | User selection | Default | `axe-core` tags | Extra Playwright programmatic checks | Primary official reference base |
 |---|---|---|---|---|
-| **WCAG 2.2 Level AA** | **Yes** | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa` | Reflow at `320px` (1.4.10), target size `>=24x24` + spacing (2.5.8), paste-blocking inputs (3.3.8), text-spacing clipping (1.4.12), focus not obscured (2.4.11), dark/forced-colours/reduced-motion, CLS > 0.1, broken images, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
-| **WCAG 2.2 Level A** | No | `wcag2a`, `wcag21a`, `wcag22a` | Keyboard trap, skip link, page title, lang, form labels, broken images, reduced motion, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
-| **WCAG 2.2 Level AAA** | No | `wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa` | All AA checks + enhanced contrast `7:1` / `4.5:1` (1.4.6), target size `>=44x44` (2.5.5), link purpose in isolation (2.4.9), focus appearance (2.4.13), focus not obscured enhanced (2.4.12), `prefers-reduced-motion` (2.3.3), line-width/alignment/no-justify (1.4.8) | `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **WCAG 2.2 Level AA** | **Yes** | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` | Reflow at `320px` (1.4.10), target size `>=24x24` + spacing (2.5.8), paste-blocking inputs (3.3.8), text-spacing clipping (1.4.12), focus not obscured (2.4.11), dark/forced-colours/reduced-motion, CLS > 0.1, broken images, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **WCAG 2.2 Level A** | No | `wcag2a`, `wcag21a` | Keyboard trap, skip link, page title, lang, form labels, broken images, reduced motion, `axe` `incomplete` harvest | `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **WCAG 2.2 Level AAA** | No | `wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22aa` | All AA checks + enhanced contrast `7:1` / `4.5:1` (1.4.6), target size `>=44x44` (2.5.5), link purpose in isolation (2.4.9), focus appearance (2.4.13), focus not obscured enhanced (2.4.12), `prefers-reduced-motion` (2.3.3), line-width/alignment/no-justify (1.4.8) | `https://www.w3.org/WAI/WCAG22/Understanding/` |
 | **WCAG 2.1 Level A / AA / AAA** | No | `wcag2a` (+ `wcag21a`), + `wcag2aa`, `wcag21aa` (+ `wcag2aaa`) | Same as WCAG 2.2 minus 2.2-only criteria (2.4.11, 2.4.12, 2.4.13, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8, 3.3.9) | `https://www.w3.org/WAI/WCAG21/Understanding/` |
 | **Section 508 (US)** | No | `section508`, `wcag2a`, `wcag2aa` | WCAG 2.0 AA technical baseline + software/form/frame checks | `https://www.access-board.gov/ict/` |
-| **EN 301 549 (EU)** | No | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` | Chapter 9 (Web, maps to WCAG 2.1/2.2 AA); flag non-web/document/biometrics/support clauses for human review | `https://www.etsi.org/deliver/etsi_en/301500_301599/301549/` |
-| **ADA Title II / III & EAA** | No | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` | Maps web technical requirements to WCAG 2.1 AA (ADA Title II rule) / WCAG 2.2 AA (EAA / EN 301 549); legal applicability requires legal/compliance review | `https://www.ada.gov/resources/web-guidance/` and `https://www.w3.org/WAI/WCAG22/Understanding/` |
+| **EN 301 549 (EU)** | No | v3.2.1: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`. v4.1.1: also `wcag22aa` | Chapter 9 (Web, maps to WCAG 2.1 AA in v3.2.1 and WCAG 2.2 AA in v4.1.1); flag non-web/document/biometrics/support clauses for human review | `https://www.etsi.org/deliver/etsi_en/301500_301599/301549/` |
+| **ADA Title II / III & EAA** | No | `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` | The ADA Title II rule uses WCAG 2.1 AA. The EAA relies on EN 301 549 (see [versions](#en-301-549-versions)). Mark findings that only WCAG 2.2 requires, such as 2.5.8, as going beyond WCAG 2.1; legal applicability requires legal/compliance review | `https://www.ada.gov/resources/web-guidance/` and `https://www.w3.org/WAI/WCAG22/Understanding/` |
 | **Best practice** | Optional add-on | `best-practice` | Landmark uniqueness, single `<h1>`, sequential headings, ARIA widget patterns | `https://www.w3.org/WAI/ARIA/apg/` |
+
+`axe-core` has no `wcag22a` or `wcag22aaa` tag, so no scan covers the new WCAG 2.2 Level A and AAA criteria (3.2.6, 3.3.7, 2.4.12, 2.4.13, 3.3.9). Use the extended checks or list them for human review.
+
+### EN 301 549 versions
+
+Checked December 2026; confirm the current status before relying on it.
+
+- **v3.2.1** maps web content to WCAG 2.1 AA. It is the version cited in the Official Journal of the European Union, which is what gives legal presumption of conformity. Use the `en301549` preset.
+- **v4.1.1** was published in September 2026 and maps web content to WCAG 2.2 AA. It gains the same legal status only once the Official Journal cites it. Use the `en301549-v4` preset.
+
+Testing against v4.1.1 covers both, but say which version a finding comes from. See the [National Disability Authority announcement](https://nda.ie/news/en301549-published).
 
 ### Official WCAG 2.2 Understanding URL slugs (common criteria)
 
@@ -41,6 +52,7 @@ Use official W3C Understanding URLs (`https://www.w3.org/WAI/WCAG22/Understandin
 - `2.1.1` Keyboard (A): `keyboard`
 - `2.1.2` No Keyboard Trap (A): `no-keyboard-trap`
 - `2.1.3` Keyboard (No Exception) (AAA): `keyboard-no-exception`
+- `2.2.2` Pause, Stop, Hide (A): `pause-stop-hide`
 - `2.3.3` Animation from Interactions (AAA): `animation-from-interactions`
 - `2.4.1` Bypass Blocks (A): `bypass-blocks`
 - `2.4.2` Page Titled (A): `page-titled`
@@ -50,17 +62,21 @@ Use official W3C Understanding URLs (`https://www.w3.org/WAI/WCAG22/Understandin
 - `2.4.7` Focus Visible (AA): `focus-visible`
 - `2.4.9` Link Purpose (Link Only) (AAA): `link-purpose-link-only`
 - `2.4.11` Focus Not Obscured (Minimum) (AA): `focus-not-obscured-minimum`
+- `2.4.12` Focus Not Obscured (Enhanced) (AAA): `focus-not-obscured-enhanced`
 - `2.4.13` Focus Appearance (AAA): `focus-appearance`
 - `2.5.3` Label in Name (A): `label-in-name`
 - `2.5.5` Target Size (Enhanced) (AAA): `target-size-enhanced`
+- `2.5.7` Dragging Movements (AA): `dragging-movements`
 - `2.5.8` Target Size (Minimum) (AA): `target-size-minimum`
 - `3.1.1` Language of Page (A): `language-of-page`
 - `3.1.2` Language of Parts (AA): `language-of-parts`
 - `3.2.1` On Focus (A): `on-focus`
 - `3.2.2` On Input (A): `on-input`
+- `3.2.6` Consistent Help (A): `consistent-help`
 - `3.3.1` Error Identification (A): `error-identification`
 - `3.3.2` Labels or Instructions (A): `labels-or-instructions`
 - `3.3.3` Error Suggestion (AA): `error-suggestion`
+- `3.3.7` Redundant Entry (A): `redundant-entry`
 - `3.3.8` Accessible Authentication (Minimum) (AA): `accessible-authentication-minimum`
 - `4.1.2` Name, Role, Value (A): `name-role-value`
 - `4.1.3` Status Messages (AA): `status-messages`
@@ -84,17 +100,17 @@ Google Lighthouse's Accessibility category runs a smaller curated subset of `axe
 | Helper | Criterion / Impact | What it catches |
 |---|---|---|
 | `assertPageReadyForAudit(page, opts)` | Scan reliability | Verifies expected URL and visible application-owned selector before scanning so blank, error, skeleton, or redirected pages cannot silently pass `axe-core`. |
-| `runAxeForRule(page, opts)` & `getViolatingRuleIds(results)` | All selected standards | Runs pinned `@axe-core/playwright` rules (throwing a `test-error` if 0 rules evaluated), supports third-party `exclude` selectors, and extracts sorted rule IDs for third-party known-gap regression baselines. |
+| `runAxeForRule(page, opts)` & `getViolatingRuleIds(results)` | All selected standards | Runs pinned `@axe-core/playwright` rules (throwing a `test-error` if nothing was tested; a named rule that no longer applies passes, so fixed barriers go green), supports third-party `exclude` selectors, and extracts sorted rule IDs for third-party known-gap regression baselines. |
 | `waitForLayoutStability(page)` & `getDeepActiveElementInfo(page)` | Behavioral reliability | Waits for `document.fonts.ready` + stable layout dimensions before measurements and resolves focus through open shadow roots. |
 | `checkReflowRisk(page)` | WCAG 1.4.10 (AA) | RTL-safe 320px horizontal overflow + scroll delta returning `no-overflow-detected`, `potential-reflow-barrier` (`automated-indicator`), or `cant-tell`. |
-| `checkResizeTextRisk(page, 200)` / `findResizeTextClipping(page, 200)` | WCAG 1.4.4 (AA) | Clipped containers at 200% root text resize (tested distinctly from 320px Reflow). `checkResizeTextRisk` verifies body font scaling and returns `cant-tell` on fixed-`px` stylesheets instead of silently passing. |
+| `checkResizeTextRisk(page, 200)` / `findResizeTextClipping(page, 200)` | WCAG 1.4.4 (AA) | Text that becomes clipped at 200% root text size (tested distinctly from 320px Reflow), ignoring screen-reader-only text. Returns `cant-tell` with `unscaledText` when fixed-`px` text did not grow, and lists containers that clipped before the resize in `alreadyClipped`. A clean result is an `automated-indicator`, not a pass. |
 | `checkFocusVisibleRegionDiff(page)` | WCAG 2.4.7 (AA) | Real `Tab` press + padded focused vs. unfocused region screenshot comparison (`animations: "disabled"`, open shadow-root aware, skips blurring inside open menus/listboxes). Both outcomes are `automated-indicator` pending contrast (`1.4.11`) and size (`2.4.13`) review. |
-| `checkFocusedElementObscuration(page)` / `isFocusedElementObscured(page)` | WCAG 2.4.11 (AA) / 2.4.12 (AAA) | Samples center + 4 inset corners of the focused element to distinguish `fully-obscured` (2.4.11 AA) from `partially-obscured` (2.4.12 AAA). |
-| `findLabelInNameMismatches(page)` | WCAG 2.5.3 (A) | Interactive and form controls where `aria-label` or `aria-labelledby` omits or reorders visible label text (ignoring `.sr-only` and `aria-hidden` icon ligatures), breaking speech recognition / voice control. |
-| `findPasteBlockingInputs(page)` | WCAG 3.3.8 (AA) | Password, email, and text inputs calling `preventDefault()` on `paste`, blocking password managers and assistive input tools. |
+| `checkFocusedElementObscuration(page)` / `isFocusedElementObscured(page)` | WCAG 2.4.11 (AA) / 2.4.12 (AAA) | Samples center + 4 inset corners of the focused element to distinguish `fully-obscured` (2.4.11 AA) from `partially-obscured` (2.4.12 AAA), including inside open shadow roots, and reports focus that is `off-screen`. |
+| `findLabelInNameMismatches(page)` | WCAG 2.5.3 (A) | Interactive and form controls where `aria-label` or `aria-labelledby` omits or reorders visible label text (ignoring `.sr-only` text, icon ligatures, and control values), breaking speech recognition / voice control. |
+| `findPasteBlockingInputs(page)` | WCAG 3.3.8 (AA) | Password, email, and text inputs calling `preventDefault()` on `paste`, blocking password managers and assistive input tools. Fields that read the clipboard and insert the text themselves, such as one-time codes, are not reported. |
 | `findUndersizedTargets(page, { minPx })` | WCAG 2.5.8 (AA `24px`) / 2.5.5 (AAA `44px`) | Interactive controls smaller than the target threshold (excluding inline prose links and hidden/inert subtrees, and checking the full WCAG 2.5.8 24px circle-to-target and circle-to-circle spacing exception). |
 | `summarizeAxeCounts(results)` & `extractIncompleteForReview(results)` | All selected standards | Preserves raw `violations`/`incomplete`/`passes`/`inapplicable` counts and harvests `results.incomplete` items into `needsHumanReview` instead of dropping them. |
-| `findTextSpacingClipping(page)` | WCAG 1.4.12 (AA) | Text containers with `overflow: hidden`/`clip` that truncate text when WCAG 1.4.12 line/letter/word/paragraph spacing overrides are applied. |
+| `findTextSpacingClipping(page)` | WCAG 1.4.12 (AA) | Text containers with `overflow: hidden`/`clip` that start to truncate text when WCAG 1.4.12 line/letter/word/paragraph spacing overrides are applied. Works under a strict Content-Security-Policy. |
 | `checkSpaRouteTransition(page, trigger)` | WCAG 2.4.2 (A) / 2.4.3 (A) | Single-page-app route transitions that fail to update `document.title` or leave keyboard focus stranded on `body`. |
 | `measureLayoutShift(page)` | Cognitive / magnifier / motor barrier | Unexpected layout shifts (`CLS > 0.1` without recent user input) that cause mis-clicks or lost reading position. |
 | `findBrokenImages(page)` & `attachConsoleErrorCollector(page)` | WCAG 1.1.1 / widget reliability | Visible `<img>` elements with `naturalWidth === 0` and uncaught runtime/console errors triggered during keyboard or page interaction. |
@@ -237,6 +253,12 @@ Both `findings-automated.json` and `findings-assistive-tech.json` use the same c
       "criterion": "WCAG 1.1.1",
       "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
       "note": "Verify alt text accuracy on 6 hero and product images."
+    },
+    {
+      "id": "home-contrast-hero",
+      "criterion": "WCAG 1.4.3",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "note": "Violation in the last run. The heading now sits over a photo, so contrast cannot be measured."
     }
   ],
   "humanAtHandoffs": [
@@ -331,5 +353,5 @@ Keep these three axes separate — never infer one from another:
   - `cross-role-decision-needed` — Multiple valid design, content, or engineering trade-offs (for example chart alternatives or navigation structure).
   - `user-research-needed` — Uncertain user impact requiring testing with disabled people.
   - `specialist-review-needed` — Complex domain or assistive-technology edge case requiring specialist input.
-- **Placement by evidence status:** `pages[].violations` holds only `confirmed` and `automated-indicator` findings. `cant-tell`, `human-required`, and `test-error` items go in `needsHumanReview` (and `humanAtHandoffs` where assistive technology is needed), so reports never count them as violations.
+- **Placement by evidence status:** `pages[].violations` holds only `confirmed` and `automated-indicator` findings. `cant-tell`, `human-required`, and `test-error` items go in `needsHumanReview` (and `humanAtHandoffs` where assistive technology is needed), so reports never count them as violations. Add the original finding `id` to a review entry when the item was a violation in an earlier run, so a baseline comparison does not list it as fixed.
 - **Root-cause clustering (`rootCauseCluster`, `affectedInstances`):** Group shared-component defects (such as a header or button token repeated across 20 pages) under one probable cluster so reports highlight systemic fixes instead of repeating identical failures.

@@ -1,9 +1,21 @@
 # Changelog
 
+## 2.2 — 2026-12-28
+
+- Fixed `templates/playwright.config.ts` so the saved login and `.env` load from any starting folder. With `-c a11y-audit` from the project root, tests used to run logged out without warning.
+- `scripts/generate-report.mjs`:
+  - The baseline comparison lists a finding as fixed only when its page was audited again and it does not need human review. Others appear under **Not confirmed as fixed**.
+  - **Changed:** unknown severities and missing titles now stop the report with a list of problems. An unknown severity used to become Moderate.
+  - Baselines made before version 2.0 load again, without their undecided items.
+  - Tables are named groups instead of duplicate landmarks (`landmark-unique`).
+- Pinned `@playwright/test` and `dotenv` to exact versions, and updated `@axe-core/playwright` to 4.14.1. A newer `axe-core` can report new findings.
+- Documented that test commands run from `a11y-audit/`, and narrowed the resize-text example to the affected element.
+- Shortened the description to fit the 1,024-character limit.
+
 ## 2.1 — 2026-12-25
 
 - Fixed Option A authentication in `templates/playwright.config.ts`: now detects an existing `.auth/user.json` via `existsSync` independently of `A11Y_USER`/`A11Y_PASS` so zero-secret interactive logins are loaded by all projects.
-- Added `templates/package.json` with exact pinned `@axe-core/playwright`, `@playwright/test`, and `dotenv`.
+- Added `templates/package.json` with an exact pinned `@axe-core/playwright`.
 - Improved `scripts/generate-report.mjs`:
   - Disambiguated multi-state page slugs and baseline fingerprints so multiple states of the same page never overwrite each other.
   - Deduplicated violation heading IDs per page and rejected non-violation `evidenceStatus` values (`human-required`, `cant-tell`, `test-error`) inside `pages[].violations`.

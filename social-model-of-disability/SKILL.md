@@ -4,7 +4,7 @@ description: Apply the social model of disability to write, review, or rewrite c
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Social Model of Disability
@@ -31,8 +31,10 @@ The social model contrasts with the **medical model**, which locates the "proble
 ## Guardrails and When Not to Rewrite
 
 - **Do not invent accommodations or facts.** Never rewrite a barrier into a promise of access that does not exist (for example, do not claim a venue has step-free access when it only has stairs). Name the current barrier accurately, and present proposed fixes separately as actions to confirm before promising them to readers.
+- **Do not swap a negative statement for a positive one.** Change the framing, not the facts. If the source says someone lost a job, do not write that they work in a supported programme. If a claim is a harmful generalisation (*"schizophrenics are dangerous"*), recommend removing it rather than replacing it with a new claim.
+- **Check legal, medical, and safety claims.** Do not turn *"cannot drive"* into *"can drive safely"*. Say what depends on circumstances, and point to the official rules.
 - **Preserve verbatim quotes, legal/clinical text, and self-identification.** Do not silently alter direct quotations, historical primary sources, statutory or diagnostic codes, or an individual's own self-description — including reclaimed identity language (such as *Deaf*, *autistic*, *crip*, or *Mad*). Flag context or ask before editing.
-- **Distinguish ableist metaphors from literal technical terms.** Flag metaphors that equate disability with failure or ignorance (*"crazy idea"*, *"tone-deaf response"*, *"lame excuse"*, *"blind to the facts"*), but do not over-flag standard technical or literal terms (such as *"double-blind trial"* or a vehicle *"blind spot"*).
+- **Distinguish ableist metaphors from literal technical terms.** Flag metaphors that equate disability with failure or ignorance (*"crazy idea"*, *"tone-deaf response"*, *"lame excuse"*, *"blind to the facts"*), but do not over-flag standard technical or literal terms (such as *"double-blind trial"* or a vehicle *"blind spot"*). The avoid list covers words used about people, so leave *"invalid input"*, *"normal distribution"*, *"burden of proof"*, and *"slow connection"* alone.
 - **Do not claim lived-experience review.** Applying this skill improves framing and wording; it does not replace involving disabled people in decisions (*"Nothing About Us Without Us"*).
 
 ## Workflow
@@ -56,8 +58,8 @@ Replace these terms with empowering, specific alternatives unless preserved in a
 - **Victim of** → Person who experienced [event]
 - **Special needs** → Support needs / access needs
 - **Invalid** → Person with a disability
-- **Confined to [bed/home]** → Uses [aid] / works from home with adaptations
-- **Normal / normal person** → Non-disabled / typically abled
+- **Confined to [bed/home] / housebound** → Stays in bed / cannot leave home (and name the barrier, if the source gives it)
+- **Normal / normal person** → Non-disabled person
 - **Able-bodied** → Non-disabled person
 - **Challenged / differently abled** → Disabled person
 - **High-functioning / low-functioning** → Person with [condition] who uses [specific] support
@@ -72,26 +74,23 @@ Replace these terms with empowering, specific alternatives unless preserved in a
 - **Hunchback** → Person with kyphosis
 - **Quadriplegic / paraplegic (as noun)** → Person with tetraplegia / paraplegia
 - **Defective** → Person with a congenital condition
-- **Incapacitated / housebound** → Person who uses [specific] supports
-- **Burden** → Person who requires accommodations / contributor
+- **Incapacitated** → Say what the person cannot do, and what support they need, if the source gives it
+- **Burden** → Remove, or state the actual cost or support needed
 
 ## Rewriting Examples
 
-| Excluding | Empowering |
-|---|---|
-| "He is wheelchair-bound and can't take part in normal activities." | "He uses a wheelchair and takes part fully when barriers are removed." |
-| "She suffers from autism and struggles in social situations." | "She is autistic and thrives in environments designed with sensory needs in mind." |
-| "The handicapped child needs special education." | "The child benefits from inclusive education that meets their access needs." |
-| "Victims of cerebral palsy are often institutionalised." | "People with cerebral palsy live independently when appropriate accommodations are provided." |
-| "He's retarded and can't hold down a job." | "He has an intellectual disability and works in a supported employment programme." |
-| "The blind man can't see the world." | "He is blind and experiences the world through other senses and adaptive tools." |
-| "Mentally ill patients need to be cured." | "People with mental health conditions deserve community support and respect for their goals." |
-| "The disabled are a burden on society." | "Disabled people contribute valuable perspectives, talent, and creativity to society." |
-| "She was born defective." | "She was born with a congenital condition and lives a full life." |
-| "Epileptics can't drive." | "People with epilepsy can drive safely with appropriate medical management." |
-| "Schizophrenics are dangerous." | "People with schizophrenia benefit from inclusion, support, and understanding." |
-| "She's confined to bed by her illness." | "She uses home-based care and adaptive equipment to manage her condition." |
-| "The website is broken for blind users." | "The website is missing alt text and semantic markup; adding them makes it usable with screen readers." |
+Each rewrite keeps what the source says and adds nothing. Put questions and suggested fixes in a separate note.
+
+| Original | Rewrite | Note for the author |
+|---|---|---|
+| "He is wheelchair-bound and can't take part in normal activities." | "He uses a wheelchair. The activities are not accessible to him." | Which activities, and what blocks him? Name the barrier. |
+| "She suffers from autism and struggles in social situations." | "She is autistic and finds social situations difficult." | Keep the difficulty. Ask what makes these situations hard, such as noise or unclear plans. |
+| "Victims of cerebral palsy are often institutionalised." | "People with cerebral palsy are often placed in institutions." | The claim stays, and now names something done to people. Ask for a source and a date. |
+| "He's retarded and can't hold down a job." | "He has a learning disability and has not been able to stay in a job." | Do not say he now has work or support. Ask what the employers did or did not provide. |
+| "The disabled are a burden on society." | Recommend removing it. | If the point is cost, state the amount, what it pays for, and the source. |
+| "Epileptics can't drive." | "Some people with epilepsy are not allowed to drive. The rules depend on the country and on their seizures." | This is a safety and legal claim. Link to the official licensing rules. |
+| "Schizophrenics are dangerous." | Recommend removing it. | This is a harmful generalisation. Do not replace it with a new claim unless the author has a source. |
+| "The website is broken for blind users." | "The website does not work with screen readers." | Once confirmed, name the cause, such as missing alt text or unlabelled buttons. |
 
 More worked examples and behavioural checks are in [EXAMPLES.md](./EXAMPLES.md).
 

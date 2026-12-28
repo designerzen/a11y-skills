@@ -1,4 +1,4 @@
-// Reusable Playwright helpers for locate-access-violations (v1.1), also used by
+// Reusable Playwright helpers for locate-access-violations (v1.2), also used by
 // the regression tests that create-standards-tests generates.
 // Copy into a11y-audit/helpers/a11y-helpers.ts.
 // Pin @axe-core/playwright to an exact version in package.json so new rule sets
@@ -17,6 +17,7 @@ export type StandardPreset =
   | "wcag21aaa"
   | "section508"
   | "en301549"
+  | "en301549-v4"
   | "ada-eaa";
 
 export type EvidenceStatus =
@@ -33,16 +34,19 @@ export type DecisionState =
   | "user-research-needed"
   | "specialist-review-needed";
 
+// axe-core has no `wcag22a` or `wcag22aaa` tag, so new WCAG 2.2 A and AAA criteria need manual checks.
 export const STANDARD_TAGS: Record<StandardPreset, string[]> = {
-  wcag22a: ["wcag2a", "wcag21a", "wcag22a"],
-  wcag22aa: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
-  wcag22aaa: ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
+  wcag22a: ["wcag2a", "wcag21a"],
+  wcag22aa: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  wcag22aaa: ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag22aa"],
   wcag21a: ["wcag2a", "wcag21a"],
   wcag21aa: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
   wcag21aaa: ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa"],
   section508: ["section508", "wcag2a", "wcag2aa"],
-  en301549: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
-  "ada-eaa": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
+  // v3.2.1 maps to WCAG 2.1 AA. v4.1.1 (September 2026) maps to WCAG 2.2 AA.
+  en301549: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+  "en301549-v4": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  "ada-eaa": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
 };
 
 /**
@@ -71,6 +75,11 @@ export async function assertPageReadyForAudit(
   }
 }
 
+/**
+ * Runs axe-core for a standard's tags or for named rules. Throws when nothing was tested,
+ * so an empty page or bad filter is a test error rather than a pass. Call
+ * `assertPageReadyForAudit()` first: a named rule also passes on a blank page.
+ */
 export async function runAxeForRule(
   page: Page,
   options: {
@@ -95,10 +104,11 @@ export async function runAxeForRule(
     builder = builder.withTags(tags);
   }
   const results = await builder.analyze();
+  const counts = summarizeAxeCounts(results);
+  // A named rule that no longer applies is a fixed barrier (for example, the bad
+  // `aria-hidden` was removed), so it must pass. In a full scan it means nothing was tested.
   const evaluated =
-    (results.violations?.length ?? 0) +
-    (results.passes?.length ?? 0) +
-    (results.incomplete?.length ?? 0);
+    counts.violations + counts.passes + counts.incomplete + (options.rules?.length ? counts.inapplicable : 0);
   if (evaluated === 0) {
     throw new Error(
       "axe-core evaluated 0 rules (possible invalid tag/rule filter or empty document). Treating as test-error, not pass.",
@@ -450,8 +460,10 @@ export async function findActiveAnimations(page: Page): Promise<string[]> {
 }
 
 /**
- * Detects non-readonly text, email, and password inputs that block pasting via
- * `paste` event `preventDefault()` (WCAG 3.3.8 Accessible Authentication).
+ * Detects text, email, and password inputs that block pasting via `paste` event
+ * `preventDefault()` (WCAG 3.3.8 Accessible Authentication). Fields that cancel the
+ * event but read the clipboard, such as one-time-code inputs that insert the text
+ * themselves, are not reported. No text is pasted, so nothing is filled in or submitted.
  */
 export async function findPasteBlockingInputs(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -459,19 +471,42 @@ export async function findPasteBlockingInputs(page: Page): Promise<string[]> {
     const selector =
       'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="color"]):not([disabled]):not([readonly]), textarea:not([disabled]):not([readonly])';
 
-    document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(selector).forEach((el, idx) => {
+    document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(selector).forEach((el) => {
       const style = window.getComputedStyle(el);
       if (style.display === "none" || style.visibility === "hidden") return;
 
+      let readsClipboard = false;
+      const read = <T>(value: T): T => {
+        readsClipboard = true;
+        return value;
+      };
       const event = new Event("paste", { bubbles: true, cancelable: true });
-      const allowed = el.dispatchEvent(event);
-      if (!allowed || event.defaultPrevented) {
-        const label = el.id
-          ? `#${el.id}`
-          : el.name
-            ? `${el.tagName.toLowerCase()}[name="${el.name}"]`
-            : `${el.tagName.toLowerCase()}[type="${el.getAttribute("type") || "text"}"]:nth-of-type(${idx + 1})`;
-        blocked.push(label);
+      Object.defineProperty(event, "clipboardData", {
+        value: {
+          getData: () => read(""),
+          get items() {
+            return read([]);
+          },
+          get files() {
+            return read([]);
+          },
+          get types() {
+            return read(["text/plain"]);
+          },
+        },
+      });
+      el.dispatchEvent(event);
+      if (event.defaultPrevented && !readsClipboard) {
+        const tag = el.tagName.toLowerCase();
+        blocked.push(
+          el.id
+            ? `#${CSS.escape(el.id)}`
+            : el.name
+              ? `${tag}[name="${CSS.escape(el.name)}"]`
+              : tag === "input"
+                ? `input[type="${el.getAttribute("type") || "text"}"]`
+                : tag,
+        );
       }
     });
     return blocked;
@@ -482,7 +517,7 @@ export async function findPasteBlockingInputs(page: Page): Promise<string[]> {
  * Detects interactive controls (including labelled form controls) where an explicit
  * `aria-label` or `aria-labelledby` drops or reorders visible label text, breaking
  * speech recognition / voice control commands (WCAG 2.5.3 Label in Name).
- * Excludes visually hidden (`.sr-only`) and `aria-hidden` icon ligature descendants.
+ * Excludes visually hidden (`.sr-only`) text, icon ligatures, and control values.
  */
 export async function findLabelInNameMismatches(
   page: Page,
@@ -501,50 +536,47 @@ export async function findLabelInNameMismatches(
         return true;
       }
       const rect = el.getBoundingClientRect();
-      if (rect.width <= 1 && rect.height <= 1 && (style.overflow === "hidden" || style.clipPath !== "none")) {
-        return true;
-      }
-      return false;
+      return (
+        rect.width <= 1 && rect.height <= 1 && (style.overflow === "hidden" || style.clipPath !== "none")
+      );
     };
 
-    const isIconFontSpan = (el: Element): boolean => {
-      if (el.getAttribute("aria-hidden") === "true") return true;
-      const cls = typeof el.className === "string" ? el.className : "";
-      return /\b(?:material-icons|material-symbols|fa-|icon-)\b/i.test(cls);
-    };
+    // Not visible label text: icon ligatures, and the values of controls inside a label.
+    // Glyph icon fonts need no special case, because norm() drops private-use characters.
+    const NOT_LABEL_TEXT =
+      '[aria-hidden="true"], [class*="material-icons"], [class*="material-symbols"], select, textarea, script, style';
 
     const extractVisibleText = (root: Element): string => {
-      const parts: string[] = [];
+      let text = "";
       const walk = (node: Node) => {
         if (node.nodeType === Node.TEXT_NODE) {
-          const t = node.textContent?.trim();
-          if (t) parts.push(t);
-          return;
-        }
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          const el = node as Element;
-          if (isVisuallyHidden(el) || isIconFontSpan(el)) return;
-          for (const child of Array.from(el.childNodes)) walk(child);
+          text += node.textContent ?? "";
+        } else if (node instanceof Element) {
+          if (isVisuallyHidden(node) || (node !== root && node.matches(NOT_LABEL_TEXT))) return;
+          // Inline elements join their neighbours, as in "<u>S</u>ave". Other boxes separate words.
+          const gap = window.getComputedStyle(node).display === "inline" && node.tagName !== "BR" ? "" : " ";
+          text += gap;
+          node.childNodes.forEach(walk);
+          text += gap;
         }
       };
       walk(root);
-      return parts.join(" ");
+      return text.replace(/\s+/g, " ").trim();
     };
 
     const getVisibleControlLabel = (el: HTMLElement): string => {
-      const tag = el.tagName.toLowerCase();
-      if (tag === "input" || tag === "select" || tag === "textarea") {
-        if (tag === "input" && ["submit", "button", "reset"].includes((el as HTMLInputElement).type)) {
-          return (el as HTMLInputElement).value || "";
-        }
-        const labels = (el as HTMLInputElement).labels;
-        if (labels && labels.length) {
-          return Array.from(labels)
-            .map((lbl) => extractVisibleText(lbl))
-            .join(" ");
-        }
-        return "";
+      if (el instanceof HTMLInputElement && ["submit", "button", "reset"].includes(el.type)) {
+        return el.value;
       }
+      if (
+        el instanceof HTMLInputElement ||
+        el instanceof HTMLSelectElement ||
+        el instanceof HTMLTextAreaElement
+      ) {
+        return Array.from(el.labels ?? [], extractVisibleText).join(" ");
+      }
+      // The text inside a combobox is its current value, not its label.
+      if (el.getAttribute("role") === "combobox") return "";
       return extractVisibleText(el);
     };
 
@@ -570,7 +602,10 @@ export async function findLabelInNameMismatches(
     );
 
     controls.forEach((el) => {
-      if (isVisuallyHidden(el) || el.closest('[aria-hidden="true"], [inert]')) return;
+      // Custom checkboxes and radios are often visually hidden while their label is visible,
+      // so visibility is judged on the label text, not the control.
+      if (el.closest('[aria-hidden="true"], [inert]') || !el.getClientRects().length) return;
+      if (window.getComputedStyle(el).visibility === "hidden") return;
 
       const rawVisible = getVisibleControlLabel(el).trim();
       const visibleText = norm(rawVisible);
@@ -713,11 +748,111 @@ export async function findUndersizedTargets(
   );
 }
 
+type ClippedText = { selector: string; overflowX: number; overflowY: number };
+
 /**
- * Behavioral WCAG 1.4.4 Resize Text check (200% root font scaling) that verifies whether
- * body text actually scaled before reporting clipping. Sites using fixed `px` font sizes
- * will not scale under `html { font-size: 200% }` and return `cant-tell` instead of a
- * silent false pass.
+ * Applies CSS, compares the page before and after, then removes the CSS. Reports text
+ * containers that clip only once the CSS applies, and lists those that clipped already
+ * (such as carousels) separately. Skips screen-reader-only text. Uses a constructed
+ * stylesheet, because a strict Content-Security-Policy blocks injected <style> elements.
+ */
+async function measureTextUnderCss(
+  page: Page,
+  options: { css?: string; rootScalePercent?: number },
+): Promise<{
+  clipped: ClippedText[];
+  alreadyClipped: string[];
+  unscaledText: string[];
+  bodyRatio: number;
+}> {
+  return page.evaluate(({ css = "", rootScalePercent }) => {
+    const root = document.documentElement;
+    const fontPx = (el: Element) => parseFloat(window.getComputedStyle(el).fontSize) || 16;
+    const describe = (el: Element) => {
+      if (el.id) return `#${CSS.escape(el.id)}`;
+      const classes = Array.from(el.classList).slice(0, 2).map((name) => `.${CSS.escape(name)}`);
+      return el.tagName.toLowerCase() + classes.join("");
+    };
+
+    const isHidden = (el: HTMLElement): boolean => {
+      for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+        const style = window.getComputedStyle(node);
+        if (style.display === "none" || style.visibility === "hidden") return true;
+        if (style.clipPath === "inset(50%)" || style.clipPath === "inset(100%)") return true;
+        if (style.position === "absolute" && /^rect\((?:0px|1px)(?:,? (?:0px|1px)){3}\)$/.test(style.clip)) return true;
+        const clips = style.overflowX !== "visible" || style.overflowY !== "visible";
+        if (clips && node !== document.body && node !== root && (node.clientWidth <= 1 || node.clientHeight <= 1)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const overflowOf = (el: HTMLElement) => {
+      const style = window.getComputedStyle(el);
+      const clips = (value: string) => value === "hidden" || value === "clip";
+      return {
+        x: clips(style.overflowX) ? Math.max(0, Math.ceil(el.scrollWidth - el.clientWidth)) : 0,
+        y: clips(style.overflowY) ? Math.max(0, Math.ceil(el.scrollHeight - el.clientHeight)) : 0,
+      };
+    };
+
+    const before = Array.from(document.querySelectorAll<HTMLElement>("body *"))
+      .filter((el) => el.textContent?.trim() && !el.matches("script, style, noscript, template") && !isHidden(el))
+      .map((el) => ({
+        el,
+        overflow: overflowOf(el),
+        fontPx: fontPx(el),
+        ownsText: Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && n.nodeValue?.trim()),
+      }));
+    const bodyPx = fontPx(document.body);
+
+    // Scale from the computed root size: "font-size: 200%" would ignore a 62.5% root.
+    const rootRule = rootScalePercent
+      ? `html { font-size: ${(fontPx(root) * rootScalePercent) / 100}px !important; }`
+      : "";
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`*, *::before, *::after { transition: none !important; } ${rootRule} ${css}`);
+    const previousSheets = [...document.adoptedStyleSheets];
+    document.adoptedStyleSheets = [...previousSheets, sheet];
+
+    try {
+      const clipped: Array<{ selector: string; overflowX: number; overflowY: number }> = [];
+      const alreadyClipped: string[] = [];
+      const unscaledText = new Set<string>();
+      const minRatio = rootScalePercent ? Math.max(1.2, (rootScalePercent / 100) * 0.75) : 0;
+
+      for (const item of before) {
+        if (rootScalePercent && item.ownsText && fontPx(item.el) / item.fontPx < minRatio) {
+          unscaledText.add(describe(item.el));
+        }
+        if (item.overflow.x > 4 || item.overflow.y > 4) {
+          alreadyClipped.push(describe(item.el));
+          continue;
+        }
+        const now = overflowOf(item.el);
+        if (now.x > 4 || now.y > 4) {
+          clipped.push({ selector: describe(item.el), overflowX: now.x, overflowY: now.y });
+        }
+      }
+      return {
+        clipped,
+        alreadyClipped,
+        unscaledText: [...unscaledText],
+        bodyRatio: Number((fontPx(document.body) / bodyPx).toFixed(2)),
+      };
+    } finally {
+      document.adoptedStyleSheets = previousSheets;
+    }
+  }, options);
+}
+
+/**
+ * Behavioral WCAG 1.4.4 Resize Text check: doubles the root font size and reports text
+ * that becomes clipped. Text sized in fixed `px` does not respond, so when any is found
+ * (`unscaledText`) and nothing clipped, the verdict is `cant-tell`: check browser zoom by
+ * hand. `alreadyClipped` lists containers that hid content before the resize. A clean
+ * result is an `automated-indicator`, not proof that 1.4.4 passes.
  */
 export async function checkResizeTextRisk(
   page: Page,
@@ -726,147 +861,58 @@ export async function checkResizeTextRisk(
   verdict: "clipped" | "no-clipping-detected" | "cant-tell";
   evidenceStatus: EvidenceStatus;
   scaledRatio: number;
-  clipped: Array<{ selector: string; overflowX: number; overflowY: number }>;
+  clipped: ClippedText[];
+  alreadyClipped: string[];
+  unscaledText: string[];
 }> {
-  const styleId = "__a11y-resize-text-check";
-  const beforeFontPx = await page.evaluate(
-    () => parseFloat(window.getComputedStyle(document.body).fontSize) || 16,
-  );
-
-  await page.evaluate(
-    ({ id, pct }) => {
-      const style = document.createElement("style");
-      style.id = id;
-      style.textContent = `html { font-size: ${pct}% !important; }`;
-      document.head.appendChild(style);
-    },
-    { id: styleId, pct: scalePercent },
-  );
-
-  try {
-    const result = await page.evaluate(() => {
-      const afterFontPx = parseFloat(window.getComputedStyle(document.body).fontSize) || 16;
-      const clipped: Array<{ selector: string; overflowX: number; overflowY: number }> = [];
-      document.querySelectorAll<HTMLElement>("body *").forEach((el) => {
-        if (!el.textContent?.trim()) return;
-        const style = window.getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") return;
-        const clipsX = style.overflowX === "hidden" || style.overflowX === "clip";
-        const clipsY = style.overflowY === "hidden" || style.overflowY === "clip";
-        if (!clipsX && !clipsY) return;
-        if (el.clientWidth === 0 || el.clientHeight === 0) return;
-
-        const ox = clipsX ? Math.max(0, Math.ceil(el.scrollWidth - el.clientWidth)) : 0;
-        const oy = clipsY ? Math.max(0, Math.ceil(el.scrollHeight - el.clientHeight)) : 0;
-        if (ox > 4 || oy > 4) {
-          const selector = el.id
-            ? `#${el.id}`
-            : `${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).trim().split(/\s+/).slice(0, 2).join(".") : ""}`;
-          clipped.push({ selector, overflowX: ox, overflowY: oy });
-        }
-      });
-      return { afterFontPx, clipped };
-    });
-
-    const scaledRatio = Number((result.afterFontPx / beforeFontPx).toFixed(2));
-    const expectedMinRatio = Math.max(1.2, (scalePercent / 100) * 0.75);
-    if (result.clipped.length > 0) {
-      return {
-        verdict: "clipped",
-        evidenceStatus: "automated-indicator",
-        scaledRatio,
-        clipped: result.clipped,
-      };
-    }
-    if (scaledRatio < expectedMinRatio) {
-      return {
-        verdict: "cant-tell",
-        evidenceStatus: "cant-tell",
-        scaledRatio,
-        clipped: [],
-      };
-    }
-    return {
-      verdict: "no-clipping-detected",
-      evidenceStatus: "confirmed",
-      scaledRatio,
-      clipped: [],
-    };
-  } finally {
-    await page.evaluate((id) => document.getElementById(id)?.remove(), styleId);
-  }
+  const { bodyRatio, ...result } = await measureTextUnderCss(page, { rootScalePercent: scalePercent });
+  const verdict = result.clipped.length
+    ? "clipped"
+    : result.unscaledText.length
+      ? "cant-tell"
+      : "no-clipping-detected";
+  return {
+    verdict,
+    evidenceStatus: verdict === "cant-tell" ? "cant-tell" : "automated-indicator",
+    scaledRatio: bodyRatio,
+    ...result,
+  };
 }
 
 /**
- * Temporarily applies WCAG 1.4.4 Resize Text (200% root font scaling) distinctly from
- * 320px Reflow (1.4.10) and reports visible containers whose text becomes clipped.
- * Prefer `checkResizeTextRisk()` to also detect fixed-px stylesheets (`cant-tell`).
+ * Returns only the text that `checkResizeTextRisk()` found clipped. An empty list can also
+ * mean `cant-tell`, so use `checkResizeTextRisk()` when discovering issues.
  */
-export async function findResizeTextClipping(
-  page: Page,
-  scalePercent = 200,
-): Promise<Array<{ selector: string; overflowX: number; overflowY: number }>> {
-  const res = await checkResizeTextRisk(page, scalePercent);
-  return res.clipped;
+export async function findResizeTextClipping(page: Page, scalePercent = 200): Promise<ClippedText[]> {
+  return (await checkResizeTextRisk(page, scalePercent)).clipped;
 }
 
 /**
  * Temporarily applies WCAG 1.4.12 Text Spacing overrides and reports visible containers
- * whose text becomes clipped by overflow rules, then removes the injected stylesheet.
+ * whose text becomes clipped by them.
  */
-export async function findTextSpacingClipping(
-  page: Page,
-): Promise<Array<{ selector: string; overflowX: number; overflowY: number }>> {
-  const styleId = "__a11y-text-spacing-check";
-  await page.evaluate((id) => {
-    const style = document.createElement("style");
-    style.id = id;
-    style.textContent = `
+export async function findTextSpacingClipping(page: Page): Promise<ClippedText[]> {
+  const { clipped } = await measureTextUnderCss(page, {
+    css: `
       * {
         line-height: 1.5 !important;
         letter-spacing: 0.12em !important;
         word-spacing: 0.16em !important;
       }
       p { margin-bottom: 2em !important; }
-    `;
-    document.head.appendChild(style);
-  }, styleId);
-
-  try {
-    return await page.evaluate(() => {
-      const clipped: Array<{ selector: string; overflowX: number; overflowY: number }> = [];
-      document.querySelectorAll<HTMLElement>("body *").forEach((el) => {
-        if (!el.textContent?.trim()) return;
-        const style = window.getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") return;
-        const clipsX = style.overflowX === "hidden" || style.overflowX === "clip";
-        const clipsY = style.overflowY === "hidden" || style.overflowY === "clip";
-        if (!clipsX && !clipsY) return;
-        if (el.clientWidth === 0 || el.clientHeight === 0) return;
-
-        const ox = clipsX ? Math.max(0, Math.ceil(el.scrollWidth - el.clientWidth)) : 0;
-        const oy = clipsY ? Math.max(0, Math.ceil(el.scrollHeight - el.clientHeight)) : 0;
-        if (ox > 4 || oy > 4) {
-          const selector = el.id
-            ? `#${el.id}`
-            : `${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).trim().split(/\s+/).slice(0, 2).join(".") : ""}`;
-          clipped.push({ selector, overflowX: ox, overflowY: oy });
-        }
-      });
-      return clipped;
-    });
-  } finally {
-    await page.evaluate((id) => document.getElementById(id)?.remove(), styleId);
-  }
+    `,
+  });
+  return clipped;
 }
 
 /**
  * Checks whether the currently focused element (walking open shadow roots) is obscured
  * by a fixed/sticky overlay by sampling its center and four inset corners.
  * Distinguishes `fully-obscured` (WCAG 2.4.11 AA) from `partially-obscured` (WCAG 2.4.12 AAA).
+ * Points outside the viewport are not sampled; `off-screen` means none were inside it.
  */
 export async function checkFocusedElementObscuration(page: Page): Promise<{
-  state: "none" | "partially-obscured" | "fully-obscured";
+  state: "none" | "partially-obscured" | "fully-obscured" | "off-screen";
   coveredPoints: number;
   totalPoints: number;
 }> {
@@ -882,6 +928,29 @@ export async function checkFocusedElementObscuration(page: Page): Promise<{
     if (rect.width === 0 || rect.height === 0) {
       return { state: "fully-obscured", coveredPoints: 5, totalPoints: 5 };
     }
+
+    // elementFromPoint() stops at a shadow host, and contains() stops at a shadow root.
+    const topElementAt = (x: number, y: number): Element | null => {
+      let top = document.elementFromPoint(x, y);
+      while (top?.shadowRoot) {
+        const inner = top.shadowRoot.elementFromPoint(x, y);
+        if (!inner || inner === top) break;
+        top = inner;
+      }
+      return top;
+    };
+    const contains = (ancestor: Element, node: Element): boolean => {
+      for (let current: Node | null = node; current; ) {
+        if (current === ancestor) return true;
+        current =
+          (current as Element).assignedSlot ??
+          current.parentNode ??
+          (current instanceof ShadowRoot ? current.host : null);
+      }
+      return false;
+    };
+    const ownLabels: Element[] = Array.from((el as HTMLInputElement).labels ?? []);
+
     const insetX = Math.min(2, rect.width / 4);
     const insetY = Math.min(2, rect.height / 4);
     const points = [
@@ -890,13 +959,15 @@ export async function checkFocusedElementObscuration(page: Page): Promise<{
       [rect.right - insetX, rect.top + insetY],
       [rect.left + insetX, rect.bottom - insetY],
       [rect.right - insetX, rect.bottom - insetY],
-    ];
+    ].filter(([x, y]) => x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight);
+    if (points.length === 0) return { state: "off-screen", coveredPoints: 0, totalPoints: 0 };
+
     let coveredPoints = 0;
     for (const [x, y] of points) {
-      const topEl = document.elementFromPoint(x, y);
-      if (topEl && topEl !== el && !el.contains(topEl) && !topEl.contains(el)) {
-        coveredPoints++;
-      }
+      const top = topElementAt(x, y);
+      if (!top || contains(el, top) || contains(top, el)) continue;
+      if (ownLabels.some((label) => contains(label, top))) continue;
+      coveredPoints++;
     }
     const state =
       coveredPoints === 0
@@ -910,7 +981,7 @@ export async function checkFocusedElementObscuration(page: Page): Promise<{
 
 /**
  * Convenience boolean wrapper over `checkFocusedElementObscuration()`: returns true if
- * the focused element is partially or fully obscured by a fixed/sticky overlay.
+ * the focused element is partially or fully obscured, or off-screen.
  */
 export async function isFocusedElementObscured(page: Page): Promise<boolean> {
   const res = await checkFocusedElementObscuration(page);
@@ -1030,9 +1101,10 @@ export function attachConsoleErrorCollector(page: Page): () => string[] {
 }
 
 /**
- * Masks password/PII inputs and visible email addresses (plus optional custom selectors),
+ * Masks sensitive inputs and visible email addresses (plus optional custom selectors),
  * draws a temporary high-contrast highlight box around the target element, captures a
- * cropped context screenshot, and cleans up all DOM changes.
+ * cropped context screenshot, and restores the page, even when a step fails.
+ * Does not reach into shadow roots or iframes: check those screenshots by eye.
  */
 export async function captureAnnotatedIssue(
   page: Page,
@@ -1044,53 +1116,54 @@ export async function captureAnnotatedIssue(
 ): Promise<void> {
   mkdirSync(dirname(outputPath), { recursive: true });
   const firstTarget = target.first();
-  await firstTarget.scrollIntoViewIfNeeded();
 
-  const box = await firstTarget.boundingBox();
-  await page.evaluate(
-    ({ rect, badgeText, extraSelectors }) => {
-      const maskedInputs: Array<{ el: HTMLInputElement | HTMLTextAreaElement; prev: string }> = [];
-      document
-        .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-          'input[type="password"], input[type="email"], input[type="tel"], input[autocomplete*="cc-"], input[name*="token" i], input[name*="secret" i]',
-        )
-        .forEach((input) => {
-          if (input.value) {
-            maskedInputs.push({ el: input, prev: input.value });
-            input.value = "[redacted]";
-          }
-        });
+  try {
+    await page.evaluate((extraSelectors) => {
+      const restore: Array<() => void> = [];
+      (window as unknown as Record<string, unknown>).__a11yRestore = restore;
 
-      const maskedTextNodes: Array<{ node: Text; prev: string }> = [];
       const emailRe = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+      const sensitive =
+        'input[type="password"], input[type="email"], input[type="tel"], input[autocomplete*="cc-"], input[name*="token" i], input[name*="secret" i]';
+      document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea").forEach((input) => {
+        const prev = input.value;
+        if (!prev || input.type === "file" || !(input.matches(sensitive) || prev.search(emailRe) >= 0)) return;
+        restore.push(() => {
+          input.value = prev;
+        });
+        input.value = "[redacted]";
+      });
+
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let current = walker.nextNode();
-      while (current) {
-        const textNode = current as Text;
-        const val = textNode.nodeValue || "";
-        if (emailRe.test(val)) {
-          maskedTextNodes.push({ node: textNode, prev: val });
-          textNode.nodeValue = val.replace(emailRe, "[redacted-email]");
-        }
-        emailRe.lastIndex = 0;
-        current = walker.nextNode();
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const textNode = node;
+        const prev = textNode.nodeValue ?? "";
+        const masked = prev.replace(emailRe, "[redacted-email]");
+        if (masked === prev) continue;
+        restore.push(() => {
+          textNode.nodeValue = prev;
+        });
+        textNode.nodeValue = masked;
       }
 
-      const maskedElements: Array<{ el: HTMLElement; prevFilter: string }> = [];
-      for (const sel of extraSelectors) {
-        document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
-          maskedElements.push({ el, prevFilter: el.style.filter });
+      for (const selector of extraSelectors) {
+        document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+          const prev = el.style.filter;
+          restore.push(() => {
+            el.style.filter = prev;
+          });
           el.style.filter = "blur(8px)";
         });
       }
+    }, options.redactSelectors ?? []);
 
-      (window as unknown as Record<string, unknown>).__a11yMasked = {
-        maskedInputs,
-        maskedTextNodes,
-        maskedElements,
-      };
+    // Measure after masking, because replacing text can move the target.
+    await firstTarget.scrollIntoViewIfNeeded();
+    const box = await firstTarget.boundingBox();
 
-      if (rect) {
+    await page.evaluate(
+      ({ rect, badgeText }) => {
+        if (!rect) return;
         const overlay = document.createElement("div");
         overlay.id = "__a11y-issue-highlight";
         overlay.style.cssText = [
@@ -1122,12 +1195,10 @@ export async function captureAnnotatedIssue(
         ].join(";");
         overlay.appendChild(tag);
         document.body.appendChild(overlay);
-      }
-    },
-    { rect: box, badgeText: label, extraSelectors: options.redactSelectors ?? [] },
-  );
+      },
+      { rect: box, badgeText: label },
+    );
 
-  try {
     const vp = page.viewportSize() ?? { width: 1280, height: 800 };
     if (box && box.width > 0 && box.height > 0) {
       const clipX = Math.max(0, Math.floor(box.x - padding));
@@ -1149,19 +1220,9 @@ export async function captureAnnotatedIssue(
   } finally {
     await page.evaluate(() => {
       document.getElementById("__a11y-issue-highlight")?.remove();
-      const state = (window as unknown as Record<string, unknown>).__a11yMasked as
-        | {
-            maskedInputs: Array<{ el: HTMLInputElement | HTMLTextAreaElement; prev: string }>;
-            maskedTextNodes: Array<{ node: Text; prev: string }>;
-            maskedElements: Array<{ el: HTMLElement; prevFilter: string }>;
-          }
-        | undefined;
-      if (state) {
-        for (const item of state.maskedInputs) item.el.value = item.prev;
-        for (const item of state.maskedTextNodes) item.node.nodeValue = item.prev;
-        for (const item of state.maskedElements) item.el.style.filter = item.prevFilter;
-      }
-      delete (window as unknown as Record<string, unknown>).__a11yMasked;
+      const state = window as unknown as Record<string, unknown>;
+      for (const undo of (state.__a11yRestore as Array<() => void> | undefined) ?? []) undo();
+      delete state.__a11yRestore;
     });
   }
 }

@@ -1,11 +1,17 @@
 // Starter Playwright config for create-standards-tests.
 // Copy into a11y-audit/playwright.config.ts and adjust baseURL or auth usage.
+// Needs "type": "module" in package.json, as in templates/package.json.
 import { defineConfig, devices } from "@playwright/test";
+import { config as loadEnv } from "dotenv";
 import { existsSync } from "node:fs";
-import "dotenv/config";
+import { fileURLToPath } from "node:url";
+
+// Resolve from this file, so the suite also works from the project root (`-c a11y-audit`).
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+loadEnv({ path: here(".env"), quiet: true });
 
 const baseURL = process.env.A11Y_BASE_URL || "http://localhost:3000";
-const authFile = ".auth/user.json";
+const authFile = here(".auth/user.json");
 // Option B: headless/CI auth via gitignored .env (`A11Y_USER`, `A11Y_PASS`).
 const useSetup = Boolean(process.env.A11Y_USER && process.env.A11Y_PASS);
 // Option A: zero-secret interactive login (`npx playwright codegen --save-storage=...`).

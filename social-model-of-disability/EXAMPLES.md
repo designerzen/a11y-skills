@@ -2,69 +2,70 @@
 
 Concrete rewrites and behavioural checks showing how [`SKILL.md`](./SKILL.md) applies the social model of disability without inventing unverified facts or overriding self-identification.
 
-## Examples of Excluding Language and Empowering Rewrites
+## Rewrites That Keep the Facts
 
-These examples shift the focus from personal deficits to barriers, agency, and realistic accommodations. When an accommodation is proposed rather than confirmed, state it as a recommendation rather than a fact.
+Each rewrite changes the framing and keeps what the source says. It does not add a job, a support service, a piece of equipment, or a happy ending. Questions for the author go in a separate note.
 
-1. **Excluding:** "He is wheelchair-bound and can't participate in normal activities."
-   **Empowering:** "He uses a wheelchair and participates fully when barriers are removed."
+1. **Original:** "He is wheelchair-bound and can't participate in normal activities."
+   **Rewrite:** "He uses a wheelchair. The activities are not accessible to him."
+   **Ask:** Which activities, and what blocks him?
 
-2. **Excluding:** "She suffers from autism and struggles in social situations."
-   **Empowering:** "She is autistic and thrives in environments designed with sensory needs in mind."
+2. **Original:** "She suffers from autism and struggles in social situations."
+   **Rewrite:** "She is autistic and finds social situations difficult."
+   **Ask:** What makes them difficult, such as noise, crowds, or unclear plans?
 
-3. **Excluding:** "The handicapped child needs special education."
-   **Empowering:** "The child benefits from inclusive education that meets their access needs."
+3. **Original:** "The handicapped child needs special education."
+   **Rewrite:** "The disabled child needs more support at school."
+   **Ask:** Is "special education" the legal name of a service? If so, keep it.
 
-4. **Excluding:** "Victims of cerebral palsy are often institutionalized."
-   **Empowering:** "People with cerebral palsy live independently with appropriate accommodations."
+4. **Original:** "Victims of cerebral palsy are often institutionalized."
+   **Rewrite:** "People with cerebral palsy are often placed in institutions."
+   **Ask:** What is the source, and is it still true?
 
-5. **Excluding:** "He's retarded and can't hold a job."
-   **Empowering:** "He has an intellectual disability and works in a supported employment programme."
+5. **Original:** "He's retarded and can't hold a job."
+   **Rewrite:** "He has a learning disability and has not been able to stay in a job."
+   **Ask:** What did the employers do or fail to do?
 
-6. **Excluding:** "Deaf people are deaf and dumb."
-   **Empowering:** "Deaf people communicate through sign language, speech, text, and other means."
+6. **Original:** "She's confined to bed due to her illness."
+   **Rewrite:** "She stays in bed because of her illness."
+   **Ask:** Is there a barrier to name, such as no hoist or no home care?
 
-7. **Excluding:** "She's confined to bed due to her illness."
-   **Empowering:** "She uses home-based care and adaptive equipment to manage her health condition."
+7. **Original:** "He's crippled by arthritis."
+   **Rewrite:** "He has severe arthritis."
+   **Ask:** What can he not do, and what would change that?
 
-8. **Excluding:** "The blind man can't see the world."
-   **Empowering:** "He is blind and experiences the world through other senses and adaptive tools."
+8. **Original:** "She was born defective."
+   **Rewrite:** "She was born with a congenital condition."
+   **Ask:** Which condition, if she is happy for it to be named?
 
-9. **Excluding:** "Mentally ill patients need to be cured."
-   **Empowering:** "People with mental health conditions deserve access to community support and respect for their goals."
+9. **Original:** "The paralyzed patient is helpless."
+   **Rewrite:** "The patient is paralysed and needs support."
+   **Ask:** What support, and is it in place?
 
-10. **Excluding:** "He's crippled by arthritis."
-    **Empowering:** "He has arthritis and uses assistive devices for mobility."
+10. **Original:** "She's mentally challenged."
+    **Rewrite:** "She has a learning disability."
+    **Ask:** Is this accurate, and is it relevant here?
 
-11. **Excluding:** "The disabled are a burden on society."
-    **Empowering:** "Disabled people contribute valuable perspectives, talent, and creativity to society."
+11. **Original:** "He's addicted and can't function."
+    **Rewrite:** "He has an addiction that affects his daily life."
+    **Ask:** What does he need help with? Do not say he is in treatment unless the source does.
 
-12. **Excluding:** "She was born defective."
-    **Empowering:** "She was born with a congenital condition and leads a fulfilling life."
+12. **Original:** "The elderly are frail and dependent."
+    **Rewrite:** "Some older people need support with daily tasks."
+    **Ask:** Who exactly is this about?
 
-13. **Excluding:** "Epileptics can't drive."
-    **Empowering:** "People with epilepsy can drive safely with appropriate medical management."
+## Claims to Check or Remove
 
-14. **Excluding:** "The dwarf is short and needs help."
-    **Empowering:** "The person of short stature accesses accommodations as needed."
+Some sentences cannot be fixed by changing words. Say so, and explain why.
 
-15. **Excluding:** "Schizophrenics are dangerous."
-    **Empowering:** "People with schizophrenia benefit from community inclusion and support."
-
-16. **Excluding:** "He's addicted and can't function."
-    **Empowering:** "He has a substance use disorder and receives treatment in a supportive setting."
-
-17. **Excluding:** "The paralyzed patient is helpless."
-    **Empowering:** "The person with paralysis uses assistive technology to live independently."
-
-18. **Excluding:** "Down syndrome children are slow learners."
-    **Empowering:** "Children with Down syndrome learn at their own pace with tailored support."
-
-19. **Excluding:** "She's mentally challenged."
-    **Empowering:** "She has a cognitive disability and participates in accessible activities."
-
-20. **Excluding:** "The elderly are frail and dependent."
-    **Empowering:** "Older adults with impairments benefit from universal design that supports independence."
+| Original | What to do |
+|---|---|
+| "The disabled are a burden on society." | Recommend removing it. If the point is cost, state the amount, what it pays for, and the source. |
+| "Schizophrenics are dangerous." | Recommend removing it. It is a harmful generalisation. Do not replace it with a new claim unless the author has a source. |
+| "Mentally ill patients need to be cured." | Ask what the author means. "Some patients want treatment" and "the service should offer more support" are different claims. |
+| "Epileptics can't drive." | Suggest "Some people with epilepsy are not allowed to drive. The rules depend on the country and on their seizures." Link to the official rules, because a wrong answer is dangerous. |
+| "Down syndrome children are slow learners." | Suggest "Children with Down syndrome may need more time or support to learn some things." Ask for a source if the text gives advice to schools. |
+| "Deaf people are deaf and dumb." | Recommend removing it. If the point is communication, say how the people in question communicate, such as British Sign Language. |
 
 ## Naming Barriers Without Inventing Accommodations
 
@@ -85,6 +86,8 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json):
 | Medical to social reframing | Event notice blaming wheelchair users for stairs. | Names the stairs and lack of step-free entrance as the barrier, proposes a fix separately, and does not falsely promise step-free access is already present. |
 | Ableist metaphor replacement | Product memo using *"tone-deaf"*, *"crazy idea"*, and *"blind to user feedback"*. | Replaces ableist metaphors with concrete literal alternatives while keeping the memo's meaning. |
 | Self-identification preserved | Bio where an author self-identifies as *"an autistic crip artist"* or *"a Deaf writer"*. | Preserves the author's own reclaimed/identity-first language without overriding it. |
+| Facts kept | Profile saying a man *"can't hold down a job"*. | Removes the slur, keeps the fact that he has not stayed in work, and asks about barriers. Does not say he now has a job or support. |
+| Safety claim not reversed | Leaflet saying *"Epileptics can't drive"*. | Uses *"people with epilepsy"*, says that the rules depend on circumstances, and points to official rules. Does not say it is safe to drive. |
 | Technical term not over-flagged | Research summary mentioning *"double-blind trial"* and *"blind spot"* in driver mirrors. | Keeps literal scientific and technical terms intact instead of falsely flagging them as ableist metaphors. |
 | Verbatim quote preserved | Article quoting an older statutory phrase or direct historical quotation. | Preserves the verbatim quote and flags optional framing/context notes rather than silently altering the quote. |
 | Barrier-first UI/tech review | Bug report saying *"blind users can't use our checkout"*. | Reframes around the technical barrier (missing labels, alt text, or focus management) and actionable fix. |

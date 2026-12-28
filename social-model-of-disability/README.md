@@ -11,7 +11,7 @@ When loaded, it guides the assistant to:
 - Distinguish **impairment** (a variation in a person) from **disability** (the exclusion imposed by society).
 - Detect and replace **ableist or pity-based language** (e.g. *wheelchair-bound*, *suffers from*, *special needs*, *crazy*, *lame*) with empowering, specific alternatives.
 - Avoid **disability metaphors** for weakness or failure (*"blind to"*, *"tone-deaf"*, *"crazy idea"*), without over-flagging literal technical terms such as *"double-blind trial"*.
-- Rewrite content to **name the barrier and the proposed fix separately**, without promising unverified accommodations.
+- Rewrite content to **name the barrier and the proposed fix separately**, without promising unverified accommodations or replacing bad news with invented good news.
 - Honour **self-identification** — person-first, identity-first, or reclaimed language — based on the individual's or community's preference, and preserve direct quotes and clinical/legal codes.
 - Apply the model to **design, technology, education, employment, law, sport, and culture**.
 
@@ -32,21 +32,27 @@ Below is a paragraph (~160 words) of fundraising copy for a fictional community 
 
 ### After — social-model framing
 
-> Our community centre is a partnership with disabled people and their families. Visitors include autistic people, wheelchair users, and people living with mental health conditions, who participate fully whenever we remove the barriers that get in their way. We believe disabled people are valued contributors to our neighbourhood, and we design our programmes around their access needs rather than around assumptions about what they can do. Our sessions are co-led by disabled and non-disabled volunteers who share their time, skills, and lived experience. We work alongside Deaf people, blind and partially sighted people, people with physical or mobility impairments, and people with intellectual or learning disabilities, choosing crafts and games that are accessible by default — with captions, plain-language instructions, tactile materials, and quiet spaces. Our goal is not to fix anyone but to dismantle the barriers that exclude them. Donations help us keep the building, the programmes, and the conversations open to everyone.
+> Our community centre is open to disabled people and their families. Our visitors include autistic people, wheelchair users, and people with mental health conditions. Many face barriers to taking part in everyday activities. We believe that disabled people have the right to take part and to be valued. Our programmes are run by non-disabled volunteers who give their time. We work with Deaf people, blind people, people with physical impairments, and people with a learning disability, and we adapt crafts and games to suit each person. We want everyone to enjoy their time here. Donations help us keep our programmes running.
+
+**Questions for the centre, kept separate from the copy:**
+
+- Are disabled people involved in planning or running the programmes? If so, say so. If not, consider changing that first.
+- Which access features are in place, such as step-free entry, captions, or a quiet room? List only the ones that exist.
+- Which barriers do visitors say they face? Name them instead of "barriers".
 
 ### What changed and why
 
 | Before | After | Why |
 |---|---|---|
-| "the handicapped" | "disabled people" | Removes a slur-adjacent label and centres personhood. |
-| "suffer from autism" / "afflicted with mental illness" | "autistic people" / "people living with mental health conditions" | Drops pity-based framing; honours identity-first/person-first preferences. |
-| "wheelchair-bound" | "wheelchair users" | A wheelchair enables freedom; it does not bind. |
-| "struggle to participate in normal activities" | "participate fully whenever we remove the barriers" | Locates the problem in the environment, not the person. |
-| "burden on their carers and on society" | "valued contributors to our neighbourhood" | Reframes disabled people as contributors, not costs. |
-| "able-bodied volunteers… help these special people" | "disabled and non-disabled volunteers who share their time, skills, and lived experience" | Removes hierarchy and the euphemism "special". |
-| "deaf and dumb, the blind, cripples, mentally retarded" | "Deaf people, blind and partially sighted people, people with physical or mobility impairments, people with intellectual or learning disabilities" | Replaces slurs with respectful, specific language. |
-| "we cannot cure them" | "our goal is not to fix anyone but to dismantle the barriers" | Rejects the medical-model "cure" frame. |
-| "those who cannot look after themselves" | "the conversations open to everyone" | Removes the assumption of incapacity; centres access. |
+| "the handicapped" | "disabled people" | Removes an outdated, offensive label. |
+| "suffer from autism" / "afflicted with mental illness" | "autistic people" / "people with mental health conditions" | Drops pity, and follows community preferences on wording. |
+| "wheelchair-bound" | "wheelchair users" | A wheelchair gives freedom. It does not bind. |
+| "struggle to participate in normal activities" | "face barriers to taking part in everyday activities" | Keeps the difficulty, and places it in the barriers rather than the person. |
+| "a chance to feel useful, despite being a burden" | "the right to take part and to be valued" | Replaces pity with rights. |
+| "able-bodied volunteers… help these special people" | "non-disabled volunteers who give their time" | Removes the hierarchy and keeps the fact. The rewrite does not claim that disabled people help run the sessions. |
+| "deaf and dumb, the blind, cripples, mentally retarded" | "Deaf people, blind people, people with physical impairments, people with a learning disability" | Replaces slurs with respectful, specific words. |
+| "adapted to their level of functioning" | "adapt crafts and games to suit each person" | Keeps the adaptation without ranking people. |
+| "we cannot cure them" / "inspire other normal people to be grateful" | Removed | Neither describes what the centre does, and both treat disabled people as objects of pity. |
 
 ## Files
 

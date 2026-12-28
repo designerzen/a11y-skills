@@ -33,9 +33,9 @@ Concrete examples showing how [`SKILL.md`](./SKILL.md) behaves from upfront scop
 
 ```ts
 import { test as setup, expect } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-const authFile = ".auth/user.json";
+const authFile = fileURLToPath(new URL("../.auth/user.json", import.meta.url));
 
 setup("authenticate test account", async ({ page }) => {
   const user = process.env.A11Y_USER;
@@ -44,7 +44,6 @@ setup("authenticate test account", async ({ page }) => {
     throw new Error("Set A11Y_USER and A11Y_PASS in environment variables or a gitignored .env file.");
   }
 
-  mkdirSync(".auth", { recursive: true });
   await page.goto("/login");
   await page.getByLabel(/email/i).fill(user);
   await page.getByLabel(/password/i).fill(pass);
@@ -99,10 +98,8 @@ test.describe("Dashboard — WCAG 2.2 Level AA", () => {
   test("WCAG 1.4.4 — Navigation tabs clip text when font size is resized to 200%", async ({ page }) => {
     await page.goto("/dashboard");
 
-    const resize = await checkResizeTextRisk(page, 200);
-    expect(resize.verdict, `Resize verdict: ${resize.verdict} (ratio ${resize.scaledRatio}x)`).toBe(
-      "no-clipping-detected",
-    );
+    const { clipped } = await checkResizeTextRisk(page, 200);
+    expect(clipped.filter((c) => c.selector.includes("tab")), "Tab labels must not clip at 200%").toEqual([]);
   });
 
   test("WCAG 2.3.3 — Live ticker keeps animating when prefers-reduced-motion is active", async ({ page }, testInfo) => {
@@ -191,7 +188,7 @@ test.describe("Dashboard — Keyboard & Accessibility Tree simulation", () => {
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press("Tab");
       const obscuration = await checkFocusedElementObscuration(page);
-      expect(obscuration.state, `Focused element obscured on Tab step ${i + 1}`).not.toBe("fully-obscured");
+      expect(["fully-obscured", "off-screen"], `Focus hidden on Tab step ${i + 1}`).not.toContain(obscuration.state);
     }
   });
 
@@ -239,6 +236,6 @@ These scenarios are mirrored in [`evals/evals.json`](./evals/evals.json). Discov
 | Parent owns the summary | User picks Steps 1, 2, and 4 only. | Ends with its own summary, including every **Needs human review** item and AT handoff, since no report shows them. |
 | Concise accessible report | "Generate the HTML reports." | Runs `scripts/generate-report.mjs`; both indexes share one layout and cross-link; every entry has a standard link, screenshot with descriptive `alt`, fix, and replay command. |
 | Honest assistive-tech index | "Run the screen-reader round and build the second index." | `assistive-tech.html` labels the round as a keyboard and Accessibility Tree simulation and includes human AT handoffs. |
-| Baseline diff | Team re-runs the report after fixing 2 bugs. | Uses `--baseline` to show `+new · -fixed · unchanged`. |
+| Baseline diff | Team re-runs the report after fixing 2 bugs. | Uses `--baseline` to show `+new · -fixed · unchanged`, and never counts a finding as fixed when its page was skipped or it now needs human review. |
 | Out-of-scope locate-only request | "Just list WCAG issues on `https://staging.example.org`, no tests or HTML reports." | Routes to `locate-access-violations` instead of scaffolding a Playwright suite (`should_trigger: false`). |
 | Out-of-scope Easy Read request | "Convert this hospital letter into an Easy Read draft." | Routes to `make-easy-to-read` (`should_trigger: false`). |

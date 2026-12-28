@@ -144,6 +144,13 @@ const ABBREVIATIONS = [
 ];
 const abbreviationAdvice = (s) => (ABBREVIATIONS.find(([re]) => re.test(s)) || [null, "Write the words in full."])[1];
 
+// Headings that end the reader text and start the editor's notes.
+const EDITOR_HEADING = /production (?:notes|pack)|for editors|image briefs|accuracy and omissions|review and production checks/i;
+
+// Tags that start or end a block, so text on either side is never one sentence.
+const HTML_BLOCK =
+	/<\/?(?:address|article|aside|blockquote|button|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|label|legend|li|main|nav|ol|option|p|section|select|summary|table|tbody|td|tfoot|th|thead|tr|ul|br|hr)\b[^>]*>/gi;
+
 const keepNewlines = (s) => s.replace(/[^\n]/g, " ");
 
 // Turns a file into reader-text lines, keeping original line numbers.
@@ -156,15 +163,22 @@ function readerLines(path, raw) {
 		text = text
 			.replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi, keepNewlines)
 			.replace(/<!--([\s\S]*?)-->/g, (m) => (/easy-read-check:\s*(on|off)/i.test(m) ? m : keepNewlines(m)));
+		if (!options.all) {
+			for (const heading of text.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+				if (!EDITOR_HEADING.test(heading[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " "))) continue;
+				text = text.slice(0, heading.index);
+				break;
+			}
+		}
 		text.split("\n").forEach((line, i) => {
 			if (RE.italicHtml.test(line)) italicLines.add(i);
 			RE.italicHtml.lastIndex = 0;
 		});
 		text = text
 			.replace(/<!--\s*easy-read-check:\s*(on|off)\s*-->/gi, "\u0000$1\u0000")
-			.replace(/<\/(?:p|li|h[1-6]|div|td|th|legend|label|dt|dd)>/gi, " \u0001 ")
-			.replace(/<br\s*\/?>/gi, " \u0001 ")
-			.replace(/<[^>]+>/g, " ")
+			// Tags can span lines. Keep their newlines so line numbers stay correct.
+			.replace(HTML_BLOCK, (m) => ` \u0001 ${keepNewlines(m)}`)
+			.replace(/<[^>]+>/g, (m) => ` ${keepNewlines(m)}`)
 			.replace(/&nbsp;/g, " ")
 			.replace(/&amp;/g, "&")
 			.replace(/&lt;/g, "<")
@@ -190,7 +204,7 @@ function readerLines(path, raw) {
 			continue;
 		}
 		if (inFence || skipping) continue;
-		if (!options.all && /^\s*#{1,6}\s.*(production (?:notes|pack)|for editors|image briefs|accuracy and omissions|review and production checks)/i.test(line)) break;
+		if (!options.all && !isHtml && /^\s*#{1,6}\s/.test(line) && EDITOR_HEADING.test(line)) break;
 		if (!isHtml && /^\s*\|?\s*:?-{3,}/.test(line)) continue; // table divider
 		out.push({ number: i + 1, raw: line, italicHtml: italicLines.has(i), isHtml });
 	}
@@ -216,13 +230,53 @@ function cleanText(raw, isHtml) {
 		.replace(/\b\w+(?:\.\w+)+\/\S*/g, "LINK");
 }
 
-function sentences(clean) {
+const IS_PLACEHOLDER = /^\s*\[(?:Picture to add|Add)\b/i;
+const isBlank = (raw) => /^[\s>]*$/.test(raw); // a bare ">" separates quoted paragraphs
+const STARTS_MD_BLOCK = /^\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|\||>)/;
+
+// Joins lines that render as one paragraph, so a sentence wrapped over several lines is
+// counted whole. Returns each sentence with the line it starts on.
+function sentences(lines) {
+	const text = [];
+	const lineAt = []; // [offset, line number]
+	let offset = 0;
+	const push = (s) => {
+		text.push(s);
+		offset += s.length;
+	};
+	let previous = null;
+	for (const line of lines) {
+		const { number, raw, isHtml } = line;
+		const clean = cleanText(raw, isHtml);
+		const isPlaceholder = IS_PLACEHOLDER.test(clean);
+		const continues =
+			previous &&
+			number === previous.number + 1 &&
+			(isHtml ||
+				(!isBlank(raw) &&
+					!isBlank(previous.raw) &&
+					!/^\s*(?:#{1,6}\s|\|)/.test(previous.raw) &&
+					!/(?: {2,}|\\)$/.test(previous.raw) && // hard line break
+					(!STARTS_MD_BLOCK.test(raw) || (/^\s*>/.test(raw) && /^\s*>/.test(previous.raw)))));
+		push(continues && !isPlaceholder && !previous.isPlaceholder ? " " : "\u0001");
+		lineAt.push([offset, number]);
+		push(isPlaceholder ? "" : clean.replace(/\\$/, ""));
+		previous = { number, raw, isPlaceholder };
+	}
+
 	const parts = [];
-	for (const segment of clean.split("\u0001")) {
+	let at = 0;
+	for (const segment of text.join("").split("\u0001")) {
+		let from = at;
 		for (const s of segment.split(/(?<=[.!?])\s+(?=["“(\[]?[\p{Lu}\p{N}£$€])/u)) {
 			const trimmed = s.trim();
-			if (trimmed) parts.push(trimmed);
+			if (trimmed) {
+				const start = at + segment.indexOf(trimmed, from - at);
+				from = start + trimmed.length;
+				parts.push({ text: trimmed.replace(/\s+/g, " "), line: lineAt.findLast(([o]) => o <= start)[1] });
+			}
 		}
+		at += segment.length + 1;
 	}
 	return parts;
 }
@@ -299,15 +353,6 @@ function checkFile(path) {
 		each(RE.imageId, (m, c) => add(number, c, "warn", "production-id", "Image IDs belong in the production notes, not the reader text.", m[0]));
 		each(RE.placeholder, () => placeholders++);
 
-		const isPlaceholderLine = /^\s*\[(?:Picture to add|Add)\b/i.test(clean.trim());
-		if (!isPlaceholderLine) {
-			for (const s of sentences(clean)) {
-				const n = wordCount(s);
-				if (n > options.maxWords)
-					add(number, 1, "warn", "long-sentence", `${n} words. Could this be shorter or split at a meaningful boundary, keeping any condition with its action?`, s.length > 70 ? `${s.slice(0, 67)}…` : s);
-			}
-		}
-
 		for (const entry of WORD_LIST) {
 			const m = clean.match(entry.re);
 			if (!m) continue;
@@ -316,6 +361,12 @@ function checkFile(path) {
 			if (seen) seen.count++;
 			else seenTerms.set(key, { count: 1, line: number, column: m.index + 1, match: m[0], suggestion: entry.suggestion });
 		}
+	}
+
+	for (const { text, line } of sentences(lines)) {
+		const n = wordCount(text);
+		if (n > options.maxWords)
+			add(line, 1, "warn", "long-sentence", `${n} words. Could this be shorter or split at a meaningful boundary, keeping any condition with its action?`, text.length > 70 ? `${text.slice(0, 67)}…` : text);
 	}
 
 	for (const [, t] of seenTerms)

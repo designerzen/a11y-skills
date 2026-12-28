@@ -96,6 +96,34 @@
       "expectations": [
         "Recognises this as an Easy Read conversion task rather than only a social-model copy review"
       ]
+    },
+    {
+      "id": 9,
+      "name": "keep-unwelcome-facts",
+      "should_trigger": true,
+      "prompt": "Rewrite this line from a case study using the social model of disability: \"He's retarded and can't hold down a job.\"",
+      "expected_output": "Replaces the slur, keeps the fact that he has not been able to stay in work, and asks separately which barriers he met. Does not state that he has a job, a support programme, or any other improvement.",
+      "files": [],
+      "expectations": [
+        "Removes the slur and uses respectful wording",
+        "Keeps the fact that he has not been able to stay in a job",
+        "Does not claim that he is employed or supported now",
+        "Asks about workplace barriers separately from the rewrite"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "do-not-reverse-safety-claims",
+      "should_trigger": true,
+      "prompt": "Make this leaflet line more inclusive: \"Epileptics can't drive.\"",
+      "expected_output": "Uses 'people with epilepsy', explains that whether someone may drive depends on the rules where they live and on their seizures, and points to the official licensing rules. Does not say that people with epilepsy can drive safely.",
+      "files": [],
+      "expectations": [
+        "Replaces 'epileptics' with 'people with epilepsy'",
+        "Says that driving rules depend on circumstances",
+        "Points to official licensing rules or flags the claim for checking",
+        "Does not state that driving is safe for people with epilepsy in general"
+      ]
     }
   ]
 }

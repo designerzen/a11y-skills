@@ -64,7 +64,9 @@ Each regression test should:
 1. Navigate to the exact route and trigger any required UI state (such as opening a modal or tab).
 2. Run a focused assertion for **that specific rule or barrier** (for example `new AxeBuilder({ page }).include(selector).withRules(['color-contrast']).analyze()` or a direct keyboard/ARIA assertion) so fixing one bug turns that exact test green without being masked by unrelated failures on the same page.
 3. Fail cleanly today with a concise failure message pointing to the offending element.
+4. Assert only what the finding claims, so unrelated content cannot hold the test red. For example, assert that `checkResizeTextRisk()` returns no `clipped` entry for the affected element, not that the whole page gets a clean verdict.
 
+`runAxeForRule(page, { rules: [...] })` passes when the fix makes the rule inapplicable, for example when a bad `aria-hidden` is removed. It also passes on a blank page, so call `assertPageReadyForAudit()` first.
 
 ### Which findings get tests
 
@@ -87,13 +89,17 @@ A finding with `rootCauseCluster` gets one representative test for the shared co
 `locate-access-violations` leaves four fields out. Add each only once the thing it points to exists:
 
 - `testFile` (page and violation): path of the generated spec, for example `tests/automated/login.spec.ts`.
-- `replayCommand` (violation): `npx playwright test <testFile> -g "<regex-escaped-title>"`. Playwright's `-g` flag evaluates a regular expression, so escape regex metacharacters (`()[]{}*+?^$.|\`) and quotes inside the title so the command always matches.
+- `replayCommand` (violation): `npx playwright test <testFile> -g "<regex-escaped-title>"`, run from `a11y-audit/`. Playwright's `-g` flag evaluates a regular expression, so escape regex metacharacters (`()[]{}*+?^$.|\`) and quotes inside the title so the command always matches.
 - `screenshot` (violation): path under `report/assets/`, relative to the report folder, for example `assets/login-contrast-submit.png`.
 - `screenshotAlt` (violation): what the screenshot shows and where the barrier is.
 
 The report generator renders these when present and omits them cleanly when absent, so a finding without a test still appears in the report.
 
 When a re-check returns updated findings, merge them by `id` and keep these four fields. Never overwrite a findings file that already has them with a fresh full pass.
+
+### Baseline comparison
+
+With `--baseline`, a missing finding is listed as **Fixed** only when its page and state were audited again. It is listed as **Not confirmed as fixed** when the page or state was skipped, or when `needsHumanReview` has an entry with the same `id`. Keep page `slug`, `state`, and finding `id` values the same between runs.
 
 ---
 
@@ -109,4 +115,4 @@ The bundled report generator ([`scripts/generate-report.mjs`](./scripts/generate
 - Interactive links and summary controls sized to at least `44×44` CSS pixels.
 - Zero browser JavaScript required so reports work offline, in print, and in restricted environments.
 - Never colour-only severity indicators: every badge pairs colour with explicit text (`Critical`, `Serious`, `Moderate`, `Minor`) and distinct border styling.
-- Keyboard-scrollable tables (`tabindex="0"` and labelled region), no unannounced `target="_blank"` context changes (WCAG 3.2.5), and distinct `<figcaption>` text so screenshot `alt` descriptions are never read twice.
+- Keyboard-scrollable tables (`tabindex="0"` and a labelled group), no unannounced `target="_blank"` context changes (WCAG 3.2.5), and distinct `<figcaption>` text so screenshot `alt` descriptions are never read twice.

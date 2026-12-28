@@ -7,8 +7,8 @@
     "test:setup": "playwright test --project=setup"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.10.2",
-    "@playwright/test": "^1.50.0",
-    "dotenv": "^16.4.7"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "dotenv": "16.6.1"
   }
 }

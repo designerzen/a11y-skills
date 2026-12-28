@@ -18,7 +18,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Run repository invariant, link, eval, and smoke tests
         run: node --test tests/repo-invariants.test.mjs
@@ -27,3 +27,29 @@ jobs:
         run: |
           npm install --no-save marked@^14.0.0
           node .github/workflows/build-explanation.mjs
+
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tests/browser
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install test dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test helpers, templates, and generated reports in a browser
+        run: npm test
+
+      - name: Type-check the helper and config templates
+        run: npm run typecheck

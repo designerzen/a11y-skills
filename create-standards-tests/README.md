@@ -59,6 +59,7 @@ Never paste a real password into an AI chat or let Playwright MCP type your pass
 2. Run the Playwright setup project locally so the password stays in your OS process and never enters chat or MCP logs:
 
    ```sh
+   cd a11y-audit
    npx playwright test --project=setup
    ```
 
@@ -76,7 +77,7 @@ node create-standards-tests/scripts/generate-report.mjs \
   --out a11y-audit/report
 ```
 
-This writes `index.html` (automated audit), `assistive-tech.html` (keyboard & screen-reader simulation), `report.css`, and linked per-page HTML files under `pages/`. Passing `--baseline` (and/or `--assistive-tech-baseline`) adds a concise **Changes vs. baseline** panel listing new, fixed, and unchanged findings.
+This writes `index.html` (automated audit), `assistive-tech.html` (keyboard & screen-reader simulation), `report.css`, and linked per-page HTML files under `pages/`. Passing `--baseline` (and/or `--assistive-tech-baseline`) adds a concise **Changes vs. baseline** panel listing new, fixed, and unchanged findings, plus any that could not be confirmed as fixed because their page was not audited again or they now need human review.
 
 ## Files
 
@@ -85,7 +86,7 @@ This writes `index.html` (automated audit), `assistive-tech.html` (keyboard & sc
 | [`SKILL.md`](./SKILL.md) | Core skill instructions — upfront checklist, delegation to `locate-access-violations`, suite safety, red-to-green tests, screenshots, and HTML reports. |
 | [`REFERENCE.md`](./REFERENCE.md) | Extended reference — where discovery material lives, test conventions and file layout, which findings get tests, fields this skill adds to findings, and report accessibility targets. |
 | [`EXAMPLES.md`](./EXAMPLES.md) | Worked examples — upfront confirmation prompt, shared auth setup, automated and keyboard/AT Playwright specs, and behavioural checks. |
-| [`templates/package.json`](./templates/package.json) | Starter `package.json` for `a11y-audit/` with exact pinned `@axe-core/playwright`, `@playwright/test`, and `dotenv`. |
+| [`templates/package.json`](./templates/package.json) | Starter `package.json` for `a11y-audit/` with `@axe-core/playwright`, `@playwright/test`, and `dotenv` pinned to exact versions. |
 | [`templates/playwright.config.ts`](./templates/playwright.config.ts) | Starter Playwright config with Option A (saved `.auth/user.json`) and Option B (`.env` setup project) shared auth plus all five default environment projects. |
 | [`../locate-access-violations/templates/a11y-helpers.ts`](../locate-access-violations/templates/a11y-helpers.ts) | Lives in `locate-access-violations` and is copied into the generated suite. Reusable helpers for `axe-core` rule runs, raw count summaries and `incomplete` harvesting, layout stabilization, open shadow-root focus resolution, RTL-safe 320px reflow risk, 200% resize-text clipping, region-scoped focus-visible diff (`2.4.7`), speech-recognition label-in-name (`2.5.3`), target size (24px AA / 44px AAA), paste-blocking inputs (`3.3.8`), WCAG 1.4.12 text-spacing clipping, SPA route focus/title checks, layout shift (CLS), broken images, console errors, reduced-motion animations, obscured focus, and redacted annotated screenshots. |
 | [`templates/report.css`](./templates/report.css) | WCAG 2.2 AAA-targeted stylesheet (≥7:1 light and dark contrast, forced-colours, reduced-motion, 44px targets, zero JS). |

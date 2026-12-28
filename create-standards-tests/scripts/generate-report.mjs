@@ -131,13 +131,6 @@ function normaliseSeverity(value) {
   return SEVERITY_ORDER.includes(key) ? key : "moderate";
 }
 
-function findingFingerprint(page, violation) {
-  const pageKey = slugify(page.slug || page.url || page.title);
-  const stateKey = page.state ? `@${slugify(page.state)}` : "";
-  if (violation.id) return `${pageKey}${stateKey}::${String(violation.id).trim().toLowerCase()}`;
-  return `${pageKey}${stateKey}::${String(violation.title || "").trim().toLowerCase()}`;
-}
-
 function assignUniquePageSlugs(pages, prefix = "") {
   const baseCounts = new Map();
   for (const page of pages) {
@@ -161,13 +154,24 @@ function assignUniquePageSlugs(pages, prefix = "") {
   });
 }
 
+function pageKeyOf(page) {
+  const state = page.state ? slugify(page.state) : "default";
+  return `${slugify(page.slug || page.url || page.title)}@${state}`;
+}
+
 function indexFindings(pages) {
   const map = new Map();
   for (const page of pages || []) {
     const pageLabel = page.title || page.slug || page.url || "Page";
     for (const v of page.violations || []) {
-      map.set(findingFingerprint(page, v), {
-        pageLabel,
+      // Number repeats, so fixing one of two findings with the same id still shows.
+      const base = `${pageKeyOf(page)}::${String(v.id || v.title || "").trim().toLowerCase()}`;
+      let key = base;
+      for (let n = 2; map.has(key); n++) key = `${base}#${n}`;
+      map.set(key, {
+        id: String(v.id || "").trim().toLowerCase(),
+        pageKey: pageKeyOf(page),
+        pageLabel: page.state ? `${pageLabel} (${page.state})` : pageLabel,
         title: v.title || v.id || "Untitled finding",
         severity: normaliseSeverity(v.severity),
       });
@@ -176,13 +180,20 @@ function indexFindings(pages) {
   return map;
 }
 
-function computeBaselineDiff(currentPages, baselinePages) {
+// A finding counts as fixed only when its page and state were audited again and it is not
+// waiting for a human decision. Otherwise its absence proves nothing.
+function computeBaselineDiff(currentPages, baselinePages, needsHumanReview) {
   if (!baselinePages) return null;
+  const auditedPages = new Set(currentPages.map(pageKeyOf));
+  const underReview = new Set(
+    (needsHumanReview || []).map((item) => String(item.id || "").trim().toLowerCase()).filter(Boolean),
+  );
   const currentMap = indexFindings(currentPages);
   const baselineMap = indexFindings(baselinePages);
 
   const added = [];
   const fixed = [];
+  const notRetested = [];
   let unchanged = 0;
 
   for (const [key, item] of currentMap.entries()) {
@@ -190,9 +201,12 @@ function computeBaselineDiff(currentPages, baselinePages) {
     else added.push(item);
   }
   for (const [key, item] of baselineMap.entries()) {
-    if (!currentMap.has(key)) fixed.push(item);
+    if (currentMap.has(key)) continue;
+    if (!auditedPages.has(item.pageKey)) notRetested.push({ ...item, reason: "page or state not audited this time" });
+    else if (underReview.has(item.id)) notRetested.push({ ...item, reason: "now needs human review" });
+    else fixed.push(item);
   }
-  return { added, fixed, unchanged };
+  return { added, fixed, notRetested, unchanged };
 }
 
 function summarizeFindings(pages) {
@@ -239,28 +253,41 @@ function summarizeFindings(pages) {
   return counts;
 }
 
-function loadJson(filePath) {
+function loadJson(filePath, { isBaseline = false } = {}) {
   const raw = readFileSync(resolve(filePath), "utf8");
   const data = JSON.parse(raw);
   if (!data || !Array.isArray(data.pages)) {
     throw new Error(`Invalid findings JSON in ${filePath}: expected a "pages" array.`);
   }
+  if (isBaseline) {
+    // Reports made before version 2.0 mixed undecided items into violations. Leave them out
+    // of the comparison rather than refusing the whole baseline.
+    for (const page of data.pages) {
+      page.violations = (page.violations || []).filter(
+        (v) => !NON_VIOLATION_EVIDENCE.has(String(v.evidenceStatus || "").toLowerCase()),
+      );
+    }
+    return data;
+  }
+
+  const problems = [];
   for (const page of data.pages) {
     for (const v of page.violations || []) {
-      if (v.evidenceStatus !== undefined && v.evidenceStatus !== null && v.evidenceStatus !== "") {
-        const status = String(v.evidenceStatus).toLowerCase();
-        if (NON_VIOLATION_EVIDENCE.has(status)) {
-          throw new Error(
-            `Invalid findings JSON in ${filePath}: violation "${v.title || v.id || "untitled"}" has evidenceStatus "${status}", which belongs in "needsHumanReview" rather than "pages[].violations".`,
-          );
-        }
-        if (!VALID_VIOLATION_EVIDENCE.has(status)) {
-          throw new Error(
-            `Invalid findings JSON in ${filePath}: violation "${v.title || v.id || "untitled"}" has unknown evidenceStatus "${v.evidenceStatus}".`,
-          );
-        }
+      const name = `"${v.title || v.id || "untitled"}" on ${page.title || page.slug || page.url || "a page"}`;
+      if (!String(v.title || "").trim()) problems.push(`${name} has no title.`);
+      if (!SEVERITY_ORDER.includes(String(v.severity || "").toLowerCase())) {
+        problems.push(`${name} has severity "${v.severity ?? ""}". Use ${SEVERITY_ORDER.join(", ")}.`);
+      }
+      const status = String(v.evidenceStatus || "").toLowerCase();
+      if (NON_VIOLATION_EVIDENCE.has(status)) {
+        problems.push(`${name} has evidenceStatus "${status}", which belongs in "needsHumanReview".`);
+      } else if (status && !VALID_VIOLATION_EVIDENCE.has(status)) {
+        problems.push(`${name} has unknown evidenceStatus "${v.evidenceStatus}".`);
       }
     }
+  }
+  if (problems.length) {
+    throw new Error(`Invalid findings JSON in ${filePath}:\n- ${problems.join("\n- ")}`);
   }
   return data;
 }
@@ -432,7 +459,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
   const pageSlugs = assignUniquePageSlugs(pages, pagePrefix);
   const counts = summarizeFindings(pages);
   const clusterList = [...counts.clusters.values()];
-  const diff = computeBaselineDiff(pages, baselineData?.pages);
+  const diff = computeBaselineDiff(pages, baselineData?.pages, data.needsHumanReview);
 
   const indexNav = [];
   if (hasAutomated && hasAssistiveTech) {
@@ -455,7 +482,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
   const diffHtml = diff
     ? `<section class="diff-panel" aria-labelledby="diff-heading">
         <h2 id="diff-heading">Changes vs. baseline (${escapeHtml(baselineData?.meta?.auditDate || "previous run")})</h2>
-        <p><strong>+${diff.added.length} new</strong> · <strong>-${diff.fixed.length} fixed</strong> · <strong>${diff.unchanged} unchanged</strong></p>
+        <p><strong>+${diff.added.length} new</strong> · <strong>-${diff.fixed.length} fixed</strong> · <strong>${diff.unchanged} unchanged</strong>${diff.notRetested.length ? ` · <strong>${diff.notRetested.length} not confirmed</strong>` : ""}</p>
         ${
           diff.added.length
             ? `<h3>New findings</h3><ul>${diff.added
@@ -470,6 +497,16 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
           diff.fixed.length
             ? `<h3>Fixed since baseline</h3><ul>${diff.fixed
                 .map((item) => `<li><strong>${escapeHtml(item.pageLabel)}:</strong> ${escapeHtml(item.title)}</li>`)
+                .join("")}</ul>`
+            : ""
+        }
+        ${
+          diff.notRetested.length
+            ? `<h3>Not confirmed as fixed</h3><ul>${diff.notRetested
+                .map(
+                  (item) =>
+                    `<li><span class="badge badge-${item.severity}">${SEVERITY_LABELS[item.severity]}</span> <strong>${escapeHtml(item.pageLabel)}:</strong> ${escapeHtml(item.title)} — ${escapeHtml(item.reason)}</li>`,
+                )
                 .join("")}</ul>`
             : ""
         }
@@ -527,7 +564,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
   const clustersHtml = clusterList.length
     ? `<section aria-labelledby="clusters-heading">
         <h2 id="clusters-heading">Probable root-cause clusters</h2>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="clusters-heading">
+        <div class="table-wrap" tabindex="0" role="group" aria-labelledby="clusters-heading">
           <table>
             <thead>
               <tr>
@@ -575,7 +612,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
 
   const pagesTableHtml = `<section aria-labelledby="pages-heading">
         <h2 id="pages-heading">Audited pages and states</h2>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="pages-heading">
+        <div class="table-wrap" tabindex="0" role="group" aria-labelledby="pages-heading">
           <table>
             <thead>
               <tr>
@@ -621,7 +658,7 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
         <h2 id="at-notes-heading">○ Human assistive-technology handoff</h2>
         ${
           handoffs.length
-            ? `<div class="table-wrap" tabindex="0" role="region" aria-labelledby="at-notes-heading">
+            ? `<div class="table-wrap" tabindex="0" role="group" aria-labelledby="at-notes-heading">
           <table>
             <thead>
               <tr>
@@ -732,17 +769,26 @@ function buildRound({ data, baselineData, roundType, hasAutomated, hasAssistiveT
 
 // ---------------------------------------------------------------------- main
 
+// Check every input before writing anything, so bad data never leaves half a report.
+let automatedData, automatedBaseline, assistiveTechData, assistiveTechBaseline;
+try {
+  automatedData = opts.automated ? loadJson(opts.automated) : null;
+  automatedBaseline = opts.baseline ? loadJson(opts.baseline, { isBaseline: true }) : null;
+  assistiveTechData = opts.assistiveTech ? loadJson(opts.assistiveTech) : null;
+  assistiveTechBaseline = opts.assistiveTechBaseline
+    ? loadJson(opts.assistiveTechBaseline, { isBaseline: true })
+    : null;
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+
 const outDir = resolve(opts.out);
 mkdirSync(outDir, { recursive: true });
 
 if (existsSync(defaultCssPath)) {
   copyFileSync(defaultCssPath, join(outDir, "report.css"));
 }
-
-const automatedData = opts.automated ? loadJson(opts.automated) : null;
-const automatedBaseline = opts.baseline ? loadJson(opts.baseline) : null;
-const assistiveTechData = opts.assistiveTech ? loadJson(opts.assistiveTech) : null;
-const assistiveTechBaseline = opts.assistiveTechBaseline ? loadJson(opts.assistiveTechBaseline) : null;
 
 if (automatedData) {
   buildRound({

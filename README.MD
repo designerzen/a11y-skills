@@ -87,9 +87,11 @@ If the skill does not appear, check that you copied the whole folder into a loca
 
 **Original:** “Wheelchair users cannot attend because they cannot use the stairs.”
 
-**Revised:** “The venue has stairs and no step-free entrance, so wheelchair users cannot access the event. Move the event to a venue with step-free access.”
+**Revised:** “The venue has stairs and no step-free entrance, so wheelchair users cannot access the event.”
 
-The revision identifies the access barrier and a practical change. Check that any proposed change is possible before promising it to readers.
+**Suggested fix, for the organiser:** Move the event to a venue with step-free access.
+
+The revision names the access barrier. The fix stays separate, because the organiser must confirm it before promising it to readers.
 
 ## Review before sharing
 

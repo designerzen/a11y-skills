@@ -88,6 +88,11 @@ test("every skill folder has valid YAML frontmatter and expected casing", () => 
       fm.split(/\r?\n/).every((line) => line.trim().length > 0),
       `${skill.name}/${skill.skillFile} frontmatter must not contain blank lines`,
     );
+    const description = fm.match(/^description:\s*(.+)$/m)[1].trim();
+    assert.ok(
+      description.length <= 1024,
+      `${skill.name} description is ${description.length} characters; the Agent Skills limit is 1024`,
+    );
     assert.match(fm, /^license:\s*\S+/m, `${skill.name}/${skill.skillFile} frontmatter missing license`);
     assert.match(fm, /^metadata:/m, `${skill.name}/${skill.skillFile} frontmatter missing metadata`);
   }
@@ -423,8 +428,8 @@ test("create-standards-tests report generator builds valid, escaped, AAA-contras
       "figcaption must not duplicate screenshotAlt verbatim",
     );
     assert.ok(
-      indexHtml.includes('class="table-wrap" tabindex="0" role="region"'),
-      "scrollable tables must be keyboard-focusable regions",
+      indexHtml.includes('class="table-wrap" tabindex="0" role="group"'),
+      "scrollable tables must be keyboard-focusable and named, without adding duplicate landmarks",
     );
   } finally {
     rmSync(workDir, { recursive: true, force: true });
@@ -510,14 +515,81 @@ test("create-standards-tests report generator disambiguates multi-state pages, d
   }
 });
 
+test("create-standards-tests baseline diff never claims an unproven fix", () => {
+  const workDir = mkdtempSync(join(tmpdir(), "a11y-skills-diff-"));
+  const generator = join(REPO_ROOT, "create-standards-tests/scripts/generate-report.mjs");
+  const violation = (id, extra = {}) => ({
+    id,
+    title: `WCAG 1.4.3 — Finding ${id}`,
+    severity: "serious",
+    evidenceStatus: "confirmed",
+    description: "d",
+    ...extra,
+  });
+  const write = (name, data) => {
+    const file = join(workDir, name);
+    writeFileSync(file, JSON.stringify(data));
+    return file;
+  };
+  const run = (now, prev, out) =>
+    execFileSync(
+      process.execPath,
+      [generator, "--automated", now, ...(prev ? ["--baseline", prev] : []), "--out", join(workDir, out)],
+      { encoding: "utf8", stdio: "pipe" },
+    );
+  try {
+    const prev = write("prev.json", {
+      pages: [
+        {
+          slug: "home",
+          title: "Home",
+          violations: [
+            violation("kept"),
+            violation("fixed"),
+            violation("undecided"),
+            violation("twin"),
+            violation("twin"),
+            violation("legacy", { evidenceStatus: "human-required" }),
+          ],
+        },
+        { slug: "checkout", title: "Checkout", violations: [violation("skipped", { severity: "critical" })] },
+      ],
+    });
+    const now = write("now.json", {
+      needsHumanReview: [{ id: "undecided", criterion: "WCAG 1.4.3", note: "Text over a photo." }],
+      pages: [{ slug: "home", title: "Home", violations: [violation("kept"), violation("twin")] }],
+    });
+    run(now, prev, "out");
+    const html = readFileSync(join(workDir, "out/index.html"), "utf8");
+    assert.match(html, /\+0 new.*-2 fixed.*2 unchanged.*2 not confirmed/);
+
+    const section = (heading) => html.split(`<h3>${heading}</h3>`)[1].split("</ul>")[0];
+    assert.match(section("Fixed since baseline"), /Finding fixed.*Finding twin/);
+    assert.match(section("Not confirmed as fixed"), /Finding undecided — now needs human review/);
+    assert.match(section("Not confirmed as fixed"), /Finding skipped — page or state not audited/);
+    assert.ok(!html.includes("Finding legacy"), "undecided items in old baselines are not violations");
+
+    const bad = write("bad.json", {
+      pages: [{ slug: "home", title: "Home", violations: [violation("a", { severity: "High" }), violation("b", { title: "" })] }],
+    });
+    assert.throws(() => run(bad, null, "out-bad"), /severity "High"[\s\S]*has no title/);
+    assert.ok(!existsSync(join(workDir, "out-bad")), "invalid findings must not leave a partial report");
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
 test("create-standards-tests starter templates support Option A auth and exact pinned axe-core", () => {
   const pwConfig = readFileSync(join(REPO_ROOT, "create-standards-tests/templates/playwright.config.ts"), "utf8");
   assert.ok(pwConfig.includes("existsSync"), "playwright.config.ts must detect saved Option A .auth/user.json");
   assert.ok(pwConfig.includes("hasSavedAuth"), "playwright.config.ts must wire Option A storageState separately from setup");
 
   const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "create-standards-tests/templates/package.json"), "utf8"));
-  const axeVersion = pkg.devDependencies?.["@axe-core/playwright"];
-  assert.ok(typeof axeVersion === "string" && /^\d+\.\d+\.\d+$/.test(axeVersion), `@axe-core/playwright must be pinned to an exact version, got ${axeVersion}`);
+  const tested = JSON.parse(readFileSync(join(REPO_ROOT, "tests/browser/package.json"), "utf8")).devDependencies;
+  for (const [name, version] of Object.entries(pkg.devDependencies)) {
+    assert.match(version, /^\d+\.\d+\.\d+$/, `${name} must be pinned to an exact version, got ${version}`);
+    assert.equal(version, tested[name], `${name} must match the version that tests/browser checks`);
+  }
 });
 
 test("make-easy-to-read HTML templates meet structure, focus, and AAA contrast invariants", () => {
@@ -622,6 +694,65 @@ test("check-easy-read.mjs catches errors, stops at Production pack, and handles 
     assert.ok(rules.has("weekday-mismatch"), "Expected weekday-mismatch error");
     assert.ok(rules.has("contraction"), "Expected contraction warning");
     assert.ok(rules.has("24-hour-time"), "Expected 24-hour-time warning");
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+test("check-easy-read.mjs counts wrapped sentences whole and keeps HTML line numbers", () => {
+  const workDir = mkdtempSync(join(tmpdir(), "a11y-skills-wrap-"));
+  const check = (name, lines) => {
+    const file = join(workDir, name);
+    writeFileSync(file, lines.join("\n"));
+    const out = execFileSync(
+      process.execPath,
+      [join(REPO_ROOT, "make-easy-to-read/scripts/check-easy-read.mjs"), "--json", file],
+      { encoding: "utf8" },
+    );
+    return JSON.parse(out).map((f) => `${f.rule}:${f.line}`);
+  };
+  try {
+    assert.deepEqual(
+      check("wrapped.md", [
+        "> Draft.",
+        "",
+        "Hello. You must bring your letter",
+        "and your bus pass when you",
+        "come to the clinic for your visit.",
+      ]),
+      ["long-sentence:3"],
+    );
+    // Separate blocks stay separate, even with no full stops.
+    assert.deepEqual(
+      check("blocks.md", [
+        "> Draft for people to check",
+        ">",
+        "> This is not finished yet so please tell us what is wrong",
+        "",
+        "- Bring your letter and your bus pass",
+        "- Bring your glasses and a warm coat",
+        "- Bring a friend or a family member",
+        "",
+        "Mill Lane Clinic near the big park  ",
+        "Mill Lane in the middle of town  ",
+        "Leeds and the area all around it",
+      ]),
+      [],
+    );
+    assert.deepEqual(
+      check("page.html", [
+        "<!doctype html><html><body><p>Draft</p>",
+        "<p",
+        '  class="a"',
+        '  id="b">Hello.</p>',
+        "<p>It is on 14/05/2026.</p>",
+        "<h2>Production",
+        "  notes</h2>",
+        "<p>IMG-01 at 14:30</p>",
+        "</body></html>",
+      ]),
+      ["numeric-date:5"],
+    );
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

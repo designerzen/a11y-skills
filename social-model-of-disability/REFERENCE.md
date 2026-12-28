@@ -60,9 +60,9 @@ The following terms are often exclusionary as they imply deficiency, suffering, 
 - **Victim of**: Positions the person as passive. Alternative: Person who experienced [event] (e.g., "person who had a stroke").
 - **Special needs**: Euphemistic and segregating. Alternative: Support needs or access needs.
 - **Afflicted with**: Suggests a curse. Alternative: Lives with [condition].
-- **Invalid**: Implies invalidity as a person. Alternative: Person with a disability.
-- **Confined to**: Suggests restriction. Alternative: Uses [aid] (e.g., "uses a ventilator") or works from home with adaptations.
-- **Normal**: Implies disabled people are abnormal. Alternative: Non-disabled or typically abled.
+- **Invalid** (as a noun for a person): Implies invalidity as a person. Alternative: Disabled person. Leave "invalid input" alone.
+- **Confined to**: Suggests restriction. Alternative: Say what happens, such as "stays in bed" or "cannot leave home", and name the barrier if the source gives it.
+- **Normal**: Implies disabled people are abnormal. Alternative: Non-disabled. Leave technical uses such as "normal distribution" alone.
 - **Able-bodied**: Excludes disabled people and assumes all impairments are physical. Alternative: Non-disabled person.
 - **Challenged**: Euphemism that can trivialize access barriers. Alternative: Disabled person or person with a disability.
 - **Differently abled**: Euphemism often seen as patronizing. Alternative: Disabled person.

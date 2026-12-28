@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2 — 2026-12-28
+
+- Fixed `templates/a11y-helpers.ts`. Every fix is covered by a new browser test in `tests/browser`:
+  - `runAxeForRule()` passes when a fix makes a named rule inapplicable. It used to throw, so those tests could never go green.
+  - `checkResizeTextRisk()` and `findTextSpacingClipping()` ignore screen-reader-only text, compare the page before and after, and work under a strict Content-Security-Policy. The resize check scales to a true 200% on a `62.5%` root, reports `unscaledText` and `alreadyClipped`, and no longer grades a clean result as `confirmed`.
+  - `checkFocusedElementObscuration()` handles open shadow roots, reports `off-screen` focus, and ignores the control's own label.
+  - `findLabelInNameMismatches()` no longer skips buttons whose class mentions icons or visually hidden checkboxes, and no longer flags underlined access keys, selects nested in labels, or combobox values.
+  - `findPasteBlockingInputs()` no longer reports fields that insert the pasted text themselves.
+  - `captureAnnotatedIssue()` masks emails in every input, measures the target after masking, and restores the page even when a step fails.
+- **Changed:** the `en301549` preset now covers v3.2.1 (WCAG 2.1 AA). Use the new `en301549-v4` preset for v4.1.1 (WCAG 2.2 AA).
+- Removed the `wcag22a` tag added in 1.1, because `axe-core` has no such tag.
+- Added an optional `id` to `needsHumanReview` entries, so baseline reports do not count undecided findings as fixed.
+- Added Understanding links for 2.2.2, 2.4.12, 2.5.7, 3.2.6, and 3.3.7.
+- Shortened the description to fit the 1,024-character limit.
+
 ## 1.1 — 2026-12-25
 
 - Clarified the hybrid **Playwright MCP + local Playwright runner** workflow in `SKILL.md` and `REFERENCE.md` so `@axe-core/playwright` (CSP-safe) and 5-environment media emulation (`dark-mode`, `forced-colors`, `reduced-motion`) run cleanly via `a11y-helpers.ts`.

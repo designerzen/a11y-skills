@@ -1,5 +1,12 @@
 # Changelog — make-easy-to-read
 
+## 1.5
+
+### Fixed
+
+- `scripts/check-easy-read.mjs`: counts a sentence that wraps over several lines as one sentence, so long wrapped sentences are no longer missed.
+- `scripts/check-easy-read.mjs`: in HTML files, reports correct line numbers after tags that span lines, and stops at **Production notes** and similar headings, as it does in Markdown.
+
 ## 1.4
 
 ### Fixed

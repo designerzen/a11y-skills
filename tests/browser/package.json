@@ -1,0 +1,16 @@
+{
+  "name": "a11y-skills-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "dotenv": "16.6.1",
+    "typescript": "7.1.2"
+  }
+}

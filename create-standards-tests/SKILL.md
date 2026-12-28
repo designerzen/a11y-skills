@@ -1,10 +1,10 @@
 ---
 name: create-standards-tests
-description: Turn web accessibility findings into replayable @playwright/test regression suites and concise HTML reports, against selectable standards (default WCAG 2.2 Level AA; also WCAG 2.2 A/AAA, WCAG 2.1 A/AA/AAA, Section 508, EN 301 549, ADA/EAA mappings, best practices). Runs the locate-access-violations skill to find and grade violations (automated scan across desktop, 320px reflow, dark mode, forced colours, and reduced motion, plus a keyboard-only and Accessibility Tree pass), then generates one red-to-green test per violation titled after it and accessible HTML reports with standard links, annotated screenshots, and fixes. Requires locate-access-violations installed alongside. Use when asked for Playwright accessibility tests, accessibility audit reports, or replayable WCAG, Section 508, or EN 301 549 regression suites, including tests for keyboard and screen-reader barriers. Do not use when the user only wants a triaged list of issues without tests or reports (use locate-access-violations), or for Easy Read or inclusive copy reviews (use make-easy-to-read or social-model-of-disability).
+description: Turn web accessibility findings into replayable @playwright/test regression suites and concise HTML reports, against selectable standards (default WCAG 2.2 Level AA; also other WCAG levels, Section 508, EN 301 549, ADA/EAA mappings, best practices). Runs the locate-access-violations skill to find and grade violations, then writes one red-to-green test per violation and accessible HTML reports with standard links, annotated screenshots, and fixes, including a keyboard-only and Accessibility Tree round. Requires locate-access-violations installed alongside. Use when asked for Playwright accessibility tests, accessibility audit reports, or replayable WCAG, Section 508, or EN 301 549 regression suites, including tests for keyboard and screen-reader barriers. Do not use for a triaged list of issues without tests or reports (use locate-access-violations), or for Easy Read or inclusive copy reviews (use make-easy-to-read or social-model-of-disability).
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Create Standards Tests
@@ -32,7 +32,7 @@ This skill has two halves. Finding and grading violations is done by the [`locat
 Present one concise checklist and wait for the user's choices:
 
 1. **Target and journey:** Starting URL, same-origin scope, page cap (default **20 pages**), and specific user flows.
-2. **Standard (default: WCAG 2.2 Level AA):** One or more of WCAG 2.2 (A, **AA**, AAA), WCAG 2.1 (A, AA, AAA), Section 508, EN 301 549, ADA Title II / III and EAA mappings, and Best practice.
+2. **Standard (default: WCAG 2.2 Level AA):** One or more of WCAG 2.2 (A, **AA**, AAA), WCAG 2.1 (A, AA, AAA), Section 508, EN 301 549 (v3.2.1 or v4.1.1), ADA Title II / III and EAA mappings, and Best practice.
 3. **Authentication and safety:** Whether credentials are needed, staging or production, and read-only mode. If login is required, tell the user **not** to paste passwords in chat and offer:
    - **Option A (safest, zero-secret interactive login):** `npx playwright codegen --save-storage=a11y-audit/.auth/user.json <login-url>`, sign in manually, close the browser.
    - **Option B (headless CI / repeatable setup):** A dedicated least-privilege staging account in a gitignored `a11y-audit/.env` (`A11Y_USER`, `A11Y_PASS`), used by `tests/auth.setup.ts` run locally.
@@ -55,13 +55,13 @@ Follow [`locate-access-violations` safety and credential hygiene](../locate-acce
 
 ## Step 1: Automated discovery
 
-With Option B login, first scaffold `a11y-audit/` and `tests/auth.setup.ts` (Step 2.1) and run `npx playwright test --project=setup` so `.auth/user.json` exists. Then run `locate-access-violations` **Pass A** in called-by-parent mode. Pass it the confirmed target, standard, scope label, page cap, auth method (`storageState` path), read-only setting, and output path `a11y-audit/findings-automated.json`. It returns graded, clustered findings without `testFile`, `replayCommand`, `screenshot`, or `screenshotAlt`.
+With Option B login, first scaffold `a11y-audit/` and `tests/auth.setup.ts` (Step 2.1) and run `npx playwright test --project=setup` from `a11y-audit/` so `.auth/user.json` exists. Then run `locate-access-violations` **Pass A** in called-by-parent mode. Pass it the confirmed target, standard, scope label, page cap, auth method (`storageState` path), read-only setting, and output path `a11y-audit/findings-automated.json`. It returns graded, clustered findings without `testFile`, `replayCommand`, `screenshot`, or `screenshotAlt`.
 
 Before moving on, check that every finding has a unique title, a criterion URL, a stable selector, and its environments. Send any gap back through a `locate-access-violations` **re-check** (finding `id`s only) rather than guessing.
 
 ## Step 2: Generate replayable Playwright regression tests
 
-Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's application repository stays clean. Start from [`templates/package.json`](./templates/package.json) (which pins `@axe-core/playwright` to an exact version) and [`templates/playwright.config.ts`](./templates/playwright.config.ts), and copy [`a11y-helpers.ts`](../locate-access-violations/templates/a11y-helpers.ts) from `locate-access-violations` to `a11y-audit/helpers/a11y-helpers.ts`.
+Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's application repository stays clean. Start from [`templates/package.json`](./templates/package.json) (which pins every dependency to an exact version) and [`templates/playwright.config.ts`](./templates/playwright.config.ts), and copy [`a11y-helpers.ts`](../locate-access-violations/templates/a11y-helpers.ts) from `locate-access-violations` to `a11y-audit/helpers/a11y-helpers.ts`.
 
 1. **Shared authentication (`storageState`):** When login is required, add a `setup` project (`tests/auth.setup.ts`) that reads credentials from `process.env`, signs in once, and writes `.auth/user.json`. All audit projects reuse this `storageState`. With Option A, reuse the session file the user already saved.
 2. **One regression test per finding:**
@@ -76,7 +76,7 @@ Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's app
    - **Evidence status:** `pages[].violations` holds only `confirmed` and `automated-indicator` findings; write a failing test for each, and for `automated-indicator` add a comment that a human must confirm it. Items in `needsHumanReview` (`human-required`, `cant-tell`, `test-error`) get no test and appear in the report's **Needs human review** list.
    - **Third-party widgets:** For embedded widgets you do not own, pin their current violating rule IDs with `getViolatingRuleIds()` and assert against that list, so known gaps are tracked and new regressions still fail.
 3. **Update the findings:** Add `testFile` (page and violation) and `replayCommand` (`npx playwright test <file> -g "<regex-escaped-title>"`) to each finding that now has a test. Because Playwright's `-g` takes a regular expression, escape regex metacharacters (`()[]{}*+?^$.|\`) and inner double quotes in `<title>` (or use a concise unique literal prefix without metacharacters) so copy-pasting the command always matches the test.
-4. **Verify replayability:** Run `npx playwright test` (or report clearly if installation or network access is blocked) and confirm each test fails for the logged reason. If a test passes today, the finding or the test is wrong: run a `locate-access-violations` re-check on that finding's `id`, merge the result by `id` (keeping `testFile` and `replayCommand`), and fix or drop the test instead of forcing it to fail. Never re-run a full pass over a findings file that already has tests; it would discard the fields you added.
+4. **Verify replayability:** Run `npx playwright test` from `a11y-audit/`, where every `testFile` and `replayCommand` path starts (or report clearly if installation or network access is blocked) and confirm each test fails for the logged reason. If a test passes today, the finding or the test is wrong: run a `locate-access-violations` re-check on that finding's `id`, merge the result by `id` (keeping `testFile` and `replayCommand`), and fix or drop the test instead of forcing it to fail. Never re-run a full pass over a findings file that already has tests; it would discard the fields you added.
 
 ## Step 3: Capture annotated screenshots and build the automated HTML report
 
@@ -84,7 +84,7 @@ Scaffold a self-contained audit folder (default `a11y-audit/`) so the user's app
    - Mask sensitive inputs and personal data before capture.
    - Scroll the element into view, apply a temporary high-contrast outline and badge, save a cropped element-plus-context PNG under `a11y-audit/report/assets/`, and remove the overlay immediately.
    - Write descriptive `alt` text saying what the screenshot shows and where the barrier is (never just `"screenshot"`). Record both as `screenshot` and `screenshotAlt` on the finding.
-2. **Generate HTML reports (with optional baseline diff):** Run the bundled generator (Node 18+, zero dependencies). When re-running after fixes, pass `--baseline <previous-findings.json>` to show `+new · -fixed · unchanged` at the top of the report:
+2. **Generate HTML reports (with optional baseline diff):** Run the bundled generator (Node 18+, zero dependencies). When re-running after fixes, pass `--baseline <previous-findings.json>` to show `+new · -fixed · unchanged · not confirmed` at the top of the report. A finding counts as fixed only when its page and state were audited again; list any finding that is now undecided in `needsHumanReview` with its original `id`. The generator stops with a list of problems if a finding has no title, an unknown severity, or an evidence status that belongs in `needsHumanReview`; correct the findings, never the generator:
    ```sh
    node scripts/generate-report.mjs \
      --automated a11y-audit/findings-automated.json \
