@@ -1,10 +1,10 @@
 ---
 name: make-easy-to-read
-description: Create, convert, or audit Easy Read (easy-to-read) information for people with a learning disability or intellectual disability, using short sentences, supporting pictures, preserved meaning, and human review. Use when someone asks for an Easy Read version or translation, asks to make something easy to read or simplify it for people with learning disabilities, wants accessible information in the style of Mencap or Inclusion Europe, or wants an Easy Read draft reviewed or fixed. Covers appointment and hospital letters, health advice, council, benefit, and housing letters, bills, consent forms, forms, policies, privacy notices, instructions, event guides, and web pages, including HTML or print output. For general plain-language editing, dyslexia-friendly formatting alone, or children's reading levels, use plain-language guidance instead.
+description: Create, convert, or audit Easy Read (easy-to-read) information for people with a learning disability or intellectual disability, using short sentences, supporting pictures, preserved meaning, and human review. Use when someone asks for an Easy Read version or translation, asks to make something easy to read or simplify it for people with learning disabilities, wants accessible information in the style of Mencap or Inclusion Europe, or wants an Easy Read draft reviewed or fixed. Covers appointment and hospital letters, health advice, council, benefit, and housing letters, bills, consent forms, forms, policies, privacy notices, instructions, event guides, and web pages, including HTML or print output. To choose or check pictures alone, use choose-easy-read-pictures instead. For general plain-language editing, dyslexia-friendly formatting alone, or children's reading levels, use plain-language guidance instead.
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.5"
+  version: "1.6"
 ---
 
 # Make Easy to Read
@@ -68,11 +68,29 @@ Remove repetition and background material only after checking that it does not a
 
 ### 4. Choose images that support understanding
 
-Pair blocks with concrete, relevant images where they help explain the meaning. Prefer pictures on the left and text on the right in wider layouts; stack them in a consistent order on narrow screens. Avoid filler images merely to fill a quota.
+Pair blocks with concrete, relevant images where they help explain the meaning. Leave a block without a picture when no picture is clear. Prefer pictures on the left and text on the right in wider layouts; stack them in a consistent order on narrow screens. Avoid filler images merely to fill a quota.
 
 Use respectful photography or clear illustrations suited to the reader's age and preferences. Reuse the same asset for the same meaning, and use different assets for different meanings, even within one section. A simple chart or table is acceptable when it explains the information better and is clearly labelled and explained.
 
-In the production pack, record an image ID, search keywords, visual brief, and intended alternative text. Use licensed assets appropriately. If images are absent, say that placeholders are not completed image support. Generate images only when requested and tools are available; see [imagery guidance](./REFERENCE.md#6-imagery-and-symbol-specification).
+**Use the picture skill for abstract terms, choices, consequences, and generated images.** Terms such as consent, eligibility, appeal, rights, or policy have no obvious picture. If the [`choose-easy-read-pictures`](../choose-easy-read-pictures/SKILL.md) skill is installed, read it and run it in called-by-another-skill mode when the words are final:
+
+- **Send** the task (`choose`, or `check` when you audit a draft that already has pictures), each block's words in reading order, the source statements, the fixed explanations, any pictures already in use, and whether the user asked for generated images.
+- **Use** what it returns: a brief or a “No picture” reason for each block, placeholders, wording gaps, and checks needed. Put the briefs and checks in the production pack.
+- **Fix** the wording gaps yourself, using only the source. If the source does not give a fact or a meaning, add a visible `[Add ...]` placeholder instead of writing your own. If you change any words, send back only those blocks. Once is usually enough.
+
+You do not need it for a short notice with only everyday pictures, such as a clock or a door, or when the user asks for text only.
+
+**If the picture skill is not installed, do not stop.** Use the short method below, and say once in the editor note that `choose-easy-read-pictures` gives fuller picture guidance.
+
+1. Write what the term means here in one plain sentence: who does what, and what changes for this reader. If you cannot, fix the words first.
+2. Picture what happens, not the word. Show the real thing, the action, or the change, using two separate blocks for a before and after.
+3. Let the words carry **may**, **must**, **if**, **unless**, and **not**. Pictures cannot show them. For a penalty that might not happen, show what the reader can do to avoid it. For a health or safety risk, show the event calmly and keep **might** in the words.
+4. Reject a picture that could mislead, pushes the reader towards an answer, promises a result, or would fit a block with a different meaning.
+5. If nothing passes, use no picture and record the reason in the production notes.
+
+Lay out a block that has no picture as text only, so that its words do not seem to belong to the picture above. In HTML, use the `er-row--text` row in the templates. In Markdown, put `<!-- Text-only block -->` on its own line before the block.
+
+In the production pack, record an image ID, search keywords, visual brief, and intended alternative text. For abstract terms, choices, and consequences, also record the plain meaning and why you chose the picture. In the reader draft, a placeholder describes what the picture shows. For an abstract term, it never just repeats the term. Use licensed assets appropriately. If images are absent, say that placeholders are not completed image support. Generate images only when requested and tools are available.
 
 For digital output, write alt text according to the image's purpose. In Easy Read the picture usually repeats the words beside it, so `alt=""` is often correct; write descriptive alt only when the picture adds information the words do not give. Never put words a reader needs inside a picture, and never place text over a picture. Do not infer invisible details such as morning or afternoon from an analogue clock.
 
@@ -96,6 +114,7 @@ Before finishing, confirm:
 - **Must**, **may**, and **can** keep their source strength, and every alternative in an “or” or “unless” condition survives.
 - Weekdays and calculated times were computed, and derived values are labelled for confirmation.
 - Each term has one word and one explanation throughout, and labels match what readers will see.
+- Each picture matches the words beside it, and none suggests a certainty, promise, or answer that the source does not give.
 - The reader text contains no image IDs, prompts, or editor notes, and draft status is visible.
 
 Keep reader-facing text separate from editorial material. Include a proportionate accuracy and omissions note and concrete review questions where useful. Ask readers what they would do, when, and why; avoid leading questions that suggest the answer. Use the [co-production protocol](./REFERENCE.md#8-co-production-and-user-testing-protocol) for publication work. Retain draft status until factual and reader checks have actually passed.

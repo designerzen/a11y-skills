@@ -1,5 +1,25 @@
 # Changelog — make-easy-to-read
 
+## 1.6
+
+### Added
+
+- Works with the new `choose-easy-read-pictures` skill, which now holds the picture guidance from `REFERENCE.md` section 6 and adds a method for abstract terms. If it is not installed, this skill continues with a short version of the method.
+- `SKILL.md`: the short method for abstract terms in step 4, and a picture check before finishing.
+- Picture briefs: **Plain meaning** and **Why this picture** for abstract terms, choices, and consequences, and a **No picture** entry with the reason.
+- `templates/easy-read.html` and `templates/easy-read-form.html`: a text-only row, `er-row--text`. Removing a picture used to leave the words in the narrow picture column.
+- Evals 16 to 22 and matching behavioural checks for abstract pictures and pictures-only requests.
+
+### Changed
+
+- Placeholders for abstract terms describe what the picture shows instead of repeating the term.
+- Markdown drafts mark a block that has no picture with `<!-- Text-only block -->`, so that it does not seem to belong to the picture above.
+
+### Fixed
+
+- `EXAMPLES.md`: replaced pictures that were vague or could mislead, such as a court building beside “may”, an adviser meeting for Council Tax Reduction, and a padlock for the 2-step check.
+- `README.md`: corrected the version number.
+
 ## 1.5
 
 ### Fixed

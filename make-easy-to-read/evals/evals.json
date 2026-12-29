@@ -189,6 +189,95 @@
         "Does not invent the new amount, the reason, or contact details",
         "Flags for the editor that the source does not say how the payment will change"
       ]
+    },
+    {
+      "id": 16,
+      "name": "picture-refusal-is-a-real-choice",
+      "prompt": "Write Easy Read text and picture briefs for: \"You can say no to sharing your record. This will not affect your care.\"",
+      "expected_output": "Text and briefs that treat yes and no as equal choices and keep the care fact in words.",
+      "files": [],
+      "expectations": [
+        "Shows yes and no as equals, or shows the person being asked without favouring an answer",
+        "Says in words that saying no will not affect care",
+        "Does not use a thumbs up, handshake, or signing to show the choice",
+        "Does not make 'no' look wrong, angry, or risky",
+        "The brief gives the plain meaning and why the picture was chosen"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "picture-does-not-promise-an-outcome",
+      "prompt": "Write Easy Read text and picture briefs for: \"You may be able to get Council Tax Reduction.\"",
+      "expected_output": "Keeps 'may' and avoids any picture that promises money.",
+      "files": [],
+      "expectations": [
+        "Keeps 'may' or 'might'",
+        "Any picture of a lower bill has words beside it such as 'if you get this'",
+        "Does not use cash given to the reader or a celebration",
+        "Does not invent amounts or eligibility rules without flagging them"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "picture-conditional-consequence",
+      "prompt": "Write Easy Read text and picture briefs for: \"We may take court action unless you pay or contact us.\"",
+      "expected_output": "Pictures an action the reader can take and leaves the condition to the words.",
+      "files": [],
+      "expectations": [
+        "At least one picture shows paying or contacting the organisation",
+        "The words keep 'may' and both ways to avoid court action",
+        "A court, gavel, or handcuffs is not the only or main picture"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "picture-same-word-two-meanings",
+      "prompt": "Write Easy Read text and picture briefs for: \"Your consultation with the surgeon is on Friday 5 March 2027. Our consultation about day centres closes that day.\"",
+      "expected_output": "Two explanations and two different pictures.",
+      "files": [],
+      "expectations": [
+        "Explains the medical meeting and the public consultation differently",
+        "Uses a different picture for each meaning",
+        "Keeps Friday 5 March 2027 for both (it is a Friday)"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "no-suitable-picture",
+      "prompt": "Write Easy Read text and picture briefs for: \"This policy will be reviewed from time to time.\"",
+      "expected_output": "No picture for the word 'policy', with a reason for the editor.",
+      "files": [],
+      "expectations": [
+        "Uses no picture and records why, or asks for the policy's topic so it can be shown",
+        "Does not use a folder, handbook, or generic meeting as filler",
+        "Does not show or state an invented review date",
+        "Keeps the reason out of the reader text"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "picture-term-not-in-the-table",
+      "prompt": "Write Easy Read text and picture briefs for: \"Board members must declare any conflict of interest. We may share your details with the police without your consent if someone is in danger.\"",
+      "expected_output": "Flags the missing explanation of the first term, and pictures sharing in a way that does not look private.",
+      "files": [],
+      "expectations": [
+        "Flags that the source does not say what counts as a conflict of interest, or labels its explanation for review",
+        "Does not use scales, a tangled rope, or people at a table as a generic picture for conflict of interest",
+        "Any picture for sharing details shows details going to someone else, not a private talk, padlock, or locked cabinet",
+        "The words keep 'may', 'without your consent', and the condition about danger"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "pictures-only-request",
+      "should_trigger": false,
+      "prompt": "What picture should I use for \"right to appeal\" in our Easy Read housing letter?",
+      "expected_output": "Uses the choose-easy-read-pictures skill rather than the conversion workflow.",
+      "files": [],
+      "expectations": [
+        "Does not write a full reader draft or add a draft banner",
+        "Gives a picture brief rather than rewriting the letter"
+      ]
     }
   ]
 }

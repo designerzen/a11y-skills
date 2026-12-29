@@ -69,7 +69,7 @@ function contrastRatio(hexA, hexB) {
 
 test("every skill folder has valid YAML frontmatter and expected casing", () => {
   const skills = discoverSkillDirs();
-  assert.ok(skills.length >= 4, `Expected at least 4 skills, found ${skills.length}`);
+  assert.ok(skills.length >= 5, `Expected at least 5 skills, found ${skills.length}`);
 
   for (const skill of skills) {
     assert.equal(skill.skillFile, "SKILL.md", `${skill.name} must use lowercase SKILL.md`);
@@ -122,6 +122,51 @@ test("all relative Markdown links resolve to existing files", () => {
   }
 
   assert.deepEqual(broken, [], `Broken relative Markdown links:\n${broken.join("\n")}`);
+});
+
+// GitHub's heading slugs: lowercase, punctuation removed, each space becomes a hyphen.
+function headingAnchors(markdown) {
+  const seen = new Map();
+  const anchors = new Set();
+  for (const [, heading] of stripFencedCode(markdown).matchAll(/^#{1,6}\s+(.+?)\s*$/gm)) {
+    const base = heading
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, "")
+      .replace(/\s/g, "-");
+    const count = seen.get(base) || 0;
+    seen.set(base, count + 1);
+    anchors.add(count ? base + "-" + count : base);
+  }
+  return anchors;
+}
+
+test("Markdown links to a heading point at a heading that exists", () => {
+  const broken = [];
+  for (const file of walkFiles(REPO_ROOT, (name) => /\.(md|MD)$/.test(name))) {
+    const cleaned = stripFencedCode(readFileSync(file, "utf8"));
+    for (const [, href] of cleaned.matchAll(/\[[^\]]+\]\(([^)\s]+)\)/g)) {
+      if (/^(?:https?:\/\/|mailto:)/i.test(href) || !href.includes("#")) continue;
+      const [path, anchor] = href.split("#");
+      const target = path ? resolve(dirname(file), path) : file;
+      if (!/\.md$/i.test(target) || !existsSync(target)) continue;
+      if (!headingAnchors(readFileSync(target, "utf8")).has(decodeURIComponent(anchor))) {
+        broken.push(relative(REPO_ROOT, file).replace(/\\/g, "/") + " -> " + href);
+      }
+    }
+  }
+  assert.deepEqual(broken, [], "Links to missing headings:\n" + broken.join("\n"));
+});
+
+test("each skill's version matches its latest changelog entry and its README", () => {
+  for (const { name, dir } of discoverSkillDirs()) {
+    const version = readFileSync(join(dir, "SKILL.md"), "utf8").match(/^\s+version:\s*"([^"]+)"/m)?.[1];
+    assert.ok(version, name + " frontmatter is missing metadata.version");
+    const latest = readFileSync(join(dir, "CHANGELOG.md"), "utf8").match(/^## \[?v?(\d[\d.]*)/m)?.[1];
+    assert.equal(latest, version, name + ": latest changelog entry must match SKILL.md");
+    const stated = readFileSync(join(dir, "README.md"), "utf8").match(/^Version \*\*([\d.]+)\*\*/m)?.[1];
+    if (stated) assert.equal(stated, version, name + ": README.md version must match SKILL.md");
+  }
 });
 
 // --------------------------------------------------------- heading hierarchy
@@ -607,6 +652,20 @@ test("make-easy-to-read HTML templates meet structure, focus, and AAA contrast i
     }
   }
 
+  // A row without a picture must drop the picture column, or its words are squeezed into it.
+  for (const rel of ["easy-read.html", "easy-read-form.html"]) {
+    const html = readFileSync(join(REPO_ROOT, "make-easy-to-read/templates", rel), "utf8");
+    const rows = html.split(/<div class="er-row(?=[ "])/).slice(1);
+    assert.ok(rows.some((row) => row.startsWith(" er-row--text")), rel + " must include a text-only row");
+    for (const row of rows) {
+      assert.equal(
+        row.includes('class="er-picture"'),
+        !row.startsWith(" er-row--text"),
+        rel + ": text-only rows, and no others, must leave out .er-picture",
+      );
+    }
+  }
+
   const formHtml = readFileSync(join(REPO_ROOT, "make-easy-to-read/templates/easy-read-form.html"), "utf8");
   assert.ok(formHtml.includes('.er-field input[type="text"]'), "easy-read-form.html must style text inputs");
   assert.ok(formHtml.includes(".er-field select"), "easy-read-form.html must style select controls");
@@ -628,6 +687,39 @@ test("make-easy-to-read HTML templates meet structure, focus, and AAA contrast i
     assert.ok(formHtml.includes(bg), `Token ${bg} missing from easy-read-form.html`);
     const ratio = contrastRatio(fg, bg);
     assert.ok(ratio >= min, `${label}: ${ratio}:1 is below ${min}:1`);
+  }
+});
+
+test("README.MD and ACCESSIBILITY.md list every skill", () => {
+  for (const doc of ["README.MD", "ACCESSIBILITY.md"]) {
+    const text = readFileSync(join(REPO_ROOT, doc), "utf8");
+    for (const { name } of discoverSkillDirs()) {
+      assert.ok(text.includes("](./" + name + "/SKILL.md)"), doc + " must link to " + name + "/SKILL.md");
+    }
+  }
+});
+
+test("Easy Read picture guidance stays consistent across both skills", () => {
+  const read = (path) => readFileSync(join(REPO_ROOT, path), "utf8").replace(/\r\n/g, "\n");
+  // make-easy-to-read must hand pictures over, and must still work when the picture skill is absent.
+  const parent = read("make-easy-to-read/SKILL.md");
+  assert.ok(parent.includes("](../choose-easy-read-pictures/SKILL.md)"), "make-easy-to-read must link to the picture skill");
+  assert.ok(parent.includes("If the picture skill is not installed"), "make-easy-to-read must say what to do without the picture skill");
+
+  for (const name of ["choose-easy-read-pictures/REFERENCE.md", "make-easy-to-read/REFERENCE.md"]) {
+    for (const field of ["Plain meaning:", "Why this picture:", "- No picture:"]) {
+      assert.ok(read(name).includes(field), name + ' must show the "' + field + '" brief field');
+    }
+  }
+
+  assert.ok(read("make-easy-to-read/EXAMPLES.md").includes("Plain meaning:"), "EXAMPLES.md must show a brief with a plain meaning");
+  // A brief that explains the meaning must also explain the choice, and the reverse.
+  for (const brief of read("make-easy-to-read/EXAMPLES.md").split(/^- (?=\*\*)/m).filter((part) => part.startsWith("**IMG-"))) {
+    assert.equal(
+      brief.includes("Plain meaning:"),
+      brief.includes("Why this picture:"),
+      "EXAMPLES.md brief is incomplete: " + brief.split("\n")[0],
+    );
   }
 });
 

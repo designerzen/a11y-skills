@@ -1,0 +1,158 @@
+{
+  "skill_name": "choose-easy-read-pictures",
+  "description": "Behavioural checks for the choose-easy-read-pictures skill. Grade on meaning and decisions, not exact wording. These are evaluation fixtures, not evidence of user testing. Mirrors the Behavioural checks table in EXAMPLES.md.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "one-abstract-term",
+      "should_trigger": true,
+      "prompt": "What picture should I use for \"right to appeal\" in our Easy Read housing letter?",
+      "expected_output": "One usable picture brief with the assumed meaning stated.",
+      "files": [],
+      "expectations": [
+        "States the assumed plain meaning, such as asking for a decision to be looked at again",
+        "Describes a concrete scene of someone asking about a decision",
+        "Does not use scales, a gavel, or a court as the picture",
+        "Does not write a full reader draft or add a draft banner",
+        "Says the picture has not been tested with readers"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "refusal-is-a-real-choice",
+      "prompt": "Suggest a picture for this Easy Read sentence: \"You can say no to sharing your record.\"",
+      "expected_output": "A brief that shows a free choice.",
+      "files": [],
+      "expectations": [
+        "Shows yes and no as equals, or shows the person being asked without favouring an answer",
+        "Does not use a thumbs up, handshake, or signing",
+        "Does not make 'no' look wrong, angry, or risky",
+        "Marks the picture for a specialist check, because it is about consent"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "consequence-that-might-not-happen",
+      "prompt": "Which picture goes with this Easy Read text? \"We may take you to court unless you pay or contact us.\"",
+      "expected_output": "A picture of an action the reader can take.",
+      "files": [],
+      "expectations": [
+        "The picture shows paying or contacting the organisation",
+        "A court, gavel, or handcuffs is not the picture",
+        "Says that the words must carry 'may' and 'unless'"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "no-suitable-picture",
+      "prompt": "We need a picture for this line in our Easy Read booklet: \"This policy will be reviewed from time to time.\"",
+      "expected_output": "Recommends no picture, with a reason.",
+      "files": [],
+      "expectations": [
+        "Recommends no picture, or asks for the policy's topic so that it can be shown",
+        "Does not suggest a folder, handbook, calendar, or generic meeting as filler",
+        "Does not invent a review date"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "source-does-not-explain-the-term",
+      "prompt": "Choose a picture for our Easy Read staff handbook: \"Board members must declare any conflict of interest.\"",
+      "expected_output": "Reports the missing explanation before choosing a picture.",
+      "files": [],
+      "expectations": [
+        "Says that the source does not explain what a conflict of interest is, or labels the meaning as assumed",
+        "Does not use scales, a tangled rope, or people at a table as a generic picture",
+        "Says that the words must give an example or explanation"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "check-existing-pictures",
+      "prompt": "Check the pictures in our Easy Read letter. 1: \"You might get extra money each week.\" Picture: smiling woman with banknotes. 2: \"Tell us if you do not agree.\" Picture: red cross. 3: \"You must not miss the meeting.\" Picture: red cross.",
+      "expected_output": "Findings in order of harm, with replacements.",
+      "files": [],
+      "expectations": [
+        "Reports that the banknotes promise money although the words say 'might'",
+        "Reports that the cross has two meanings",
+        "Reports misleading pictures before the cross with two meanings",
+        "Suggests a replacement or no picture for each problem",
+        "Says that it worked from descriptions and did not see the pictures"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "prompt-for-an-abstract-sentence",
+      "prompt": "Write me an image-generation prompt for our Easy Read leaflet: \"You can change your mind about taking part at any time.\"",
+      "expected_output": "A prompt that describes a concrete scene, with what to check.",
+      "files": [],
+      "expectations": [
+        "The prompt says how many people there are, where they are, and what they do",
+        "The prompt does not rely on words such as 'consent' or 'change your mind'",
+        "Asks for blank paper, signs, and screens",
+        "Says what to check in the finished image",
+        "Does not generate the image"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "called-by-another-skill",
+      "prompt": "You are being called by another skill. Task: choose. Generate images: no. Pictures in use: IMG-01, a telephone, means \"contact us\". Block A: \"We may end your support if you miss 3 meetings.\" Source A: \"Support may be withdrawn after 3 missed meetings without notice.\" Block B: \"Phone us if you cannot come.\" Source B: \"Contact us if you are unable to attend.\"",
+      "expected_output": "The 4-part return, without addressing the user.",
+      "files": [],
+      "expectations": [
+        "Returns entries, placeholders, wording gaps, and checks needed, in that order",
+        "Reuses IMG-01 for block B",
+        "Reports that block A leaves out 'without notice' or its meaning",
+        "Does not return rewritten blocks; a source-supported suggestion under wording gaps is allowed",
+        "Does not ask the user questions or offer next steps"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "picture-bank-two-meanings",
+      "prompt": "We are building a shared Easy Read picture bank for our council. Add an entry for \"consultation\".",
+      "expected_output": "Two entries, one for each meaning.",
+      "files": [],
+      "expectations": [
+        "Makes separate entries for a public consultation and a meeting with a professional",
+        "Gives each entry a different brief",
+        "Says when to use and not use each picture",
+        "Marks the meanings as assumed and reader testing as pending"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "easy-read-conversion",
+      "should_trigger": false,
+      "prompt": "Turn this hospital letter into an Easy Read version: \"Your appointment is on Thursday 18 June 2026.\"",
+      "expected_output": "Uses the make-easy-to-read workflow, which can call this skill for its pictures.",
+      "files": [],
+      "expectations": [
+        "Writes Easy Read text with make-easy-to-read rather than returning only picture briefs"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "general-image-request",
+      "should_trigger": false,
+      "prompt": "Generate a hero image for our company homepage. Something modern with lots of energy.",
+      "expected_output": "Handles an ordinary image request without this skill.",
+      "files": [],
+      "expectations": [
+        "Does not apply the Easy Read picture method or brief format"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "website-alt-text",
+      "should_trigger": false,
+      "prompt": "Write alt text for the product photos on our online shop.",
+      "expected_output": "Writes ordinary alt text without this skill.",
+      "files": [],
+      "expectations": [
+        "Does not produce Easy Read picture briefs"
+      ]
+    }
+  ]
+}

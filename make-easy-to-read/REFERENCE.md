@@ -1,6 +1,6 @@
 # Make Easy to Read — Reference Guide
 
-This reference document supports [`SKILL.md`](./SKILL.md) with the research foundations, standards, extended plain-word replacements, visual specifications, accessibility targets for the [HTML/print template](./templates/easy-read.html), the co-production testing protocol, output templates, and special cases.
+This reference document supports [`SKILL.md`](./SKILL.md) with the research foundations, standards, extended plain-word replacements, accessibility targets for the [HTML/print template](./templates/easy-read.html), the co-production testing protocol, output templates, and special cases.
 
 ---
 
@@ -192,49 +192,16 @@ These are the patterns behind the rules in [SKILL.md step 3](./SKILL.md#3-write-
 
 ## 6. Imagery and Symbol Specification
 
-### Core Rules
+Full picture guidance is in the [`choose-easy-read-pictures`](../choose-easy-read-pictures/SKILL.md) skill: core rules, a method and starter table for abstract terms, everyday pictures, image generation, alternative text, and picture banks. [SKILL.md step 4](./SKILL.md#4-choose-images-that-support-understanding) says when to run it.
 
-1. **One concept per image:** Each image must match the specific meaning of its adjacent text block.
-2. **Consistent reuse:** Reuse an asset ID for the same meaning. If a calendar depicts a specific date, use a different asset when the date changes; visual accuracy takes priority over generic reuse.
-3. **Adult and respectful:** Avoid cartoonish stick figures or primary-school aesthetics. Use **Photosymbols** (real-world actors/objects on clean white cutouts), clean real-world photographs, or clear, realistic single-concept illustrations.
-4. **Inclusive representation:** Reflect real diversity across age, race, ethnicity, gender, body types, and visible disabilities without stereotyping.
-5. **Keep essential text accessible:** Avoid generated lettering and text overlays. Real documents, screenshots, clocks, and charts may contain necessary labels or numbers; verify them and provide the information in accessible text too. Do not ask for a numbered clock or dated calendar while forbidding all numbers in that asset.
-6. **Avoid:** Unexplained abstract metaphors, busy backgrounds, and red/green-only meaning without shape cues. Simple charts can help when clearly explained; test whether they improve understanding.
+If that skill is not installed, use the short method in step 4 with these rules:
 
-### Standard Reusable Symbol Bank (Starter IDs)
-
-Assign and reuse IDs consistently across a document:
-
-| Suggested Concept | Photosymbols / Search Keywords | Typical Usage |
-|---|---|---|
-| Document / Letter | `letter`, `envelope`, `paperwork` | "What this is about", "Bring this letter" |
-| Calendar / Date | `calendar`, `date`, `appointment` | Appointment dates, deadlines |
-| Clock / Time | `clock`, `time`, `watch` | Opening hours, arrival time |
-| Hospital / Clinic | `hospital building`, `doctor`, `nurse` | Medical appointments |
-| Telephone / Call | `person on phone`, `telephone` | "Who to contact", booking changes |
-| Email / Computer | `person using laptop`, `email` | Online portals, email contact |
-| Money / Cost | `coins and notes`, `wallet`, `bank card` | Bills, fees, financial support |
-| Green tick (Yes / Do) | `green tick`, `thumbs up` | Approved actions, what to do |
-| Red cross (No / Do not) | `red cross`, `stop hand` | Warnings, things not to do |
-| Question mark / Info | `question mark`, `person asking` | "What these words mean", help |
-| Support person / Advocate | `two people talking`, `support worker` | Bringing someone with you |
-| Home / Housing | `house`, `front door`, `keys` | Tenancy, home visits |
-
-### Image-Generation Art-Direction Formula (When Generating Assets)
-
-When an image-generation tool is available and requested by the user, build each prompt with this formula:
-> `Clean editorial photograph [or clear realistic illustration] of [concrete subject and action, for example "an adult woman smiling while holding a paper appointment letter"], [inclusive natural appearance], centered, plain solid off-white background (#FFFDF5), soft even lighting, uncluttered, adult and respectful tone, [text rule], no logos, no watermarks.`
-
-Choose the `[text rule]` to suit the image:
-
-- **Most images:** `no text, no words, no numbers`.
-- **Clocks, calendars, or other images whose meaning depends on numbers:** `clock face with clear numerals showing 2:30, no other text` (or the equivalent). Inspect the generated image: models often draw the wrong time, date, or garbled numerals. Fix or replace any error, and always give the time or date in the text as well.
-
-### Alt Text Rules
-
-- Describe the image's purpose in context concisely; do not enforce a word count or describe details that are not visible. An analogue clock can show `2:30`, but cannot establish “in the afternoon”.
-- Use `alt=""` for non-interactive images that add no information beyond adjacent text. In Easy Read this is the usual case, because each picture illustrates the words beside it; descriptive alt would make screen reader users hear the same idea twice. Use meaningful alternatives for informative images and functional labels for image controls. See [W3C image guidance](https://www.w3.org/WAI/tutorials/images/decorative/).
-- Record the intended alt text, or the reason for empty alt, in the production pack, so reviewers can check the decision.
+- Use adult, respectful photographs, such as Photosymbols, or clear, realistic illustrations. Reflect real diversity without stereotyping.
+- Avoid pictures that often mislead: a thumbs up or handshake for consent, cash for help the reader only might get, a gavel for rights or rules, a finger on lips for privacy, and handing a letter back for an appeal. For an appeal, show someone pointing to the decision letter.
+- Give each symbol one meaning in a document. A cross can mean no, wrong, or forbidden. Never rely on red and green alone.
+- Do not generate anything the reader must recognise, such as their hospital, an app screen, or a logo. Use a real photograph or screenshot.
+- In an image prompt, say how many people there are, where they are, and what they do. Ask for blank paper, signs, and screens. Check the result for wrong times, stray lettering, and misleading readings.
+- Ask a specialist to check pictures about safeguarding, abuse, mental capacity, and consent.
 
 ---
 
@@ -330,11 +297,15 @@ Use only the sections the task needs. The reader draft and editorial material sh
 
 ## [What the reader needs to know or do]
 
-[Picture to add: a concrete description, or insert the actual image here.]
+[Picture to add: What the picture shows, or insert the actual image here.]
 
 [Short sentence.]
 
 [Related sentence, keeping any condition clear.]
+
+<!-- Text-only block -->
+
+[Sentence that is clearer without a picture.]
 ```
 
 A useful default order is: title, **What this is about**, the main sections in the order the reader needs them, **What these words mean**, and **Who to contact**. Add a glossary and contact details only when useful and supported by the source. Add contents when readers need to find their way, for example in a document with 4 or more sections or more than 4 pages. With actual images, write context-appropriate alt text in the image markup. Do not print production IDs or generation prompts in the reader draft.
@@ -348,10 +319,13 @@ A useful default order is: title, **What this is about**, the main sections in t
 
 - IMG-01: [Concept.]
   - Used in: [Every reader section or block that shows this image.]
+  - Plain meaning: [For abstract terms, choices, and consequences only.]
   - Keywords: [Search terms.]
   - Brief: [Subject, action, background, and any verified labels needed.]
+  - Why this picture: [For abstract terms, choices, and consequences only.]
   - Alternative text: [Purpose in context, or empty alt with reason.]
   - Asset status: [Missing, sourced with licence, generated and inspected.]
+- No picture: [Block, and why no picture was clear enough.]
 - Vocabulary: [Each essential term and the one explanation used for it everywhere.]
 
 ## Accuracy and omissions
@@ -368,7 +342,7 @@ A useful default order is: title, **What this is about**, the main sections in t
 - Factual review: [Pending, or reviewer and outcome.]
 - Reader testing: [Pending, or participants, findings, and revisions.]
 - Layout/accessibility: [Checks actually performed and remaining work. For HTML or PDF, list each applicable WCAG 2.2 AAA criterion as met, not met (with reason), or not applicable.]
-- Ask: [Concrete question about what to do, when, or what a choice means.]
+- Ask: [Concrete question about what to do, when, or what a choice means. For an abstract picture, ask what the reader thinks it shows.]
 ```
 
 Keep image information in this one list; do not repeat it in a separate consistency table. For a short, low-stakes notice, one brief editor note may cover image status and pending review. Do not imply that a checklist, model self-audit, or fixed participant count establishes understanding or accessibility conformance.

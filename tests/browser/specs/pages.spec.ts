@@ -81,3 +81,15 @@ for (const [name, resolveFile] of Object.entries(targets)) {
     });
   }
 }
+
+for (const name of ["easy-read.html", "easy-read-form.html"]) {
+  test(name + " gives text-only rows the full width", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(pathToFileURL(join(repo, "make-easy-to-read/templates", name)).href);
+    const [row, words] = await page.locator(".er-row--text").first().evaluate((el) => [
+      el.clientWidth,
+      el.querySelector<HTMLElement>(".er-words")!.offsetWidth,
+    ]);
+    expect(words).toBeGreaterThanOrEqual(row - 1);
+  });
+}

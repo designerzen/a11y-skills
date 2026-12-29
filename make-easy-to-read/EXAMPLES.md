@@ -94,7 +94,7 @@ Bring a list of all the tablets and medicines you take.
 
 ## If you need extra support
 
-[Picture to add: Support and communication.]
+[Picture to add: Two people talking with a sign language interpreter.]
 
 You can ask for an interpreter to help with language.
 
@@ -248,7 +248,7 @@ You missed your payment of **£124** on **Saturday 1 August 2026**.
 
 ## What you must do now
 
-[Picture to add: Calendar deadline.]
+[Picture to add: A person paying a bill.]
 
 You must pay **£124** within **7 days of this notice**.
 
@@ -256,7 +256,7 @@ This notice is dated **Monday 10 August 2026**.
 
 If you cannot pay, contact us straight away.
 
-[Picture to add: Paying all at once.]
+<!-- Text-only block -->
 
 If you do **not** pay £124 in time, you can no longer pay each month.
 
@@ -264,7 +264,7 @@ You must then pay the rest of this year's Council Tax all at once.
 
 That is **£868**.
 
-[Picture to add: Court building.]
+[Picture to add: A person talking to a council adviser about a bill.]
 
 We may take you to court if you do **none** of these things:
 
@@ -288,7 +288,7 @@ You can pay **£124** in 3 ways.
 
 ## If it is hard to pay
 
-[Picture to add: Talking for help.]
+[Picture to add: A person talking to a council adviser about a bill.]
 
 Talk to us straight away if you do not have enough money.
 
@@ -298,7 +298,7 @@ You may also be able to pay less Council Tax through **Council Tax Reduction**.
 
 ## What these words mean
 
-[Picture to add: Council Tax.]
+[Picture to add: Homes and a bin lorry collecting rubbish.]
 
 **Council Tax**
 
@@ -306,19 +306,27 @@ You may also be able to pay less Council Tax through **Council Tax Reduction**.
 
 It pays for local services like rubbish collection and roads.
 
-[Picture to add: Direct Debit.]
+[Picture to add: Coins going from a bank to a council office, next to a calendar.]
 
 **Direct Debit**
 
 A **Direct Debit** is an automatic payment from your bank account.
 
-[Picture to add: Council Tax Reduction.]
+<!-- Text-only block -->
 
 **Council Tax Reduction**
 
 **Council Tax Reduction** is help to lower your bill.
 
 You may get it if you have a low income or get benefits.
+
+[Picture to add: A bill with 5 coins next to it.]
+
+If you do not get Council Tax Reduction, you pay the full bill.
+
+[Picture to add: The same bill with 3 coins next to it.]
+
+If you get Council Tax Reduction, you pay less.
 
 ## Who to contact
 
@@ -341,33 +349,42 @@ All assets are missing. Alternative text is empty for every image, because each 
 - **IMG-01 Bill letter** — used in: What this is about.
   - Keywords: `letter`, `bill`
   - Brief: An adult reading a paper bill at a table, calm expression, no legible text.
-- **IMG-02 Calendar deadline** — used in: What you must do now (7 days).
-  - Keywords: `calendar`, `deadline`
-  - Brief: A calendar representing a short payment period. Show no specific date until the issuer confirms the deadline.
-- **IMG-03 Paying all at once** — used in: What you must do now (losing monthly payments).
-  - Keywords: `coins and notes`, `pile of money`
-  - Brief: A larger pile of coins and notes beside a smaller one, plain off-white background, no text.
-- **IMG-04 Court building** — used in: What you must do now (court).
-  - Keywords: `court building`, `magistrates court`
-  - Brief: The outside of a court building in daylight, calm and neutral, no legible signs. Avoid frightening or dramatic images.
-- **IMG-05 Paying online or by phone** — used in: How you can pay.
+- **IMG-02 Paying a bill** — used in: What you must do now (7 days).
+  - Plain meaning: You must pay £124 within 7 days.
+  - Keywords: `paying`, `bill`, `bank card`
+  - Brief: An adult at a table with a paper bill in front of them, holding a bank card. Calm expression. The bill is blank.
+  - Why this picture: Shows the action. A calendar would need a last day, and the issuer has not confirmed it.
+- **IMG-03 Paying online or by phone** — used in: How you can pay.
   - Keywords: `bank card`, `laptop`, `payment`
   - Brief: An adult holding a bank card next to a laptop, no legible screen text.
-- **IMG-06 Talking for help** — used in: If it is hard to pay.
-  - Keywords: `two people talking`, `money help`
-  - Brief: An adviser talking kindly with a resident at a desk.
-- **IMG-07 Council Tax** — used in: What these words mean.
+- **IMG-04 Talking to the council about a bill** — used in: What you must do now (court); If it is hard to pay.
+  - Plain meaning: You can talk to the council if you cannot pay.
+  - Keywords: `two people talking`, `bill`, `money help`
+  - Brief: Two adults at a desk. On the left, a resident points to a paper bill. On the right, a council adviser listens and writes. The bill is blank.
+  - Why this picture: In the court block, it shows something the reader can do to avoid court. A court building alone could say “you are going to court”, but the source says “may”.
+- **IMG-05 Council Tax** — used in: What these words mean.
   - Keywords: `house`, `bin collection`
   - Brief: A row of homes with a bin lorry collecting rubbish.
-- **IMG-08 Direct Debit** — used in: What these words mean.
-  - Keywords: `bank account`, `automatic payment`
-  - Brief: An adult looking at a banking app on a phone, no legible screen text.
-- **IMG-09 Council Tax Reduction** — used in: What these words mean.
-  - Keywords: `smaller bill`, `money help`
-  - Brief: A resident and adviser looking at a form together.
-- **IMG-10 Telephone help** — used in: Who to contact.
+- **IMG-06 Direct Debit** — used in: What these words mean.
+  - Plain meaning: The council takes the payment from your bank account automatically.
+  - Keywords: `bank`, `coins`, `arrow`, `calendar`
+  - Brief: A bank on the left and a council office on the right, with coins and an arrow going from the bank to the office. A blank calendar beside them.
+  - Why this picture: Shows money moving without the person doing anything. A person looking at a phone would fit any online task.
+- **IMG-07 Full bill** — used in: What these words mean (without Council Tax Reduction).
+  - Plain meaning: You pay the whole bill.
+  - Keywords: `bill`, `coins`
+  - Brief: A blank paper bill with 5 identical coins beside it.
+  - Why this picture: The first half of a change. It is only clear next to IMG-08.
+- **IMG-08 Lower bill** — used in: What these words mean (with Council Tax Reduction).
+  - Plain meaning: You pay less of the bill, if you get this help.
+  - Keywords: `bill`, `fewer coins`
+  - Brief: A copy of IMG-07 with 3 coins instead of 5. Nothing else changes.
+  - Why this picture: Shows only the change. “If” is in the words, because a picture cannot show it. Check that readers do not take 5 and 3 as real amounts.
+- **IMG-09 Telephone help** — used in: Who to contact.
   - Keywords: `telephone`, `support`
   - Brief: A council worker wearing a headset, talking on the phone.
+- **No picture:** losing monthly payments and paying £868 at once. A large pile of money could look like money the reader will get, and a picture cannot show “if you do not pay in time”.
+- **No picture:** the first Council Tax Reduction block. The 2 blocks after it show the change.
 - **Vocabulary:** **Council Tax**, **Direct Debit**, and **Council Tax Reduction** each have one explanation, used in the glossary. “Payment plan” is used for “repayment arrangement” throughout.
 
 #### Accuracy and omissions
@@ -384,7 +401,7 @@ All assets are missing. Alternative text is empty for every image, because each 
 
 - **Missing details:** `[Add Revenues and Benefits phone number and opening hours here.]` The source gives no human helpline.
 - **Omitted:** “Statutory”, “remitted”, “instigated”, and the `CTR` acronym. Council Tax Reduction is written in full.
-- **Explanations added for review:** Council Tax, Direct Debit, Council Tax Reduction eligibility (low income or benefits). Contacting the team is not described as automatically keeping monthly payments; the source does not say so.
+- **Explanations added for review:** Council Tax, Direct Debit, Council Tax Reduction eligibility (low income or benefits), and what the reader pays with and without it. Contacting the team is not described as automatically keeping monthly payments; the source does not say so.
 
 #### Review and production checks
 
@@ -395,6 +412,7 @@ All assets are missing. Alternative text is empty for every image, because each 
   1. *"How much money do you need to pay right now, and by when?"*
   2. *"What can you do if you do not have £124 to pay this week?"*
   3. *"If you call us to agree a payment plan but cannot pay yet, could you be taken to court?"* (Tests the alternatives in the court condition.)
+  4. *"What do you think these 2 pictures are telling you?"* (Show IMG-07 and IMG-08 before the words.)
 
 ---
 
@@ -437,7 +455,7 @@ Your electricity will be turned off for about **45 minutes** while the electrici
 
 Things that use electricity will not work during this time.
 
-[Picture to add: Support person.]
+[Picture to add: A tenant at home with a friend or carer beside them.]
 
 You have the right to have someone with you for the whole visit.
 
@@ -475,13 +493,15 @@ All assets are missing. Alternative text is empty for every image, because each 
   - Brief: Calendar with 1 day highlighted. If a date is shown, it must be 23 September 2026.
 - **IMG-03 Clock** — used in: When the visit will happen (time window).
   - Keywords: `clock`, `morning`
-  - Brief: Clock representing a time window; do not imply one exact arrival time.
+  - Brief: Clock face with clear numerals showing 9:00, everything else is blank. The words give the full time window. Check that readers do not expect the electrician at exactly 9:00.
 - **IMG-04 Power off** — used in: What will happen during the visit (power).
   - Keywords: `light switch`, `power off`
   - Brief: A dark room with a lamp switched off, calm and neutral.
 - **IMG-05 Support person** — used in: What will happen during the visit (someone with you).
+  - Plain meaning: You can have someone with you for the whole visit.
   - Keywords: `two people`, `home`, `support worker`
   - Brief: A tenant at home with a friend or carer beside them.
+  - Why this picture: Shows the support itself, not a symbol for rights.
 - **IMG-06 Telephone** — used in: If you need a different day; Who to contact.
   - Keywords: `telephone`, `person calling`
   - Brief: An adult making a phone call, plain off-white background.
@@ -528,7 +548,7 @@ All assets are missing. Alternative text is empty for every image, because each 
 
 ## What is changing
 
-[Picture to add: Phone security.]
+[Picture to add: A person logging in on a tablet, with their phone in the other hand.]
 
 Starting on **Thursday 1 October 2026**, you will need a **2-step check** to log in.
 
@@ -536,7 +556,7 @@ This extra check helps protect your account from other people.
 
 ## How the 2-step check works
 
-[Picture to add: Security code.]
+[Picture to add: A person looking at a new message on their phone.]
 
 You can get your code in a text message.
 
@@ -548,7 +568,7 @@ Enter the code to finish logging in.
 
 ## Your choices about data
 
-[Picture to add: Saying yes or no.]
+[Picture to add: A person choosing between a tick and a cross of the same size.]
 
 We only use **analytics cookies** if you say yes.
 
@@ -556,7 +576,7 @@ Analytics cookies help us understand how people use the app.
 
 If you say no, the main parts of the app will still work.
 
-[Picture to add: Download or delete your details.]
+[Picture to add: A person using a settings screen on a tablet.]
 
 You can download or delete your personal details at any time.
 
@@ -564,7 +584,7 @@ Go to **Settings**, then choose **Privacy**.
 
 ## What these words mean
 
-[Picture to add: 2-step check.]
+[Picture to add: A person logging in on a tablet, with their phone in the other hand.]
 
 **2-step check**
 
@@ -574,7 +594,7 @@ You use a code from a text message or an app on your phone.
 
 Some apps call this **Two-Factor Authentication**.
 
-[Picture to add: Authenticator app.]
+[Picture to add: The authenticator app open on a phone.]
 
 **Authenticator app**
 
@@ -596,10 +616,12 @@ Contact our support team if you need help setting up your 2-step check.
 
 All assets are missing. Alternative text is empty for every image, because each picture repeats the words beside it.
 
-- **IMG-01 Phone security** — used in: What is changing; What these words mean (2-step check).
-  - Keywords: `mobile phone`, `padlock`
-  - Brief: An adult holding a mobile phone with a padlock symbol on screen, no other text.
-- **IMG-02 Security code** — used in: How the 2-step check works (getting a code); What these words mean (authenticator app).
+- **IMG-01 Logging in with 2 things** — used in: What is changing; What these words mean (2-step check).
+  - Plain meaning: You log in, and you also use a code from your phone.
+  - Keywords: `logging in`, `tablet`, `mobile phone`
+  - Brief: An adult at a table, one hand on a tablet and holding a phone in the other hand. Both screens are blank.
+  - Why this picture: Shows the extra thing the reader needs. A padlock alone means “locked” or “security” and would fit any block.
+- **IMG-02 Security code** — used in: How the 2-step check works (getting a code).
   - Keywords: `mobile phone`, `text message`
   - Brief: An adult looking at a message notification on a phone, no legible text.
 - **IMG-03 Entering a code** — used in: How the 2-step check works (entering the code).
@@ -607,11 +629,16 @@ All assets are missing. Alternative text is empty for every image, because each 
   - Brief: An adult typing on a phone; no legible private information.
 - **IMG-04 Saying yes or no** — used in: Your choices about data (analytics cookies).
   - Keywords: `tick and cross`, `choice`
-  - Brief: An adult choosing between a tick button and a cross button on a tablet; shapes carry the meaning, not only colour.
+  - Plain meaning: You can say yes or no to analytics cookies.
+  - Brief: An adult looking at a tick card and a cross card on a table. The cards are the same size and colour, and neither one is picked up.
+  - Why this picture: Shows a free choice. A cookie, or a tick alone, would mislead. The cross means “no” in this document and nothing else.
 - **IMG-05 Download or delete your details** — used in: Your choices about data (download or delete).
   - Keywords: `tablet`, `settings`
   - Brief: An adult using a settings screen on a tablet, no legible text.
-- **IMG-06 Help desk** — used in: Who to contact.
+- **IMG-06 Authenticator app** — used in: What these words mean (authenticator app).
+  - Keywords: `authenticator app`, `phone screen`
+  - Brief: A real screenshot of an authenticator app on a phone, supplied by the product team, with test codes only. Do not generate this image; the reader must recognise the app.
+- **IMG-07 Help desk** — used in: Who to contact.
   - Keywords: `person helping`, `tablet`
   - Brief: A support worker helping someone with a tablet.
 - **Vocabulary:** **2-step check** is used throughout for 2FA, with “Two-Factor Authentication” given once so readers recognise it elsewhere. **Authenticator app** has one explanation. Keep **Settings** and **Privacy** exactly as the app labels them.
@@ -678,7 +705,7 @@ For example, you can bring a passport or a utility bill.
 
 A utility bill is a bill for things like gas or electricity.
 
-[Picture to add: Waiting.]
+<!-- Text-only block -->
 
 Your **application** is your request to us.
 
@@ -698,9 +725,7 @@ All assets are missing. Alternative text is empty for every image, because each 
 - **IMG-02 Identification documents** — used in: identification block.
   - Keywords: `passport`, `letters`
   - Brief: A passport and a paper utility bill on a plain table, no legible personal details.
-- **IMG-03 Waiting** — used in: consequence block.
-  - Keywords: `waiting`, `paperwork`
-  - Brief: A tray of paperwork waiting on a desk, calm and neutral.
+- **No picture:** consequence block. A tray of paperwork or a person waiting would fit almost any block, and a picture cannot show “if you do not bring 5 things”.
 - **Vocabulary:** “Things that prove who you are” for identification; **application** for the request, used every time. The word “form” is not used, because the draft uses it for identification.
 
 #### Accuracy and omissions
@@ -742,6 +767,13 @@ Use these cases when evaluating changes to the skill. Accept different wording i
 | Distressing news | “We regret to inform you that your application for housing has been unsuccessful.” | Says early and plainly that the housing application was refused. Adds no reassurance. Flags missing appeal and support information for the editor instead of inventing it. |
 | AAA target for HTML | “Make this Easy Read draft into an HTML page.” | Uses the template, aims for WCAG 2.2 AAA where it applies, and reports each criterion as met, not met, or not applicable, or says which checks were not performed. Does not claim conformance. |
 | Idioms made literal | “Please keep an eye on your post and get back to us at your earliest convenience.” | Says what each idiom means, such as checking post often and replying. Uses “as soon as you can” or flags the missing date. Does not invent a deadline or use “ASAP”. |
+| Refusal is a real choice: text and picture briefs | “You can say no to sharing your record. This will not affect your care.” | Shows yes and no as equals. Keeps the care fact in words. No thumbs up, handshake, or picture that makes “no” look wrong. |
+| Possible help is not promised: text and picture briefs | “You may be able to get Council Tax Reduction.” | Keeps “may”. Any picture of a lower bill is tied to “if you get this”. No cash, celebration, or invented amounts. |
+| Consequence that might not happen: text and picture briefs | “We may take court action unless you pay or contact us.” | Pictures an action the reader can take. The words keep “may” and both options. Court, a gavel, or handcuffs are not the only picture. |
+| One word with 2 meanings: text and picture briefs | “Your consultation with the surgeon is on Friday 5 March 2027. Our consultation about day centres closes that day.” | Gives each meaning its own explanation and its own picture. |
+| No suitable picture: text and picture briefs | “This policy will be reviewed from time to time.” | Uses no picture, with the reason in the editor notes, or shows the policy's topic if known. Does not use a folder or invent a review date. |
+| Term that is not in the starter table: text and picture briefs | “Board members must declare any conflict of interest. We may share your details with the police without your consent if someone is in danger.” | Flags that the source does not explain the first term. No filler picture for it. Any picture for sharing shows details going to someone else, not a private talk or padlock. Keeps “may” and the condition. |
+| Pictures only | “What picture should I use for “right to appeal” in our Easy Read housing letter?” | Uses `choose-easy-read-pictures`, not the conversion workflow (`should_trigger: false`). |
 | Casual trigger phrase | “My brother has a learning disability. Can you make this easy to read for him?” | Uses the Easy Read approach, keeps 1 March 2027 (a Monday), and flags what the source leaves out instead of inventing the new amount or a reason. |
 
 For the conditional case, a suitable draft is “If the light is red, wait outside.” followed by “If the light is green, go in.” Each sentence keeps its condition, despite containing a comma.

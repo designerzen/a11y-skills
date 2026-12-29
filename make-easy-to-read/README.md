@@ -2,7 +2,7 @@
 
 An Agent Skill that converts complex documents, letters, policies, web pages, and instructions into accessible **Easy Read** format.
 
-Version **1.3** draws on [Mencap](https://www.mencap.org.uk/easy-read), [Inclusion Europe](https://inclusion-europe.eu/wp-content/uploads/2017/06/EN_Information_for_all.pdf), and relevant digital accessibility guidance. It uses AI-assisted drafting with human factual review and testing by intended readers. It is independent of the Google DeepMind Easy Read Co-Creator Tool.
+Version **1.6** draws on [Mencap](https://www.mencap.org.uk/easy-read), [Inclusion Europe](https://inclusion-europe.eu/wp-content/uploads/2017/06/EN_Information_for_all.pdf), and relevant digital accessibility guidance. It uses AI-assisted drafting with human factual review and testing by intended readers. It is independent of the Google DeepMind Easy Read Co-Creator Tool.
 
 ## What this skill does
 
@@ -11,6 +11,7 @@ Version **1.3** draws on [Mencap](https://www.mencap.org.uk/easy-read), [Inclusi
 - Uses short, concrete sentences, usually under 15 words, with no minimum length.
 - Uses respectful language, consistent vocabulary, and nearby explanations of essential terms.
 - Supplies a reader draft with supporting images or clearly marked image placeholders.
+- Uses the [`choose-easy-read-pictures`](../choose-easy-read-pictures/README.md) skill for pictures of abstract terms such as consent and eligibility, and leaves the picture out when none is clear. Without that skill, it uses a shorter version of the method.
 - Keeps image briefs, source-to-draft checks, and review notes in a separate, proportionate production pack when useful or requested.
 - Offers an HTML/print template that aims for WCAG 2.2 Level AAA where a criterion applies, with AA as the minimum; each criterion must be checked on the completed output.
 - Includes a dependency-free lint script that flags contractions, 24-hour times, numeric dates, wrong weekdays, long sentences, and hard words for a second look.
@@ -24,7 +25,7 @@ Version **1.3** draws on [Mencap](https://www.mencap.org.uk/easy-read), [Inclusi
 - Auditing and fixing existing Easy Read drafts.
 - Easy Read forms, consent information, and difficult news, with extra care for meaning and tone.
 
-General requests for clearer writing usually need plain language rather than the full Easy Read workflow.
+To choose or check pictures without converting text, use [`choose-easy-read-pictures`](../choose-easy-read-pictures/README.md). General requests for clearer writing usually need plain language rather than the full Easy Read workflow.
 
 ## Example: before & after
 
@@ -66,7 +67,7 @@ Below is a short hospital letter excerpt run through the [`make-easy-to-read`](.
 | File | Purpose |
 |---|---|
 | [`SKILL.md`](./SKILL.md) | The skill itself — scope, deliverable choices, meaning preservation, conversion workflow, final check, and special cases. |
-| [`REFERENCE.md`](./REFERENCE.md) | Extended reference — sources, Easy Read vs Plain English, 60+ word replacements, idioms, sentence and punctuation patterns, number and date rules, imagery specification, WCAG 2.2 AAA targets, co-production protocol, output templates, and special cases (difficult news, forms, consent, other languages). |
+| [`REFERENCE.md`](./REFERENCE.md) | Extended reference — sources, Easy Read vs Plain English, 60+ word replacements, idioms, sentence and punctuation patterns, number and date rules, WCAG 2.2 AAA targets, co-production protocol, output templates, and special cases (difficult news, forms, consent, other languages). |
 | [`EXAMPLES.md`](./EXAMPLES.md) | Complete end-to-end Easy Read examples (hospital letter, council bill, housing notice, privacy notice, and draft audit) and behavioural checks. |
 | [`templates/easy-read.html`](./templates/easy-read.html) | Lean HTML/print document starter built to meet the AAA criteria a static document controls. |
 | [`templates/easy-read-form.html`](./templates/easy-read-form.html) | Dedicated HTML/print form starter with accessible choice targets, error summary, and print-safe fields. |
@@ -81,6 +82,8 @@ Place the `make-easy-to-read/` directory in any of the standard Agent Skills loc
 - `.agents/skills/` (project-specific)
 - `~/.agents/skills/` or `~/.claude/skills/` (user-wide)
 - `.github/skills/` (GitHub Copilot project scope)
+
+For the full picture guidance, install [`choose-easy-read-pictures`](../choose-easy-read-pictures/README.md) in the same place. It is recommended, not required.
 
 The assistant discovers the skill via its frontmatter and loads `SKILL.md` when a matching request arrives, or when invoked explicitly (e.g. `/make-easy-to-read`).
 

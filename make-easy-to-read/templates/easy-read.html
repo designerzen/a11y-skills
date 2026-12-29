@@ -133,6 +133,8 @@
     }
 
     section > .er-row:first-of-type { border-top: 0; padding-top: 0.75rem; }
+    /* Text-only row: use it when no picture is clear enough. Leave out .er-picture completely. */
+    .er-row--text { grid-template-columns: minmax(0, 1fr); }
     .er-picture img { display: block; max-width: 100%; height: auto; }
     .er-words { min-width: 0; }
     .er-words > :last-child { margin-bottom: 0; }
@@ -243,6 +245,12 @@
         <div class="er-words">
           <p>[Sentence 1.]</p>
           <p>[Related sentence, keeping any condition clear.]</p>
+        </div>
+      </div>
+      <!-- Use a text-only row when no picture is clear enough. Record the reason in the production notes. -->
+      <div class="er-row er-row--text">
+        <div class="er-words">
+          <p>[Sentence that is clearer without a picture.]</p>
         </div>
       </div>
     </section>
