@@ -1,13 +1,13 @@
 ---
-name: choose-easy-read-pictures
-description: Choose, brief, or check supporting pictures for Easy Read and other picture-supported information for people with a learning disability or intellectual disability, especially for abstract terms with no obvious picture, such as consent, eligibility, rights, appeals, safeguarding, or data protection. Use when someone asks what picture to use for a term or sentence, wants the pictures in an Easy Read document checked, needs an image-generation prompt for Easy Read, or is building a shared picture bank. Also use when another skill, such as make-easy-to-read, needs picture briefs for its text. Returns a brief for each picture, or a reason to use no picture. Do not use to write, convert, or fully review Easy Read text (use make-easy-to-read), or for general image generation, logos, decorative icons, charts, or website alt text.
+name: create-easy-read-figure
+description: Create, choose, brief, or check figures (supporting pictures) for Easy Read and other picture-supported information for people with a learning disability or intellectual disability, especially for abstract terms with no obvious picture, such as consent, eligibility, rights, appeals, safeguarding, or data protection. Use when someone asks what picture to use for a term or sentence, wants the pictures in an Easy Read document checked, needs an image-generation prompt for Easy Read, or is building a shared picture bank. Also use when another skill, such as make-easy-to-read, needs picture briefs for its text. Returns a brief for each picture, or a reason to use no picture. Do not use to write, convert, or fully review Easy Read text (use make-easy-to-read), or for general image generation, logos, decorative icons, charts, or website alt text.
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.0"
+  version: "1.1"
 ---
 
-# Choose Easy Read Pictures
+# Create Easy Read Figure
 
 Choose pictures that help people with a learning disability understand the words beside them. Many important terms, such as consent or eligibility, have no object that readers can recognise. This skill pictures what happens instead of the word, and uses no picture when none is clear.
 

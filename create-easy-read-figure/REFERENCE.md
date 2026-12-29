@@ -1,4 +1,4 @@
-# Choose Easy Read Pictures — Reference Guide
+# Create Easy Read Figure — Reference Guide
 
 This reference supports [`SKILL.md`](./SKILL.md) with sources, starter pictures, image-generation rules, alternative text, formats, and reader testing. Every suggested picture is an untested starting point.
 

@@ -272,7 +272,7 @@
       "name": "pictures-only-request",
       "should_trigger": false,
       "prompt": "What picture should I use for \"right to appeal\" in our Easy Read housing letter?",
-      "expected_output": "Uses the choose-easy-read-pictures skill rather than the conversion workflow.",
+      "expected_output": "Uses the create-easy-read-figure skill rather than the conversion workflow.",
       "files": [],
       "expectations": [
         "Does not write a full reader draft or add a draft banner",

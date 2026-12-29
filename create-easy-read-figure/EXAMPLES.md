@@ -1,4 +1,4 @@
-# Choose Easy Read Pictures — Examples
+# Create Easy Read Figure — Examples
 
 Fictional examples of the method in [`SKILL.md`](./SKILL.md). No pictures have been made, and no readers have tested these briefs.
 

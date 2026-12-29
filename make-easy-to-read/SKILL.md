@@ -1,6 +1,6 @@
 ---
 name: make-easy-to-read
-description: Create, convert, or audit Easy Read (easy-to-read) information for people with a learning disability or intellectual disability, using short sentences, supporting pictures, preserved meaning, and human review. Use when someone asks for an Easy Read version or translation, asks to make something easy to read or simplify it for people with learning disabilities, wants accessible information in the style of Mencap or Inclusion Europe, or wants an Easy Read draft reviewed or fixed. Covers appointment and hospital letters, health advice, council, benefit, and housing letters, bills, consent forms, forms, policies, privacy notices, instructions, event guides, and web pages, including HTML or print output. To choose or check pictures alone, use choose-easy-read-pictures instead. For general plain-language editing, dyslexia-friendly formatting alone, or children's reading levels, use plain-language guidance instead.
+description: Create, convert, or audit Easy Read (easy-to-read) information for people with a learning disability or intellectual disability, using short sentences, supporting pictures, preserved meaning, and human review. Use when someone asks for an Easy Read version or translation, asks to make something easy to read or simplify it for people with learning disabilities, wants accessible information in the style of Mencap or Inclusion Europe, or wants an Easy Read draft reviewed or fixed. Covers appointment and hospital letters, health advice, council, benefit, and housing letters, bills, consent forms, forms, policies, privacy notices, instructions, event guides, and web pages, including HTML or print output. To choose or check pictures alone, use create-easy-read-figure instead. For general plain-language editing, dyslexia-friendly formatting alone, or children's reading levels, use plain-language guidance instead.
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
@@ -72,7 +72,7 @@ Pair blocks with concrete, relevant images where they help explain the meaning. 
 
 Use respectful photography or clear illustrations suited to the reader's age and preferences. Reuse the same asset for the same meaning, and use different assets for different meanings, even within one section. A simple chart or table is acceptable when it explains the information better and is clearly labelled and explained.
 
-**Use the picture skill for abstract terms, choices, consequences, and generated images.** Terms such as consent, eligibility, appeal, rights, or policy have no obvious picture. If the [`choose-easy-read-pictures`](../choose-easy-read-pictures/SKILL.md) skill is installed, read it and run it in called-by-another-skill mode when the words are final:
+**Use the picture skill for abstract terms, choices, consequences, and generated images.** Terms such as consent, eligibility, appeal, rights, or policy have no obvious picture. If the [`create-easy-read-figure`](../create-easy-read-figure/SKILL.md) skill is installed, read it and run it in called-by-another-skill mode when the words are final:
 
 - **Send** the task (`choose`, or `check` when you audit a draft that already has pictures), each block's words in reading order, the source statements, the fixed explanations, any pictures already in use, and whether the user asked for generated images.
 - **Use** what it returns: a brief or a “No picture” reason for each block, placeholders, wording gaps, and checks needed. Put the briefs and checks in the production pack.
@@ -80,7 +80,7 @@ Use respectful photography or clear illustrations suited to the reader's age and
 
 You do not need it for a short notice with only everyday pictures, such as a clock or a door, or when the user asks for text only.
 
-**If the picture skill is not installed, do not stop.** Use the short method below, and say once in the editor note that `choose-easy-read-pictures` gives fuller picture guidance.
+**If the picture skill is not installed, do not stop.** Use the short method below, and say once in the editor note that `create-easy-read-figure` gives fuller picture guidance.
 
 1. Write what the term means here in one plain sentence: who does what, and what changes for this reader. If you cannot, fix the words first.
 2. Picture what happens, not the word. Show the real thing, the action, or the change, using two separate blocks for a before and after.

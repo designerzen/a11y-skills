@@ -192,7 +192,7 @@ These are the patterns behind the rules in [SKILL.md step 3](./SKILL.md#3-write-
 
 ## 6. Imagery and Symbol Specification
 
-Full picture guidance is in the [`choose-easy-read-pictures`](../choose-easy-read-pictures/SKILL.md) skill: core rules, a method and starter table for abstract terms, everyday pictures, image generation, alternative text, and picture banks. [SKILL.md step 4](./SKILL.md#4-choose-images-that-support-understanding) says when to run it.
+Full picture guidance is in the [`create-easy-read-figure`](../create-easy-read-figure/SKILL.md) skill: core rules, a method and starter table for abstract terms, everyday pictures, image generation, alternative text, and picture banks. [SKILL.md step 4](./SKILL.md#4-choose-images-that-support-understanding) says when to run it.
 
 If that skill is not installed, use the short method in step 4 with these rules:
 

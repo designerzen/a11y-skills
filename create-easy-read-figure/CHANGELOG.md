@@ -1,4 +1,8 @@
-# Changelog — choose-easy-read-pictures
+# Changelog — create-easy-read-figure
+
+## 1.1
+
+- Renamed from `choose-easy-read-pictures` to `create-easy-read-figure`. If you installed the old folder, delete it and install this one.
 
 ## 1.0
 

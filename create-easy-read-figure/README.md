@@ -1,4 +1,4 @@
-# Choose Easy Read Pictures — Agent Skill
+# Create Easy Read Figure — Agent Skill
 
 An Agent Skill that chooses, briefs, and checks pictures for Easy Read, including pictures for abstract terms such as consent, eligibility, and appeals. Use it on its own, or let another skill call it. [`make-easy-to-read`](../make-easy-to-read/README.md) uses it for its pictures.
 
@@ -25,7 +25,7 @@ It does not write Easy Read text. Use [`make-easy-to-read`](../make-easy-to-read
 Add this to the calling skill's `SKILL.md`, and change the fallback to suit:
 
 ```markdown
-When the words are final, run the `choose-easy-read-pictures` skill in called-by-another-skill mode.
+When the words are final, run the `create-easy-read-figure` skill in called-by-another-skill mode.
 Send it the task (`choose`, `check`, or `prompt`), each block's words in reading order,
 the source statements, the fixed explanations, any pictures already in use,
 and whether the user asked for generated images.
@@ -59,7 +59,7 @@ Install the repository with the skills installer:
 npx skills@latest add designerzen/a11y-skills
 ```
 
-Or copy the whole `choose-easy-read-pictures/` folder into your assistant's skills folder, beside any skill that calls it.
+Or copy the whole `create-easy-read-figure/` folder into your assistant's skills folder, beside any skill that calls it.
 
 ## Honest limits
 

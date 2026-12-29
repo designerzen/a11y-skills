@@ -703,10 +703,10 @@ test("Easy Read picture guidance stays consistent across both skills", () => {
   const read = (path) => readFileSync(join(REPO_ROOT, path), "utf8").replace(/\r\n/g, "\n");
   // make-easy-to-read must hand pictures over, and must still work when the picture skill is absent.
   const parent = read("make-easy-to-read/SKILL.md");
-  assert.ok(parent.includes("](../choose-easy-read-pictures/SKILL.md)"), "make-easy-to-read must link to the picture skill");
+  assert.ok(parent.includes("](../create-easy-read-figure/SKILL.md)"), "make-easy-to-read must link to the picture skill");
   assert.ok(parent.includes("If the picture skill is not installed"), "make-easy-to-read must say what to do without the picture skill");
 
-  for (const name of ["choose-easy-read-pictures/REFERENCE.md", "make-easy-to-read/REFERENCE.md"]) {
+  for (const name of ["create-easy-read-figure/REFERENCE.md", "make-easy-to-read/REFERENCE.md"]) {
     for (const field of ["Plain meaning:", "Why this picture:", "- No picture:"]) {
       assert.ok(read(name).includes(field), name + ' must show the "' + field + '" brief field');
     }

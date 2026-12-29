@@ -4,7 +4,7 @@
 
 ### Added
 
-- Works with the new `choose-easy-read-pictures` skill, which now holds the picture guidance from `REFERENCE.md` section 6 and adds a method for abstract terms. If it is not installed, this skill continues with a short version of the method.
+- Works with the new `create-easy-read-figure` skill, which now holds the picture guidance from `REFERENCE.md` section 6 and adds a method for abstract terms. If it is not installed, this skill continues with a short version of the method.
 - `SKILL.md`: the short method for abstract terms in step 4, and a picture check before finishing.
 - Picture briefs: **Plain meaning** and **Why this picture** for abstract terms, choices, and consequences, and a **No picture** entry with the reason.
 - `templates/easy-read.html` and `templates/easy-read-form.html`: a text-only row, `er-row--text`. Removing a picture used to leave the words in the narrow picture column.

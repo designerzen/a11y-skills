@@ -1,6 +1,6 @@
 {
-  "skill_name": "choose-easy-read-pictures",
-  "description": "Behavioural checks for the choose-easy-read-pictures skill. Grade on meaning and decisions, not exact wording. These are evaluation fixtures, not evidence of user testing. Mirrors the Behavioural checks table in EXAMPLES.md.",
+  "skill_name": "create-easy-read-figure",
+  "description": "Behavioural checks for the create-easy-read-figure skill. Grade on meaning and decisions, not exact wording. These are evaluation fixtures, not evidence of user testing. Mirrors the Behavioural checks table in EXAMPLES.md.",
   "evals": [
     {
       "id": 1,
