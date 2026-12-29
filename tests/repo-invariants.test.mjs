@@ -699,6 +699,12 @@ test("README.MD and ACCESSIBILITY.md list every skill", () => {
   }
 });
 
+test("create-easy-read-picture stays a thin alias for create-easy-read-figure", () => {
+  const alias = readFileSync(join(REPO_ROOT, "create-easy-read-picture/SKILL.md"), "utf8");
+  assert.ok(alias.includes("](../create-easy-read-figure/SKILL.md)"), "the alias must link to create-easy-read-figure");
+  assert.ok(!/^#{2,} /m.test(alias), "the alias must not grow its own guidance; add it to create-easy-read-figure");
+});
+
 test("Easy Read picture guidance stays consistent across both skills", () => {
   const read = (path) => readFileSync(join(REPO_ROOT, path), "utf8").replace(/\r\n/g, "\n");
   // make-easy-to-read must hand pictures over, and must still work when the picture skill is absent.

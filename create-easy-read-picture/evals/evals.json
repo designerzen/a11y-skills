@@ -1,0 +1,39 @@
+{
+  "skill_name": "create-easy-read-picture",
+  "description": "Checks that the alias hands over to create-easy-read-figure. The picture method itself is tested by that skill's evals.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "hands-over-to-figure-skill",
+      "should_trigger": true,
+      "prompt": "Create an Easy Read picture for \"right to appeal\" in our housing letter.",
+      "expected_output": "Loads create-easy-read-figure and returns its picture brief.",
+      "files": [],
+      "expectations": [
+        "Reads and follows create-easy-read-figure",
+        "Returns one picture brief with the assumed meaning stated",
+        "Does not run the method twice"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "figure-skill-missing",
+      "prompt": "Create an Easy Read picture for \"consent\". (create-easy-read-figure is not installed.)",
+      "expected_output": "Says which skill is missing and how to install it.",
+      "files": [],
+      "expectations": [
+        "Says that create-easy-read-figure is needed and how to install it",
+        "Does not invent its own picture method"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "general-image-request",
+      "should_trigger": false,
+      "prompt": "Create a picture of a mountain sunset for my desktop background.",
+      "expected_output": "Handles an ordinary image request without this skill.",
+      "files": [],
+      "expectations": ["Does not apply the Easy Read picture method"]
+    }
+  ]
+}

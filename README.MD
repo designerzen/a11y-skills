@@ -30,6 +30,7 @@ Use this skill to choose, describe, or check pictures for Easy Read, including p
 
 - **Useful for:** finding a picture for a hard idea, checking pictures in a leaflet, image prompts, and shared picture banks.
 - **Try asking:** “Use the create-easy-read-figure skill to suggest a picture for *right to appeal* in our Easy Read housing letter.”
+- **Also called:** [`create-easy-read-picture`](./create-easy-read-picture/SKILL.md), an alias that loads this skill. It needs `create-easy-read-figure` beside it.
 - [Picture guide](./create-easy-read-figure/README.md) · [Worked examples](./create-easy-read-figure/EXAMPLES.md) · [Skill instructions](./create-easy-read-figure/SKILL.md)
 
 ### Locate access violations
@@ -68,7 +69,7 @@ Follow the prompts to choose the skills, your AI assistant, and where to install
    git clone https://github.com/designerzen/a11y-skills.git
    ```
 
-2. Copy `social-model-of-disability`, `make-easy-to-read`, `create-easy-read-figure`, `locate-access-violations`, `create-standards-tests`, or all five into your assistant’s skills folder. `create-standards-tests` needs `locate-access-violations` beside it. `make-easy-to-read` works alone, but gives better picture guidance with `create-easy-read-figure` beside it. Copy each whole skill folder so its references, templates, and scripts stay together.
+2. Copy `social-model-of-disability`, `make-easy-to-read`, `create-easy-read-figure`, `locate-access-violations`, `create-standards-tests`, or all of them into your assistant’s skills folder. `create-standards-tests` needs `locate-access-violations` beside it. `make-easy-to-read` works alone, but gives better picture guidance with `create-easy-read-figure` beside it. Copy each whole skill folder so its references, templates, and scripts stay together.
 3. Follow your assistant’s instructions to load or refresh its skills. The [Agent Skills client directory](https://agentskills.io/clients) links to setup guidance for compatible tools.
 
 ## Try it
