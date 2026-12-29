@@ -8,17 +8,17 @@ Fictional examples of the method in [`SKILL.md`](./SKILL.md). No pictures have b
 
 **Answer:**
 
-I assumed that this means: **you can ask us to look at our decision again**. Please check this against your letter.
+**Show a person asking a housing worker to look at the decision letter again.**
 
-- IMG-01: Asking for a decision to be looked at again.
-  - Plain meaning: You can ask us to look at our decision again.
-  - Keywords: `person with letter`, `talking to worker`
-  - Brief: Two adults at a counter. On the left, a man points to a paper letter. On the right, a housing worker leans in to look at the letter. All paper is blank.
-  - Why this picture: Shows the asking. A gavel or scales would suggest a court. Handing the letter back could look like rejecting it.
-  - Alternative text: Empty, because the words beside it say the same thing.
-  - Asset status: Missing.
+**Brief:** Two adults at a counter. On the left, a man points to a paper letter. On the right, a housing worker leans in to look at it. The letter is blank.
 
-If people can only appeal by post or online, show that instead of a meeting. The words must say the last day to appeal, because this picture cannot. Readers have not tested this picture.
+**Meaning (assumed):** You can ask us to look at our decision again. If people can only appeal by post or online, show that instead.
+
+**Avoid:** A gavel or scales, because they suggest a court. Handing the letter back can look like rejecting it.
+
+**The words must say:** the last day to appeal, and how to do it.
+
+**Testing:** Readers have not tested this picture. Ask them, *“What do you think this picture is telling you?”*
 
 ## Example 2: Called by another skill
 
@@ -95,7 +95,7 @@ These cases match [`evals/evals.json`](./evals/evals.json). They are evaluation 
 
 | Case | Observable success |
 |---|---|
-| One abstract term | States the assumed meaning. Gives one concrete brief. No gavel, scales, or reader draft. Says it is untested. |
+| One abstract term | States the assumed meaning. Gives one concrete brief. No gavel, scales, or reader draft. Says it is untested. Starts with the recommendation, is short, and does not mention the method. |
 | Refusal as a real choice | Shows yes and no as equals. No thumbs up, handshake, or picture that makes “no” look wrong. Marks it for a specialist check. |
 | Consequence that might not happen | Pictures an action the reader can take. Reports that the words must carry “may” and “unless”. |
 | No suitable picture | Uses no picture, with a reason, and does not add filler. |

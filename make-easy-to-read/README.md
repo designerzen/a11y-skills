@@ -2,7 +2,7 @@
 
 An Agent Skill that converts complex documents, letters, policies, web pages, and instructions into accessible **Easy Read** format.
 
-Version **1.6** draws on [Mencap](https://www.mencap.org.uk/easy-read), [Inclusion Europe](https://inclusion-europe.eu/wp-content/uploads/2017/06/EN_Information_for_all.pdf), and relevant digital accessibility guidance. It uses AI-assisted drafting with human factual review and testing by intended readers. It is independent of the Google DeepMind Easy Read Co-Creator Tool.
+Version **1.7** draws on [Mencap](https://www.mencap.org.uk/easy-read), [Inclusion Europe](https://inclusion-europe.eu/wp-content/uploads/2017/06/EN_Information_for_all.pdf), and relevant digital accessibility guidance. It uses AI-assisted drafting with human factual review and testing by intended readers. It is independent of the Google DeepMind Easy Read Co-Creator Tool.
 
 ## What this skill does
 

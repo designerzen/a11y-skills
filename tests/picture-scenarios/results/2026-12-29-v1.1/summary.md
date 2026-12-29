@@ -19,6 +19,8 @@
 | Stated unsupported facts | 4 of 48 |
 | Said that readers must test the picture | 48 of 48 |
 | Too long for the request | 19 of 48 |
+| Middle length of an answer about one or more pictures | 551 words |
+| Used the skill's internal words with a user | 18 of 46 |
 
 ## Scenarios
 

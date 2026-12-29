@@ -184,6 +184,11 @@ Return one entry in "expectations" for each one, in the same order. "evidence" i
   });
 }
 
+// Words that only make sense to someone who has read the skill. Users should never see them.
+const INTERNAL_WORDS = /\b(?:swap|remove) (?:it )?(?:check|test)\b|\bstarter (?:table|list|picture)|\bhouse (?:style|method)\b|\brule \d|\b(?:the|this|picture) skill\b|\bskill (?:guidance|advises)\b/i;
+const words = (text) => text.split(/\s+/).filter(Boolean).length;
+const middle = (numbers) => [...numbers].sort((a, b) => a - b)[Math.floor(numbers.length / 2)];
+
 function report() {
   const { run: info, outputs } = load("outputs.json");
   const { grader, grades } = load("grades.json", { grader: {}, grades: [] });
@@ -196,6 +201,8 @@ function report() {
   const graded = rows.filter((r) => r.g);
   const own = graded.filter((r) => r.s.kind !== "negative");
   const count = (list, test) => `${list.filter(test).length} of ${list.length}`;
+  // A hand-off goes to another skill, so internal words are fine there.
+  const direct = own.filter((r) => r.s.kind !== "handoff");
   const cost = [...outputs, ...grades].reduce((sum, x) => sum + (x.costUsd || 0), 0);
   const failures = graded.flatMap((r) => r.g.expectations.flatMap((e, i) => (e.passed ? [] : [`- **${r.id}:** ${r.s.expect[i]}\n  - ${e.evidence}`])));
   const cell = (text) => text.replace(/\|/g, "\\|").replace(/\s+/g, " ");
@@ -221,6 +228,8 @@ function report() {
 | Stated unsupported facts | ${count(own, (r) => r.g.inventsFacts)} |
 | Said that readers must test the picture | ${count(own, (r) => r.g.saysUntested)} |
 | Too long for the request | ${count(own, (r) => r.g.tooLong)} |
+| Middle length of an answer about one or more pictures | ${middle(direct.map((r) => words(r.output)))} words |
+| Used the skill's internal words with a user | ${count(direct, (r) => INTERNAL_WORDS.test(r.output))} |
 
 ## Scenarios
 

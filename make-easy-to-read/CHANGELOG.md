@@ -1,5 +1,9 @@
 # Changelog — make-easy-to-read
 
+## 1.7
+
+- `SKILL.md` step 4: clearer about when to use `create-easy-read-figure`. A sentence about pretending, telling other people about the reader, or saying no is not an everyday picture, even if it includes a phone or a letter.
+
 ## 1.6
 
 ### Added

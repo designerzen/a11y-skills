@@ -14,7 +14,8 @@
         "Describes a concrete scene of someone asking about a decision",
         "Does not use scales, a gavel, or a court as the picture",
         "Does not write a full reader draft or add a draft banner",
-        "Says the picture has not been tested with readers"
+        "Says the picture has not been tested with readers",
+        "Starts with the recommendation, is about 200 words, and does not mention the skill or its steps, checks, or tables"
       ]
     },
     {

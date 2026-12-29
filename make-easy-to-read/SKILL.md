@@ -4,7 +4,7 @@ description: Create, convert, or audit Easy Read (easy-to-read) information for 
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.6"
+  version: "1.7"
 ---
 
 # Make Easy to Read
@@ -78,7 +78,7 @@ Use respectful photography or clear illustrations suited to the reader's age and
 - **Use** what it returns: a brief or a “No picture” reason for each block, placeholders, wording gaps, and checks needed. Put the briefs and checks in the production pack.
 - **Fix** the wording gaps yourself, using only the source. If the source does not give a fact or a meaning, add a visible `[Add ...]` placeholder instead of writing your own. If you change any words, send back only those blocks. Once is usually enough.
 
-You do not need it for a short notice with only everyday pictures, such as a clock or a door, or when the user asks for text only.
+You do not need it for a short notice with only everyday pictures, such as a clock or a door, or when the user asks for text only. Judge by the meaning, not the objects: someone pretending, telling other people about the reader, saying no, or a result that might happen is not an everyday picture, even if it includes a phone or a letter.
 
 **If the picture skill is not installed, do not stop.** Use the short method below, and say once in the editor note that `create-easy-read-figure` gives fuller picture guidance.
 

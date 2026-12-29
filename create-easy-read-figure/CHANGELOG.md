@@ -1,5 +1,12 @@
 # Changelog — create-easy-read-figure
 
+## 1.2
+
+- Answers given directly to a user are short, start with the recommendation, and no longer mention the skill's own steps, rules, or tables. In a run of 50 scenarios, 19 of 48 picture answers were too long for the request. The full brief format stays for hand-offs, production packs, and picture banks.
+- The words must carry every condition in the sentence, including “if”, and that someone is pretending or lying.
+- The pressure check covers settings, props, and objects that change hands, such as a beach beside “paid holiday” or a bank card given to someone else.
+- A new last check reads the brief again and removes anything the answer warns against. The first short answers sometimes contradicted themselves.
+
 ## 1.1
 
 - Renamed from `choose-easy-read-pictures` to `create-easy-read-figure`. If you installed the old folder, delete it and install this one.

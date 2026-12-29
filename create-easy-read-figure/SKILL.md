@@ -4,7 +4,7 @@ description: Create, choose, brief, or check figures (supporting pictures) for E
 license: AGPL-3.0-or-later
 metadata:
   author: designerzen
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Create Easy Read Figure
@@ -74,7 +74,7 @@ Write one plain sentence: **who does what, and what changes for this reader**. T
 
 ### 2. List what a picture cannot show
 
-Pictures cannot reliably show **may, must, if, unless, not, only, how often, how likely, or how long**. Write down which of these the block contains, and check that the words say each one. If they do not, report a wording gap.
+Pictures cannot reliably show **may, must, if, unless, not, only, how often, how likely, or how long**, or that someone is **pretending or lying**. Write down which of these the block contains, and check that the words say each one. If they do not, report a wording gap.
 
 **For a penalty or threat, picture the action the reader can take, not the thing that might happen.** For “We may take you to court unless you pay or contact us”, show someone paying or phoning. A court building on its own says “you are going to court”. If the action picture could hide the warning, give the warning its own text-only block. For a health or safety risk, see the Risk row in the [starter table](./REFERENCE.md#2-starter-pictures-for-abstract-terms).
 
@@ -98,8 +98,9 @@ Choose by what the reader needs from the block:
 
 1. **Wrong readings.** List the most likely wrong readings. Reject the picture if any of them would change what the reader does or expects. Do not place the reader somewhere the source does not, such as inside a court; it looks like an instruction to go there. A vague picture wastes space; a misleading picture causes harm.
 2. **Swap.** Move the picture to a block with a different meaning. If it fits there equally well, it is too vague. Two people at a table with paper fit almost anything. Make the main object or action different and easy to see, such as a decision letter, a broken door, or a phone. If you cannot, use the scene once and leave the other blocks without a picture.
-3. **Pressure or promise.** Does it push the reader towards an answer, or suggest a result they may not get? A thumbs up beside a consent question says “agree”. Cash beside “you may be able to get this” says “you will be paid”.
+3. **Pressure or promise.** Does it push the reader towards an answer, or suggest a result they may not get? A thumbs up beside a consent question says “agree”. Cash beside “you may be able to get this” says “you will be paid”. Check the setting and the props too: a beach and a suitcase beside “paid holiday” can say “we pay for your trip”. An object that changes hands can say “give this away”, which is dangerous for a bank card, keys, or a password.
 4. **Remove it.** Take the picture away. If a fact is lost, report it as a wording gap, so that the fact is added to the words.
+5. **Read the brief again.** Do this last, when the brief is written. Look at every person, object, place, and face in it. Remove anything that you warn against elsewhere in the answer, that the source does not mention, or that makes two things look different when the words say they are the same.
 
 These checks are your own judgement. They are not evidence that readers understand the picture. Record reader testing as pending.
 
@@ -111,20 +112,37 @@ Statements that ask nothing of the reader, such as “We will check this policy 
 
 ## Outputs
 
-Use the [brief and picture bank formats](./REFERENCE.md#6-formats).
+### Answering a user directly
+
+Do the full method, but show only the result. Most people want one clear recommendation that they can use now.
+
+1. **Start with the recommendation:** what to show, or “use no picture”, in one sentence. If the picture needs a specialist, say “Do not use until a specialist has checked it” straight after.
+2. **Brief:** two or three sentences on the people, place, action, and objects.
+3. **Meaning:** the plain meaning, labelled as assumed if there is no source.
+4. **Avoid:** the two pictures most likely to be used by mistake, with a short reason for each. No more than two, even if you thought of others.
+5. **The words must say:** every condition in the sentence that the picture cannot show, such as “if”, “might”, and an amount or date. Then add the one or two most important other gaps, and stop.
+6. **Testing:** say that readers have not tested it, and give one question to ask them.
+
+- **Length:** aim for about 200 words for one picture, and about 80 more for each extra one. Cut repetition before you cut a safety point.
+- **Use everyday words in everything a user sees,** including a picture bank. Do not mention this skill, its steps, rules, checks, tables, or formats. Give the reason itself: write “this scene would fit any page”, not “this fails the swap check”.
+- **Leave out** image IDs, keywords, alternative text, asset status, placeholders, and lists of rejected pictures unless the user asks for them or is preparing a full document.
+
+Use the full [brief format](./REFERENCE.md#6-formats) for a hand-off, a production pack, or a picture bank.
+
+### What to give for each request
 
 - **One term or sentence:** Use the source or context the user gives. If there is none, state the meaning you assumed, offer one brief, and say which detail would change it. Ask first only for a high-stakes term, such as consent to treatment, where a wrong guess could mislead.
 - **A prompt:** Give the prompt, the plain meaning, and what to check in the finished image. Follow [generating images](./REFERENCE.md#4-generating-images). Generate the image only if the user asks and a tool is available.
-- **A check of existing pictures:** Run step 4 on each picture against the words beside it. Report misleading pictures first, then one picture used for two meanings, then vague ones. Suggest a replacement or no picture for each. Say if you could not see the pictures.
+- **A check of existing pictures:** Run step 4 on each picture against the words beside it. Use one or two sentences for each. Report misleading pictures first, then one picture used for two meanings, then vague ones. Suggest a replacement or no picture for each. Say if you could not see the pictures.
 - **A shared picture bank:** Make one entry for each meaning, not each word. A word with two meanings needs two entries.
-
-Report any wording gap a picture cannot fix, such as a consent sentence that does not say what happens if the reader says no.
 
 ## Before finishing
 
 - Every block has a picture that matches its words, or a reason to have none.
 - No picture suggests a certainty, promise, or answer that the source does not give.
 - No picture or symbol has two meanings, and no two briefs describe nearly the same scene.
+- No brief shows something that the answer warns against.
+- A direct answer starts with the recommendation, is short, and does not mention the method.
 - Each placeholder shows the same people, place, and action as its brief.
 - Assumed meanings are labelled, and missing pictures are not described as finished.
 - Pictures for safeguarding, abuse, mental capacity, and consent are marked “Do not use until a specialist has checked it.”
