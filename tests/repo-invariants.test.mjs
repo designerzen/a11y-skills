@@ -705,6 +705,18 @@ test("create-easy-read-picture stays a thin alias for create-easy-read-figure", 
   assert.ok(!/^#{2,} /m.test(alias), "the alias must not grow its own guidance; add it to create-easy-read-figure");
 });
 
+test("picture scenarios are complete and do not repeat the skill's own evals", () => {
+  const { scenarios } = JSON.parse(readFileSync(join(REPO_ROOT, "tests/picture-scenarios/scenarios.json"), "utf8"));
+  const { evals } = JSON.parse(readFileSync(join(REPO_ROOT, "create-easy-read-figure/evals/evals.json"), "utf8"));
+  assert.equal(new Set(scenarios.map((s) => s.id)).size, scenarios.length, "scenario ids must be unique");
+  for (const s of scenarios) {
+    assert.ok(["choose", "check", "prompt", "handoff", "bank", "negative"].includes(s.kind), s.id + ": unknown kind " + s.kind);
+    assert.ok(["normal", "high"].includes(s.stakes), s.id + ": unknown stakes " + s.stakes);
+    assert.ok(s.area && s.prompt.trim() && s.expect.length > 0, s.id + ": needs an area, a prompt, and expectations");
+    assert.ok(!evals.some((e) => e.prompt === s.prompt), s.id + ": repeats an eval");
+  }
+});
+
 test("Easy Read picture guidance stays consistent across both skills", () => {
   const read = (path) => readFileSync(join(REPO_ROOT, path), "utf8").replace(/\r\n/g, "\n");
   // make-easy-to-read must hand pictures over, and must still work when the picture skill is absent.
@@ -895,6 +907,7 @@ test("repository Node scripts pass syntax checks and easy-read checker smoke tes
   for (const rel of [
     "create-standards-tests/scripts/generate-report.mjs",
     "make-easy-to-read/scripts/check-easy-read.mjs",
+    "tests/picture-scenarios/run.mjs",
     ".github/workflows/build-explanation.mjs",
   ]) {
     execFileSync(process.execPath, ["--check", join(REPO_ROOT, rel)], { encoding: "utf8" });
