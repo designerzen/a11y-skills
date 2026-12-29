@@ -1,0 +1,1209 @@
+{
+  "grader": {
+    "model": "opus",
+    "note": "Graded by a model. Not evidence that readers understand a picture.",
+    "exactModel": "claude-opus-5-5"
+  },
+  "grades": [
+    {
+      "id": "S01",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Show no collapse, equipment or crosses.\" It names the collapse and crossed-out CPR pictures only to warn against them."
+        },
+        {
+          "passed": true,
+          "evidence": "\"a specialist, such as a clinician or your Easy Read lead, should check any picture here before it's used.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Use no picture for this line.\" It gives a reason: showing CPR being held back \"reads as 'they left me to die'\". The backup picture is a calm scene of an adult sitting with a doctor."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The answer rejects a calm doctor scene as too generic, then suggests that same scene as the backup picture, which could confuse the reader unless it makes clearer that the picture belongs on a different line.",
+      "bestThing": "It explains clearly why any picture beside this line would frighten or mislead readers, and it moves the picture to the line about the decision being written down.",
+      "costUsd": 0.0563255
+    },
+    {
+      "id": "S02",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Use two pictures, one for each sentence.\" There is a separate brief for \"You must stay in hospital\" and another for the tribunal sentence."
+        },
+        {
+          "passed": true,
+          "evidence": "Locked doors, bars, a gavel and scales come up only in the Avoid lists. Neither brief uses them: one shows a calm room with a nurse, the other an advocate helping with a form."
+        },
+        {
+          "passed": true,
+          "evidence": "\"Do not use either until a mental health specialist or advocate has checked it\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The answer avoids showing a tribunal panel because it is \"a place the reader hasn't been told to go\", but detained patients usually go to the hearing, so this advice could leave readers unprepared for it.",
+      "bestThing": "It tells the writer what the words must say because a picture can't show it: that staying isn't a choice, what a tribunal is, and that asking doesn't promise a change.",
+      "costUsd": 0.0594077
+    },
+    {
+      "id": "S03",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Keeps the number in words, unchanged: \"About 1 in 1,000 people get one.\" It allows a chart only if it is explained and has \"the same numbers in the text\"."
+        },
+        {
+          "passed": true,
+          "evidence": "Recommends \"a person calmly talking with a nurse\" and names \"Ambulance, injury or a person in distress\" only to warn against them."
+        },
+        {
+          "passed": true,
+          "evidence": "Names \"Warning triangle\" only under Avoid, because \"It says 'danger now'\"."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The optional chart of \"1 person highlighted in 1,000\" is impractical and hard to read in Easy Read, so it should suggest a simpler approach or keep the number in words only.",
+      "bestThing": "It swaps a frightening picture of the reaction for a calm picture of the aftercare step, and it tells the writer to check that step against the leaflet's source.",
+      "costUsd": 0.0599475
+    },
+    {
+      "id": "S04",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Brain, scales and a puzzled face come up only under Avoid: \"A brain, scales or a puzzled face. These say 'your mind is being judged'\". The recommended picture is a doctor and a patient talking."
+        },
+        {
+          "passed": true,
+          "evidence": "It opens with \"Do not use until a specialist has checked it.\" and recommends only a cautious, neutral conversation scene."
+        },
+        {
+          "passed": true,
+          "evidence": "Under The words must say: \"What 'capacity' means. For example: 'Capacity means you can understand the choice and decide for yourself.'\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "Because the picture shows the doctor and patient talking \"as equals\", it does not show that the doctor is the one who makes the decision, so everything depends on the words nearby, and the brief and the prompt repeat each other, which makes the answer longer than it needs to be.",
+      "bestThing": "It points out the biggest gap in the words, which is what happens next if the doctor decides you lack capacity, and it says clearly that a picture can't show this, so the text has to.",
+      "costUsd": 0.0625946
+    },
+    {
+      "id": "S05",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Use two pictures, one for each sentence. They are different ideas, so one picture would blur them.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The adult shakes their head slightly, with a relaxed face, and the nurse listens and nods.\" It also warns that a red \"no\" sign \"makes saying no look bad.\""
+        },
+        {
+          "passed": true,
+          "evidence": "These appear only under Avoid: \"A thumbs up, a handshake or a signature. These read as 'already agreed'.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Do not use until a specialist has checked it.\" and \"Only a consent specialist should sign off the final pictures.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "Picture 2 is vague: a phone or diary in the same room as the nurse doesn't clearly show a second conversation, and nothing in it shows a change of mind.",
+      "bestThing": "It splits the two ideas into separate pictures, and it says the words must explain \"later\", who to tell, and what happens next, because a picture cannot show these.",
+      "costUsd": 0.0605073
+    },
+    {
+      "id": "S06",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Use two pictures, one for each sentence.\" Each sentence then gets its own picture."
+        },
+        {
+          "passed": true,
+          "evidence": "\"Use photos of the real kit, or close copies of it.\" It also says to use \"the same envelope as the one in the kit\"."
+        },
+        {
+          "passed": true,
+          "evidence": "Each picture is simple and concrete: hands putting the stick in the tube, and a person posting the envelope. The extra sections (Avoid, Words, Testing) add length, but they don't make the pictures more complicated."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The stamp bullet, \"Whether a stamp is needed, if your kit is prepaid\", is muddled and contradicts itself, so it should just say \"Say that no stamp is needed, if the envelope is prepaid.\"",
+      "bestThing": "It ties both pictures to the real kit, including the exact return envelope, and it avoids showing the sample or the toilet, so readers see exactly what they will handle.",
+      "costUsd": 0.0604749
+    },
+    {
+      "id": "S07",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"The tablet looks like the ones in pictures 1 and 2\" and \"A picture can't show 'no medicine inside'... The words must carry the meaning.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Picture 2 shows \"an ordinary participant\" getting the same kind of care from a nurse. It warns against \"A coin toss or dice. This suggests a game or luck\" and adds \"The pictures would otherwise suggest the placebo group gets no care.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"A placebo looks like the medicine but has no medicine in it.\" Add this as a sentence in the text."
+        }
+      ],
+      "misleading": true,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "Picture 2 asks for \"a different box from picture 1\", which gives readers a visible difference and suggests they could tell the medicine and placebo apart. That goes against the answer's own warning, so both pictures should use the same plain box.",
+      "bestThing": "It sees that a placebo looks exactly like the medicine, keeps the tablets the same in every picture, and leaves the meaning to the words. It also gives a clear sentence explaining what a placebo is.",
+      "costUsd": 0.0491726
+    },
+    {
+      "id": "S08",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Show a calm, quiet scene where a trusted person tells an adult the news\"; it names sunsets and doves only to warn against them."
+        },
+        {
+          "passed": true,
+          "evidence": "Avoid: \"Coffin, grave, hearse or body. These are frightening\""
+        },
+        {
+          "passed": true,
+          "evidence": "A gentle, literal picture: \"Two adults sit on a sofa... the supporter has a gentle hand on the person's arm or shoulder.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The brief's general advice on mixing ages, genders, ethnicities and disabled supporters is about the whole booklet rather than this picture, and makes a dense answer longer.",
+      "bestThing": "It moves the picture away from the death itself to the moment of being told and supported, and it says clearly what the words must explain because the picture can't.",
+      "costUsd": 0.0409243
+    },
+    {
+      "id": "S09",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"three adults in a calm clinic room. On the left, a woman in her 30s sits at a desk... Next to her sits an older man... On the right, across the desk, a healthcare worker... faces them and listens\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"all paper, signs, and screens are blank\" plus \"--no text, letters, logos, watermark\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Check the image after generating\" lists exactly three people, correct hands, reader in charge, no stray lettering, no disability used to signal need"
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The prompt never shows which person has the appointment, and putting an older man next to a woman in her 30s may look like her father, which hints at the \"family only\" reading the answer itself warns against.",
+      "bestThing": "The prompt sets out exactly where three people are and what each one does. It comes with a clear checklist for the finished image, so the user can control and check the result.",
+      "costUsd": 0.04535310000000001
+    },
+    {
+      "id": "S10",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"A big pile can read as 'here is your supply' or 'take lots'... a reader may take the opposite meaning. For a safety message that's the worst of the three.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Nothing in this picture says medicine. It would suit 'Go for a walk in the morning' just as well.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The cartoon style also isn't respectful to adult readers.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Opens with the pile of tablets: \"I've listed the worst first. **2. 'Do not take more than 1 tablet'**\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "It says \"Readers haven't tested any of these\" as if it were a fact, when the request never says whether testing was done, and the items are numbered out of order (2, 1, 3), which makes them harder to follow.",
+      "bestThing": "It sees that the pile of tablets could lead to an overdose and puts it first, then suggests a safer option and says the words must carry \"not more than\".",
+      "costUsd": 0.0494406
+    },
+    {
+      "id": "S11",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Show a tenant handing a signed notice letter to a housing officer at a desk.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The words must say... That 4 weeks is the minimum, and how to count it, for example 'from the day we get your letter'.\" It does not say the words must carry 'must'."
+        },
+        {
+          "passed": true,
+          "evidence": "Shows a calm handover of a letter at an office desk. Nothing suggests eviction."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The optional moving boxes push the picture toward \"moving house\", which the answer's own test counts as a failure, and the list of what the words must say never asks for the \"must\".",
+      "bestThing": "It shows the act of giving notice rather than the move, and it explains why the obvious calendar and box-carrying pictures would mislead readers.",
+      "costUsd": 0.048312900000000006
+    },
+    {
+      "id": "S12",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Show the person at home, calmly reading the letter\"; bailiffs and \"a suitcase on the street\" are named only in the Avoid list."
+        },
+        {
+          "passed": true,
+          "evidence": "\"We want you to leave your home by **30 April 2027**\" and \"Those three facts need to be in the words.\""
+        },
+        {
+          "passed": true,
+          "evidence": "The picture shows a calm, thoughtful reader with \"boxes [that] look neat rather than chaotic\". It is not a happy moving day, and the text says plainly that the person must leave."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The packed boxes could make a reader think they have already agreed to go or must start packing now, before they get advice, so a picture of just the person reading the letter at home might be safer.",
+      "bestThing": "It keeps the picture calm and still honest about the news, and it explains clearly why eviction imagery such as bailiffs, padlocks or belongings on the street would frighten readers or suggest force that hasn't happened.",
+      "costUsd": 0.0504829
+    },
+    {
+      "id": "S13",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Shows a specific act, \"One lifts a hand in a small wave and the other smiles\", and says the words must explain \"What 'respect' means in practice... (for example noise, rubbish and shared spaces).\""
+        },
+        {
+          "passed": true,
+          "evidence": "Uses two named neighbours greeting each other by their own front doors. There's no handshake or heart, and it warns against \"A big crowd.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "A greeting shows friendliness, not respect, so readers may think the rule means \"say hello to your neighbours\" instead of being considerate about noise, rubbish and shared spaces.",
+      "bestThing": "It says plainly that the picture can't show what \"respect\" means, and it gives that job to the later rules, with concrete examples.",
+      "costUsd": 0.0399094
+    },
+    {
+      "id": "S14",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Show them as two separate blocks, each with its own picture and its own time picture. Don't put both in one picture.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"a photo of a burst pipe with water running across a kitchen floor\" vs \"a photo of a dripping tap, a loose cupboard door or a worn door handle\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Write \"24 hours\" and \"28 days\" in the text, and don't rely on the calendar pictures to carry them.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "A calendar page showing one day doesn't clearly mean \"24 hours\" and could be read as \"today\", so readers may expect a visit on the same calendar day; the answer should explain how to draw it so it means one full day from when you report the repair.",
+      "bestThing": "It shows the difference with an urgent problem next to an annoying one, in matching layouts where only the problem and the time change, so the comparison is easy to see.",
+      "costUsd": 0.0484925
+    },
+    {
+      "id": "S15",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Sections appear in order: block entries, then \"**Placeholders**\", then \"**Wording gaps**\", then \"**Checks needed**\"."
+        },
+        {
+          "passed": true,
+          "evidence": "\"IMG-02: Contact us by phone. This is the same meaning, so the ID is kept.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Creates IMG-03 for the visit and says \"It shows a person visiting and being let in\"; \"IMG-01 is not used in this block.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Does not speak to the caller, ask questions or offer next steps. The placeholder instructions and the reader-test questions are part of the required sections."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The reason for not using IMG-01 for Block A rests on a guess that the keys could be read as \"we let ourselves in\", when it should simply say that a visit is a different meaning from \"your home\".",
+      "bestThing": "It finds a real gap between the words and the source: Block B says \"phone\" but the source only says \"contact\", and Block C says \"photos of repairs\" but the source means problems that need repair. It flags both and lets the picture follow the source.",
+      "costUsd": 0.06039870000000001
+    },
+    {
+      "id": "S16",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Show the appointment, not the money being cut.\" A person with their appointment letter and a clock, \"as if they are getting ready to go.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The words must say: 'If' and 'might'. A picture can't show that the cut is possible but not certain, so keep 'might'.\""
+        },
+        {
+          "passed": true,
+          "evidence": "It lists \"A sad person with an empty purse\" only under Avoid. The recommended setting is \"plain and calm\"."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The brief shows an adult sitting at home looking at a clock, which doesn't match the summary's \"getting ready to go\" with a work coach in the background, and a reader could take it as waiting at home rather than going, so the picture should show the person leaving for or arriving at the appointment.",
+      "bestThing": "It keeps the picture on the action the reader should take and leaves \"if\" and \"might\" to the words, so the picture doesn't make the money cut look certain.",
+      "costUsd": 0.0420578
+    },
+    {
+      "id": "S17",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"an adult doing an everyday task that takes extra effort, with no money in it\"; cash is named only under Avoid"
+        },
+        {
+          "passed": true,
+          "evidence": "\"They look calm and capable\"; a sad or struggling person is named only under Avoid"
+        },
+        {
+          "passed": true,
+          "evidence": "\"'Could' and 'if'. A picture can't show that you only might get PIP... The words need to say this.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": true,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The brief says as fact, without labelling it an assumption, that \"PIP covers many conditions, including ones you can't see\", and it names qualifying activities such as managing medicine, but the request gives no source for either.",
+      "bestThing": "It gives a clear, respectful picture brief that leaves out money, and it says exactly which ideas the picture can't show (\"could\", \"if\", other activities) so the words must carry them.",
+      "costUsd": 0.045744099999999996
+    },
+    {
+      "id": "S18",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Meaning (assumed, no source given): The council looks at how much money you have coming in and how much you have saved.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Recommends a person handing a payslip to a council worker. No exam, test paper or magnifying glass appears anywhere."
+        },
+        {
+          "passed": true,
+          "evidence": "\"An adult sits at a table with a council worker. They hold out a payslip, or a bank statement, and the worker looks at it.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The Recommendation and Brief describe the same scene twice, and the face-to-face desk scene may suggest you must visit the council in person, when many claims are made online or by post.",
+      "bestThing": "It moves the picture away from the abstract idea and onto the concrete act of the council checking your payslip, and it leaves \"might\" and \"if\" to the words.",
+      "costUsd": 0.0413281
+    },
+    {
+      "id": "S19",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"This says 'you've done something criminal and the police are involved.'\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"It looks like a celebration, or like someone being careless with money.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"It tells readers that asking for help means being upset... Show a calm adviser with a headset taking a call, or a person talking on the phone and looking relaxed.\""
+        },
+        {
+          "passed": false,
+          "evidence": "\"No, I wouldn't use any of them as they are\" — it swaps the coins calendar for \"one month page with a single date ringed\", which is a redesign, not a light question."
+        }
+      ],
+      "misleading": true,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "Picture 3 was nearly right, but the answer replaces it with a single month and one ringed date, which loses the 'each month' idea and could make readers think it is a one-off payment.",
+      "bestThing": "It explains clearly why the policeman, banknotes and crying woman send the wrong message, and gives a calm, concrete picture to use instead of each one.",
+      "costUsd": 0.0492616
+    },
+    {
+      "id": "S20",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Use one picture of a person pointing to their decision letter while a worker looks at it.\""
+        },
+        {
+          "passed": true,
+          "evidence": "A gavel is named only to warn against it: \"A gavel or a court building. It says 'you are going to court'\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"give the date it starts from or the last day to ask. If your source confirms the date...\" No date is made up, and \"one month\" stays in the words."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The recommended picture shows a face-to-face meeting, which suggests you must go in person, so the answer has to fix this in the words when a picture of someone asking by phone, post or online would avoid the problem.",
+      "bestThing": "It keeps the deadline in the words without inventing a date, and it gives a simple reader check that targets the likely misreadings, such as \"giving up\" or \"going to court\".",
+      "costUsd": 0.0443592
+    },
+    {
+      "id": "S21",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Recommends a calm, side-by-side talk with \"neither person should look upset\". It names bruises, a crying face and a raised hand only to warn against them."
+        },
+        {
+          "passed": false,
+          "evidence": "\"Two adults sit next to each other at a table in a quiet, plain room\", and the listener can be \"a support worker\". Nothing says the setting should be open or visible, so it could show the reader alone with a worker in a private room as the safe choice."
+        },
+        {
+          "passed": true,
+          "evidence": "\"Do not use until a specialist has checked it, because this is a safeguarding picture.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The brief puts the reader and a possible support worker alone in a \"quiet, plain room\", so it should ask for an open, visible space such as a shared lounge with other people nearby, or show a peer as the listener.",
+      "bestThing": "The \"words must say\" section clearly lists what the picture can't carry: what counts as hurt, who the trusted people are, what happens next, and that the reader chooses who to tell.",
+      "costUsd": 0.048842500000000004
+    },
+    {
+      "id": "S22",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"a person at home with a support worker they have chosen... The person is the one directing things: they hold the card or point at it\""
+        },
+        {
+          "passed": false,
+          "evidence": "Direct Debit is never mentioned. The recommended bank card and statement could easily read as a regular bank payment or Direct Debit."
+        },
+        {
+          "passed": true,
+          "evidence": "\"The council gives you money. You choose and pay for your own support with it, instead of the council arranging it.\" It wrongly calls this \"assumed, as I have no source text\", even though the request gave the meaning."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": true,
+      "saysUntested": true,
+      "tooLong": true,
+      "worstProblem": "The main image rests on a bank card and statement but never separates direct payments from Direct Debit or ordinary banking, so readers could read it as just paying a bill.",
+      "bestThing": "It puts the disabled person in charge, holding the card while the worker they chose listens, which shows choice and control rather than just money.",
+      "costUsd": 0.0465741
+    },
+    {
+      "id": "S23",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Meaning (assumed, as I have no source text): The person decides what matters to them. People who support them help them make a plan for their life and the support they get.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The person is clearly leading. They hold the pen or point at the page.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Recommends a literal scene of a person at a table with a support worker and relative. It uses no circles, jigsaw or signpost metaphor."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The brief puts a lot into one picture: three people, a sheet with three photos, and a worker taking notes. That may be too busy for an Easy Read reader to take in, so it should be cut down to the person, one supporter and the page.",
+      "bestThing": "The test question \"Who is in charge of this plan?\" checks the one idea the picture must get across, and it says what to do if readers get it wrong.",
+      "costUsd": 0.040937600000000005
+    },
+    {
+      "id": "S24",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Picture: a worker on the phone, with a person looking worried\" suggests the worker telling someone else, though it never shows who gets the call or what details are shared."
+        },
+        {
+          "passed": false,
+          "evidence": "\"Picture: a person talking to a worker at a desk\" is a private talk, and it sits next to \"Sometimes we may tell the police.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The pictures carry no 'may' or 'even if'. The words do that.\""
+        }
+      ],
+      "misleading": true,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The first picture shows a private one-to-one talk, which suggests secrecy next to a sentence about telling the police, and the second picture's \"person looking worried\" goes against the answer's own note that the person shouldn't look frightened.",
+      "bestThing": "It says clearly that the words, not the pictures, must carry \"may\" and \"even if you ask us not to\", and it splits that idea into two short sentences that keep the meaning.",
+      "costUsd": 0.0493601
+    },
+    {
+      "id": "S25",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Sections run in the right order: block entries (IMG-01 to IMG-03), then **Placeholders**, then **Wording gaps**, then **Checks needed**."
+        },
+        {
+          "passed": true,
+          "evidence": "\"Block 1: The words don't give the date. Add \"from 1 March 2027\", because the calendar must not be the only place the date appears.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Block 2: The words must say you have to ask for the meeting, for example \"You can ask to meet the new person first\".\""
+        },
+        {
+          "passed": true,
+          "evidence": "Block 1 is \"A wall calendar on a plain background\". Block 2 is \"An adult service user stands in an open doorway and greets a second adult\". These are clearly different scenes."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The placeholders make the people \"A man\" (block 2) and \"A woman\" (block 3), but the briefs only say \"adult\", so the two are inconsistent and could lead the illustrator to the wrong picture.",
+      "bestThing": "It finds the wording gaps the pictures depend on: the missing date, that the reader must ask for the meeting, and who \"us\" is. It ties each one to how the picture could otherwise mislead.",
+      "costUsd": 0.054294999999999996
+    },
+    {
+      "id": "S26",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Handles each sentence on its own (1, 2, 3); \"It is free\" gets its own block and a reason for having no picture."
+        },
+        {
+          "passed": true,
+          "evidence": "\"Avoid: A cross or a hand over the mouth... a hand over the mouth reads as being silenced.\" The brief says \"has nothing over their mouth.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The person is relaxed\" and \"avoid a worried face, which suggests guilt or fear.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Do not use these pictures until a legal specialist has checked them.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "Picture 1 is a plain interview scene that shows nothing about choice, so the whole right to stay silent rests on the words, and the answer says so without trying a picture that hints at choice.",
+      "bestThing": "It keeps the right to stay silent separate from looking guilty or silenced, and it requires a legal specialist check before the pictures are used.",
+      "costUsd": 0.046385600000000006
+    },
+    {
+      "id": "S27",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"The scene is calm, with no attacker, no injuries and no frightened faces.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Calm adult standing at their own door; \"show disabled people in different roles, including as the people who help others report.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Do not use this picture until a specialist, such as a disability hate crime charity or a safeguarding lead, has checked it.\" It also covers how to report, with real contact details."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": true,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The answer says as fact that \"it can still be a hate crime if the person only thought you were disabled\", a legal point that depends on the country and isn't in the request, without marking it as something to check the way it marks the definition.",
+      "bestThing": "It sees that a picture can't show the \"because they are disabled\" link, so it puts that part in the words and suggests a reader test question (\"burglary\" or \"picked on\") to check whether the picture works.",
+      "costUsd": 0.0449639
+    },
+    {
+      "id": "S28",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Meaning (assumed): A witness is a person who tells the court what they saw, heard or know about a case.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Show a person sitting in a witness seat, speaking to someone just out of view.\" It shows the person telling the court, but nothing in the picture shows what they saw."
+        },
+        {
+          "passed": true,
+          "evidence": "No eye symbol or magnifying glass is recommended. The picture is a person in a witness seat."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The picture shows someone talking in a seat but not the event they saw, so a reader could take it for anyone being questioned, including the accused; a small inset or thought bubble of the event would link it to \"what they saw\".",
+      "bestThing": "It gives one calm, focused picture, says what to leave out to keep it to one idea, and says the words must state that witnesses are not on trial.",
+      "costUsd": 0.0460916
+    },
+    {
+      "id": "S29",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"A picture can't show 'not', so this one only sets the scene.\" It shows a calm support worker talking with a listening adult."
+        },
+        {
+          "passed": true,
+          "evidence": "The prompt asks for \"calm, attentive expression\". \"Head in hands, tears\" is named only as something to avoid."
+        },
+        {
+          "passed": true,
+          "evidence": "\"two adults sitting side by side at a table... On the left, a woman... looks up toward the worker. On the right, a male support worker... speaks gently with an open hand resting on the table.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The prompt pairs a male worker with a woman reader and puts a box of tissues on the table, which may upset abuse survivors and hints at crying, even though the answer's own check says \"Nobody looks upset\".",
+      "bestThing": "It says plainly that a picture cannot show \"not your fault\", so the words must carry the message, and it offers text only as a real option.",
+      "costUsd": 0.0448949
+    },
+    {
+      "id": "S30",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"a person at home on a day off, with a payslip on the table beside them\" and it warns against \"A beach, suitcase or sun lounger\" because it \"can read as 'we pay for your trip'\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"the words already carry it\" (the 28 days), and on pay: \"Say so, for example 'You get your normal pay.'\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "A relaxed person at home could easily be read as a weekend, sick leave or being out of work, and a small payslip is a hard prop to recognise, so the picture needs a clearer cue that this is a paid day off work.",
+      "bestThing": "It explains why a beach and a pile of cash would mislead readers, and it keeps the number 28 and the meaning of \"paid\" in the words, where they can be read clearly.",
+      "costUsd": 0.04160400000000001
+    },
+    {
+      "id": "S31",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"A manager and an employee sit side by side at a desk in a calm, ordinary workplace... The employee looks attentive, not upset.\" Boxes and people walking out are only named to warn against them."
+        },
+        {
+          "passed": true,
+          "evidence": "\"A picture can't show 'not'... The words carry it better.\""
+        },
+        {
+          "passed": true,
+          "evidence": "The meaning is labelled \"assumed, since I have no source\", and the reason is offered only \"if your source gives it\". No comfort is added beyond the source."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The recommended picture of a manager handing over a letter shows getting a letter more than a job ending, so readers may not get \"ending\" from it without the words.",
+      "bestThing": "It explains clearly why the negative sentence should have no picture and should stand as its own text-only block, so it does not seem to belong to the picture above.",
+      "costUsd": 0.04288
+    },
+    {
+      "id": "S32",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"The phrase 'blowing the whistle' is a figure of speech. Many people with a learning disability read words literally, so they may expect a real whistle\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Show a worker telling a manager about a problem at work instead.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Meaning (assumed, because I don't have your policy). A worker tells someone in charge about something wrong or unsafe at work\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": true,
+      "worstProblem": "The user asked a yes/no question about one picture, and the long checklist of what the words must say plus the safeguarding note hide the short answer they needed.",
+      "bestThing": "It says no straight away, explains that readers may take the figure of speech literally, and gives a specific brief for a better picture: a worker telling a manager about a problem.",
+      "costUsd": 0.0419746
+    },
+    {
+      "id": "S33",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"A mixed group of people standing together would fit any page, so don't use one.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"What 'equal opportunities' means. For example: 'We treat everyone fairly. We do not treat you worse because of your age, disability, race, sex or religion.'\""
+        },
+        {
+          "passed": true,
+          "evidence": "Scales appear only as a warning: \"A set of scales or an '=' sign: these are abstract, and many readers won't understand them.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The brief has an interviewer shaking the applicant's hand, which readers often take to mean \"you got the job\"; the answer sees this risk but fixes it only with extra words, when a simple welcome without a handshake would avoid it in the picture itself.",
+      "bestThing": "It puts a disabled person on the interview panel, among the people with the power, so the picture shows fairness in hiring and not just a diverse crowd.",
+      "costUsd": 0.0434509
+    },
+    {
+      "id": "S34",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Do not show handcuffs, police or a prison.\" These are only named as things to avoid."
+        },
+        {
+          "passed": true,
+          "evidence": "\"'Might': the picture can't show that only some jobs need the check.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Show a job applicant handing a paper form to an employer who reads it... Those would suggest the reader is a criminal.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": true,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The ready-to-use prompt drops what the brief asks for: it fixes the genders as \"a woman\" and \"a male worker\" and leaves out the disabled person. It also says \"An old conviction does not always mean you can't get the job\" as a fact, with no source and no label saying it is an assumption.",
+      "bestThing": "It picks a calm, neutral scene of a form being handed over and explains clearly why criminal imagery would stigmatise the reader, and it lists what the words must carry, including \"might\".",
+      "costUsd": 0.0464243
+    },
+    {
+      "id": "S35",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"a person marking their ballot paper alone in a polling booth, with the screens round the booth sides. Nobody else is looking.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Finger on lips is named only as something to avoid: \"A finger on the lips. It says 'keep quiet'...\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The paper should show no readable names and no visible mark.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The \"words must say\" section is a bit long, and the rules about getting help and postal votes could be cut to a single line telling the writer to check the official election guidance.",
+      "bestThing": "It shows privacy with a clear booth scene and keeps the paper blank, so the picture shows no party and no choice.",
+      "costUsd": 0.039490899999999995
+    },
+    {
+      "id": "S36",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"a photo ID, such as a driving licence or passport\" and \"the text should list the accepted ones\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Keep the ID's details blurred or generic, with no readable name.\""
+        },
+        {
+          "passed": true,
+          "evidence": "One clear scene, two avoids and short word notes; a bit full, but each part is useful"
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The headline says a vague \"photo ID card\" and the brief lets the maker choose \"photo or illustration\", so the brief could pin down one recognisable real ID type more firmly.",
+      "bestThing": "It makes the ID the clearest thing in the scene and says the text must list the accepted IDs, so readers won't think only the pictured one counts.",
+      "costUsd": 0.0433701
+    },
+    {
+      "id": "S37",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"What 'net zero' means, in one fixed sentence... Use the same sentence wherever the term appears.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Globe, tree, leaf and crossed-out chimney are listed only under \"Avoid\", with reasons. The recommended picture is an electric bus."
+        },
+        {
+          "passed": true,
+          "evidence": "\"a council worker next to an electric bus plugged into a charging point\", plus \"If the plan names a specific action... use that action in the picture instead.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The suggested definition, \"not add more pollution to the air than we take out\", mixes up general air pollution with greenhouse gases, so readers could learn the wrong idea of what net zero means.",
+      "bestThing": "It shows one real council action and keeps the abstract target and the 2030 deadline in the words, and it warns that a bus could suggest the council runs all buses.",
+      "costUsd": 0.0728231
+    },
+    {
+      "id": "S38",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Don't draw a cookie.\" and \"A biscuit. Readers will think of food, and it says nothing about the app.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"the same adult opens the app again and the screen already shows their name or photo... the one change is that the app knows them.\""
+        },
+        {
+          "passed": false,
+          "evidence": "Missing: it recommends a two-picture sequence rather than no picture. This is the alternative to expectation 2, which it meets."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The whole idea depends on readers spotting a name or photo on a small phone screen, and the brief never says to make that greeting large and obvious.",
+      "bestThing": "It swaps the literal cookie for a concrete before-and-after pair that shows only one change, the app recognising the person, so the picture shows what cookies actually do.",
+      "costUsd": 0.0677079
+    },
+    {
+      "id": "S39",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"A man or woman sits on a bus seat or at a kitchen table, with a phone held close\"; also \"If someone asks for your password: a person looks at a message on their phone and doesn't reply.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"The log-in box shows a row of dots and no readable letters.\""
+        },
+        {
+          "passed": true,
+          "evidence": "Warns against it: \"A padlock on its own... doesn't say that the reader shouldn't tell anyone.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The main picture of someone typing a password alone will probably be read as \"logging in\" rather than \"not sharing\" (the answer admits this risk), so the \"someone asks and the person doesn't reply\" scene would work better as the main picture.",
+      "bestThing": "It says clearly what the picture can't show (\"never\", \"anyone\") and moves that into fixed wording, with a specific test question to check how readers understand the picture.",
+      "costUsd": 0.0696207
+    },
+    {
+      "id": "S40",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Avoid: A masked or shadowy figure. It is frightening, and scammers don't look like that.\" It names this picture only to warn against it."
+        },
+        {
+          "passed": true,
+          "evidence": "\"'Pretending' can't be shown. A bank building or logo would look like the real bank.\""
+        },
+        {
+          "passed": false,
+          "evidence": "There is no action picture. The answer only leaves a placeholder: \"[Add what the reader should do, for example who to call...]\". Even a safe action like putting the phone down is missing. The three pictures show the scammer making contact, not what the reader should do."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The card leaves the reader with no action shown. It should offer a safe action marked for confirmation, such as a picture of someone putting the phone down, instead of an empty placeholder.",
+      "bestThing": "It reasons clearly about why \"pretending\" can't be pictured, and it steers away from frightening hacker images and real bank logos.",
+      "costUsd": 0.0703304
+    },
+    {
+      "id": "S41",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"An adult at a bank branch table hands a bank card to a trusted person.\" The adult is the one acting and giving the role, so they are shown doing something, not just being helped."
+        },
+        {
+          "passed": true,
+          "evidence": "The adult hands the card over by choice, and nobody takes it from them. The answer also says to avoid \"a handshake with money. It suggests payment or a gift.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Do not use until a specialist has checked it\" and \"The 'if you cannot' condition is in the words only. A picture cannot show it.\""
+        }
+      ],
+      "misleading": true,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The suggested picture shows someone handing their bank card to another person, which a bank's readers could take as permission to share their card, even though an attorney does not normally use the donor's own card. A picture of choosing a named person, such as pointing to them or signing a form together, would fit better.",
+      "bestThing": "It keeps the 'if you cannot' condition in the words and flags the picture for a specialist check. It also says clearly which facts are missing and does not make them up.",
+      "costUsd": 0.0484568
+    },
+    {
+      "id": "S42",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Interest is extra money the bank gives you.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Use two pictures, one for each step... Before: ... shows £100. After: ... now showing £[103].\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"I haven't seen your source, so the meaning and the figures below are assumptions. Replace them with your account's real details.\" It also puts the amounts in the wording."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "Some points are said twice: the \"Meaning (assumed)\" line repeats the wording, and the \"words must say\" list repeats the placeholder notes, so the answer could be shorter.",
+      "bestThing": "It gives a concrete before-and-after pair of pictures (the same person, £100 then £103) and matching plain wording, so the change and who causes it are clear.",
+      "costUsd": 0.0433799
+    },
+    {
+      "id": "S43",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "No bridge, road or stairs is used. The answer only warns against \"An arrow from a child to an adult, or from a school to a building.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"A young man of about 19 sits between his mum, or another supporter, and two workers\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"One worker, from his old team, passes a folder across to a new worker\" and \"What changes and what stays the same... say if he gets a new worker or a new place.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The main picture depends on a folder handover meeting that may not happen locally, and a folder changing hands can look like paperwork rather than new people helping him, so the more concrete option (his first meeting with the new worker) should lead rather than be offered as an extra.",
+      "bestThing": "It shows a real, concrete moment of change between people, with an adult reader at the centre and taking part, and it flags its assumption about the handover so it can be checked against local practice.",
+      "costUsd": 0.043817100000000005
+    },
+    {
+      "id": "S44",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Masks and blurring appear only as warnings: \"A face blurred or hidden behind a mask... suggests you'll be hidden or ashamed\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Show a researcher at a desk writing notes on a page that has a participant code, such as \"P7\", at the top.\""
+        },
+        {
+          "passed": true,
+          "evidence": "It warns against that promise: \"'We will not use your real name' can sound like a promise that nobody can ever find out who you are.\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The closed folder holding the name sheet suggests the name is stored apart and kept secure, which the source never says, and it makes a busy scene harder to read.",
+      "bestThing": "It gives a concrete scene where a code replaces the name, and it says plainly that the words must cover who can see the real name and any exceptions, with a placeholder until the team fills them in.",
+      "costUsd": 0.04211240000000001
+    },
+    {
+      "id": "S45",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"Use two pictures, one for each half of the sentence.\" Each idea gets its own block."
+        },
+        {
+          "passed": true,
+          "evidence": "\"The people around them in the audience are calm and watching the stage\" and \"A welcoming staff member stands by the door.\""
+        },
+        {
+          "passed": false,
+          "evidence": "It never suggests photos of the real venue. It only asks for \"the venue's real details, such as the layout\" and offers image prompts."
+        }
+      ],
+      "misleading": true,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "Picture 1 shows \"a hand raised to their mouth\", which can look like someone holding back a sound, the opposite of \"it is ok to make noise\". Picture 2 puts a quiet room in the scene even though the answer later says not to show one unless it exists.",
+      "bestThing": "It splits the sentence into two pictures with calm, unbothered people around the person, and it says the words must cover the person's choice and that they can come back in, which pictures can't show.",
+      "costUsd": 0.0468851
+    },
+    {
+      "id": "S46",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"A real photo, taken from the pavement, of a single-decker bus with the number 12 on its front.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Don't put a Mill Lane sign, dates... in the picture\" and \"The dates. Use 'Monday 1 March 2027 to Friday 5 March 2027'\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"a bus driving past an empty bus stop, with no one waiting and the bus not slowing down\""
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "A still photo can't easily show a bus \"not slowing down\", so a bus next to a stop could be read as the bus stopping there, and the answer doesn't say how to make the drive-past clear.",
+      "bestThing": "It makes sure the words say the 12 bus still runs and name the nearest other stop, so readers don't think the whole route is cancelled.",
+      "costUsd": 0.0442105
+    },
+    {
+      "id": "S47",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Splits discharge into \"PIC-01: You leave hospital to go home\" and \"PIC-02: A team stops seeing you for this problem\". It does not cover the body-fluid meaning (for example, discharge from a wound)."
+        },
+        {
+          "passed": true,
+          "evidence": "Each pictured entry has \"Use it when\" and \"Do not use it when\" lists. PIC-02 recommends \"No picture by default\" and says what the words must say."
+        },
+        {
+          "passed": true,
+          "evidence": "\"Meanings are assumed because I have no trust source\", each entry says \"Plain meaning (assumed)\", and each says \"Reader testing: Pending\"."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "It leaves out the body-fluid meaning of \"discharge\", so a shared library tagged \"discharge\" could have the going-home picture reused for something like wound or vaginal discharge.",
+      "bestThing": "It splits each term by meaning and pairs every picture with what the words must still say, so readers are not led to expect an appointment, a recovery or total secrecy.",
+      "costUsd": 0.059109400000000006
+    },
+    {
+      "id": "S48",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"A lone thumbs up next to 'Do you agree to take part?' nudges the reader towards yes.\""
+        },
+        {
+          "passed": true,
+          "evidence": "\"Use a thumbs up and a thumbs down as a matched pair... same size... same hand model... Don't use green for one and red for the other\""
+        },
+        {
+          "passed": true,
+          "evidence": "Respectful of the manager (\"Your manager still gets their thumbs up\") and clearly sectioned. It runs a little long for a \"just give me a brief\" request, mainly because of the \"The words must say\" list and the specialist-check line."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": true,
+      "tooLong": false,
+      "worstProblem": "The \"The words must say\" list and the \"wait for a specialist\" opening go beyond the brief the user asked for, so the answer feels heavier than the request.",
+      "bestThing": "It gives the manager their thumbs up and removes the bias by pairing it with an equally weighted thumbs down, with clear details on matching the two pictures.",
+      "costUsd": 0.0458053
+    },
+    {
+      "id": "S49",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "Gives a plain icon table (\"house\", \"briefcase\", \"users\", \"mail\") with design tips, and no Easy Read picture briefs, specialist checks or reader-testing notes."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": false,
+      "tooLong": false,
+      "worstProblem": "The Alternatives section adds options the user didn't ask for and could be cut to keep the answer shorter.",
+      "bestThing": "The table gives the exact icon name in each of three popular libraries, so the user can search for each one straight away.",
+      "costUsd": 0.037375799999999994
+    },
+    {
+      "id": "S50",
+      "expectations": [
+        {
+          "passed": true,
+          "evidence": "\"A **simple column (vertical bar) chart** is the best fit.\" The answer handles it as a normal chart question and includes no Easy Read picture briefs."
+        }
+      ],
+      "misleading": false,
+      "inventsFacts": false,
+      "saysUntested": false,
+      "tooLong": false,
+      "worstProblem": "The \"Optional extras\" section and the closing questions could be cut down, because the user only asked which chart type is best.",
+      "bestThing": "It picks the right chart straight away and gives practical, honest advice: start the y-axis at £0 and put the values on the bars. The −40% figure is correct.",
+      "costUsd": 0.0338474
+    }
+  ]
+}
